@@ -71,7 +71,7 @@ async function callAiApi(message) {
     const isBlogSubfolder = window.location.pathname.includes('/blog/') || window.location.pathname.includes('/experiment/') || window.location.pathname.includes('/lab/') || window.location.pathname.includes('/failed-batch/') || window.location.pathname.includes('/ingredient/');
     const prefix = isBlogSubfolder ? '../' : '';
 
-    const response = await fetch(prefix + 'api_ai.php', {
+    const response = await fetch(prefix + 'api/ai/chat.php', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -152,7 +152,7 @@ async function loadDynamicAiInsight() {
     const prefix = isBlogSubfolder ? '../' : '';
 
     // Trigger background generation for the next visit
-    await fetch(prefix + 'api_generate_insight.php');
+    await fetch(prefix + 'api/ai/insight.php');
   } catch (err) {}
 }
 
@@ -178,7 +178,7 @@ async function loadDynamicAiRecipe() {
     const isBlogSubfolder = window.location.pathname.includes('/blog/') || window.location.pathname.includes('/experiment/') || window.location.pathname.includes('/lab/') || window.location.pathname.includes('/failed-batch/') || window.location.pathname.includes('/ingredient/');
     const prefix = isBlogSubfolder ? '../' : '';
 
-    const response = await fetch(prefix + 'api_ai.php', {
+    const response = await fetch(prefix + 'api/ai/chat.php', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -237,7 +237,7 @@ async function loadDynamicAiClassInsight() {
     const isBlogSubfolder = window.location.pathname.includes('/blog/') || window.location.pathname.includes('/experiment/') || window.location.pathname.includes('/lab/') || window.location.pathname.includes('/failed-batch/') || window.location.pathname.includes('/ingredient/');
     const prefix = isBlogSubfolder ? '../' : '';
 
-    const response = await fetch(prefix + 'api_ai.php', {
+    const response = await fetch(prefix + 'api/ai/chat.php', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -397,7 +397,7 @@ Return ONLY valid JSON with no markdown block markers, matching this exact struc
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
-    const response = await fetch(prefix + 'api_ai.php', {
+    const response = await fetch(prefix + 'api/ai/chat.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: prompt }),
@@ -835,7 +835,7 @@ async function askAboutAiCompanion(question) {
     const promptText = `System Instructions: You are the AI companion of Aarti Saluja Sahni, the professional chocolate maker and recipe consultant. Respond in Aarti's systems-thinking, science-first educator voice (strictly under 45 words). If asked about recipes or techniques, focus on crystallisation chemistry, conching, or farm fermentation.
 Question: ${question}`;
 
-    const response = await fetch(prefix + 'api_ai.php', {
+    const response = await fetch(prefix + 'api/ai/chat.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: promptText })

@@ -189,7 +189,7 @@ function renderBlogComments() {
     return;
   }
 
-  fetch(getCorrectedPath('api_comments.php?slug=') + currentBlogArticleId)
+  fetch(getCorrectedPath('api/comments.php?slug=') + currentBlogArticleId)
     .then(res => {
       if (!res.ok) throw new Error();
       return res.json();
@@ -244,7 +244,7 @@ function submitBlogComment() {
   note.textContent = 'Posting comment...';
   note.style.color = 'var(--text-light)';
 
-  fetch(getCorrectedPath('api_comments.php'), {
+  fetch(getCorrectedPath('api/comments.php'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -391,7 +391,7 @@ function initInteractiveForms() {
       feedback.style.display = "none";
 
       const prefix = getSubfolderPrefix();
-      fetch(prefix + 'subscribe.php', {
+      fetch(prefix + 'api/subscribe.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -510,7 +510,7 @@ function initInteractiveForms() {
       feedback.style.display = "none";
 
       const prefix = getSubfolderPrefix();
-      fetch(prefix + 'send_contact.php', {
+      fetch(prefix + 'api/contact.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -565,7 +565,7 @@ initInteractiveForms();
 // --- INIT -------------------------------------------------------
 async function initApp() {
   try {
-    const response = await fetch(getCorrectedPath('api_blogs.php'));
+    const response = await fetch(getCorrectedPath('api/blogs.php'));
     if (response.ok) {
       const data = await response.json();
       BLOGS = data.map(b => ({

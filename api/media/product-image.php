@@ -15,13 +15,14 @@ if (empty($file)) {
     exit;
 }
 
-require_once __DIR__ . '/includes/product-uploads.php';
+$rootDir = dirname(__DIR__, 2);
+require_once $rootDir . '/includes/product-uploads.php';
 
 $uploadsDir = get_product_uploads_dir();
 $persistentPath = $uploadsDir . '/' . $file;
-$localPath = __DIR__ . '/assets/products/' . $file;
-$betaPath = __DIR__ . '/beta/assets/products/' . $file;
-$mainPath = dirname(__DIR__) . '/assets/products/' . $file;
+$localPath = $rootDir . '/assets/products/' . $file;
+$betaPath = $rootDir . '/beta/assets/products/' . $file;
+$mainPath = dirname($rootDir) . '/assets/products/' . $file;
 
 $path = '';
 
@@ -55,7 +56,7 @@ if (file_exists($persistentPath) && !is_dir($persistentPath)) {
 
 if (empty($path) || !file_exists($path) || is_dir($path)) {
     $host = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]);
-    $isBetaContext = (strpos($host, 'beta.') === 0 || preg_match('#/public_html/beta(/|$)#i', str_replace('\\', '/', __DIR__)));
+    $isBetaContext = (strpos($host, 'beta.') === 0 || preg_match('#/public_html/beta(/|$)#i', str_replace('\\', '/', $rootDir)));
     $encodedFile = implode('/', array_map('rawurlencode', explode('/', $file)));
     $remoteBase = $isBetaContext ? 'https://www.rtchocos.com/assets/products/' : 'https://beta.rtchocos.com/assets/products/';
 

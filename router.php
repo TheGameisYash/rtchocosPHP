@@ -29,9 +29,31 @@ if ($uri === '/index.php') {
     return true;
 }
 
+// Legacy API/media endpoint mapping
+$legacyEndpointAliases = [
+    'api_blogs.php' => 'api/blogs.php',
+    'api_cart.php' => 'api/cart.php',
+    'api_comments.php' => 'api/comments.php',
+    'send_contact.php' => 'api/contact.php',
+    'subscribe.php' => 'api/subscribe.php',
+    'api_ai.php' => 'api/ai/chat.php',
+    'api_generate_class_fact.php' => 'api/ai/class-fact.php',
+    'api_generate_insight.php' => 'api/ai/insight.php',
+    'api_generate_spotlight.php' => 'api/ai/spotlight.php',
+    'blog_image.php' => 'api/media/blog-image.php',
+    'product_image.php' => 'api/media/product-image.php',
+];
+
+// Route legacy root endpoint requests directly BEFORE extensionless PHP redirects
+$uriTrimmed = ltrim($uri, '/');
+if (isset($legacyEndpointAliases[$uriTrimmed])) {
+    include __DIR__ . '/' . $legacyEndpointAliases[$uriTrimmed];
+    return true;
+}
+
 // Redirect direct .php GET requests to extensionless (except dev/admin/api/scripts)
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('#^/([a-zA-Z0-9_\-]+)\.php$#', $uri, $m)) {
-    if (!in_array($m[1], ['send_contact', 'subscribe', 'blog_image', 'product_image', 'test_blog', 'router', 'db_setup'])) {
+    if (!in_array($m[1], ['test_blog', 'router', 'db_setup']) && !str_starts_with($m[1], 'api_')) {
         $qs = !empty($_SERVER['QUERY_STRING']) ? ('?' . $_SERVER['QUERY_STRING']) : '';
         header('Location: /' . $m[1] . $qs, true, 301);
         return true;
@@ -159,26 +181,19 @@ if (preg_match('#^/(?:shop|product|blog|experiment|lab|failed-batch|ingredient)/
     }
 }
 
-// Route API & contact requests from subpaths like /shop/api_cart.php, /blog/api_ai.php
-if (preg_match('#^/(?:shop|blog|experiment|lab|failed-batch|ingredient)/((?:api_[a-zA-Z0-9_\-]+|send_contact)\.php)$#', $uri, $m)) {
-    $apiFile = __DIR__ . '/' . $m[1];
+// Route API & contact requests from subpaths like /shop/api/cart.php, /blog/api/ai/chat.php, or legacy /blog/api_ai.php
+if (preg_match('#^/(?:shop|product|blog|experiment|lab|failed-batch|ingredient)/(api/[a-zA-Z0-9_/\-]+\.php|[a-zA-Z0-9_\-]+\.php)$#', $uri, $m)) {
+    $subTarget = $legacyEndpointAliases[$m[1]] ?? $m[1];
+    $apiFile = __DIR__ . '/' . $subTarget;
     if (file_exists($apiFile)) {
         include $apiFile;
         return true;
     }
 }
 
-// Route clean /cart and /checkout URLs
-if ($uri === '/cart' || $uri === '/cart/') {
-    include __DIR__ . '/cart.php';
-    return true;
-}
-if ($uri === '/checkout' || $uri === '/checkout/') {
-    include __DIR__ . '/checkout.php';
-    return true;
-}
-if (preg_match('#^/(?:shop|blog)/(cart|checkout)\.php$#', $uri, $m)) {
-    include __DIR__ . '/' . $m[1] . '.php';
+// Cart & checkout removed -> redirect cleanly to /shop
+if ($uri === '/cart' || $uri === '/cart/' || $uri === '/checkout' || $uri === '/checkout/' || preg_match('#^/(?:shop|blog)/(cart|checkout)\.php$#', $uri)) {
+    header('Location: /shop', true, 302);
     return true;
 }
 
@@ -220,13 +235,6 @@ if ($uri === '/shop' || $uri === '/shop/') {
     return true;
 }
 
-// Route missing blog images to blog_image.php
-if (preg_match('#^/assets/blogs/(.+)$#', $uri, $m)) {
-    $_GET['file'] = $m[1];
-    include __DIR__ . '/blog_image.php';
-    return true;
-}
-
 // If it's a real file or directory, serve directly
 if ($uri !== '/' && file_exists(__DIR__ . $uri)) {
     return false;
@@ -254,20 +262,20 @@ if (preg_match('#^/shop/([^/]+)$#', $uri, $m)) {
     return true;
 }
 
-// Route missing blog images to blog_image.php
+// Route missing blog images to api/media/blog-image.php
 if (preg_match('#^/assets/blogs/(.+)$#', $uri, $m)) {
     if (!file_exists(__DIR__ . $uri)) {
         $_GET['file'] = $m[1];
-        include __DIR__ . '/blog_image.php';
+        include __DIR__ . '/api/media/blog-image.php';
         return true;
     }
 }
 
-// Route missing product images to product_image.php
+// Route missing product images to api/media/product-image.php
 if (preg_match('#^/assets/products/(.+)$#', $uri, $m)) {
     if (!file_exists(__DIR__ . $uri)) {
         $_GET['file'] = $m[1];
-        include __DIR__ . '/product_image.php';
+        include __DIR__ . '/api/media/product-image.php';
         return true;
     }
 }
@@ -278,8 +286,8 @@ if (preg_match('#^/indian-chocolate-brands/?$#', $uri)) {
     return true;
 }
 
-// Clean API routing: /api/{endpoint} -> api/{endpoint}.php
-if (preg_match('#^/api/([^/]+)$#', $uri, $m)) {
+// Clean API routing: /api/{endpoint} or /api/{sub/endpoint}.php
+if (preg_match('#^/api/([a-zA-Z0-9_/\-]+?)(?:\.php)?$#', $uri, $m)) {
     $apiFile = __DIR__ . '/api/' . $m[1] . '.php';
     if (file_exists($apiFile)) {
         include $apiFile;

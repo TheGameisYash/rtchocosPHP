@@ -54,7 +54,7 @@ if ($labAccess['is_coming_soon']) {
             </p>
           </div>
 
-          <form id="labWaitlistForm" class="lab-cs-form" method="POST" action="subscribe.php">
+          <form id="labWaitlistForm" class="lab-cs-form" method="POST" action="api/subscribe.php">
             <input type="email" name="email" id="waitlistEmail" placeholder="Enter your email address..." required class="lab-cs-input" autocomplete="email" />
             <input type="hidden" name="source" value="Innovation Lab Waitlist" />
             <button type="submit" id="waitlistBtn" class="lab-cs-btn">
@@ -103,7 +103,7 @@ if ($labAccess['is_coming_soon']) {
           feedback.className = 'lab-cs-feedback';
           feedback.style.display = 'none';
 
-          fetch('subscribe.php', {
+          fetch('api/subscribe.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({

@@ -1,9 +1,9 @@
 <?php
-// api_generate_spotlight.php - API endpoint for dynamic ingredient spotlight
+// api/ai/spotlight.php - API endpoint for dynamic ingredient spotlight
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 header('Content-Type: application/json');
 
-require_once __DIR__ . '/includes/ingredient_spotlight.php';
+require_once dirname(__DIR__, 2) . '/includes/ingredient_spotlight.php';
 
 $action = $_GET['action'] ?? $_POST['action'] ?? 'get';
 

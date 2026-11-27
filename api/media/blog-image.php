@@ -13,11 +13,12 @@ if (empty($file)) {
     exit;
 }
 
-require_once __DIR__ . '/includes/blog-uploads.php';
+$rootDir = dirname(__DIR__, 2);
+require_once $rootDir . '/includes/blog-uploads.php';
 
 $uploadsDir = get_blog_uploads_dir();
 $livePath = $uploadsDir . '/' . $file;
-$localPath = __DIR__ . '/assets/blogs/' . $file;
+$localPath = $rootDir . '/assets/blogs/' . $file;
 
 $path = '';
 if (file_exists($livePath) && !is_dir($livePath)) {
@@ -51,7 +52,7 @@ if (empty($path) || !file_exists($path) || is_dir($path)) {
         $path = $localPath;
     } else {
         // Fallback to placeholder image if available
-        $placeholder = __DIR__ . '/assets/images/placeholder.jpg';
+        $placeholder = $rootDir . '/assets/images/placeholder.jpg';
         if (file_exists($placeholder)) {
             $path = $placeholder;
         } else {

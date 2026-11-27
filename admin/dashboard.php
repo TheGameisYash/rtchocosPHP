@@ -765,7 +765,7 @@ render_admin_header("Store Dashboard", "dashboard");
             icon.style.animation = 'spinSpotlight 1s linear infinite';
         }
 
-        fetch('../api_generate_spotlight.php?action=regenerate', { credentials: 'same-origin' })
+        fetch('../api/ai/spotlight.php?action=regenerate', { credentials: 'same-origin' })
             .then(res => res.json())
             .then(data => {
                 if (data.success && data.spotlight) {

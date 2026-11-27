@@ -699,7 +699,7 @@
         card.style.opacity = '0.45';
       }
 
-      fetch('api_generate_spotlight.php?action=rotate')
+      fetch('api/ai/spotlight.php?action=rotate')
         .then(res => res.json())
         .then(data => {
           if (data && data.success && data.spotlight) {

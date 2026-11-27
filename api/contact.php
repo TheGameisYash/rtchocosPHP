@@ -1,5 +1,7 @@
 <?php
-// api/contact.php - Contact form processor & database storer
+// api/contact.php - Contact form processor, CSV backup & mail notifier
+error_reporting(E_ALL & ~E_DEPRECATED);
+ob_start();
 header('Content-Type: application/json');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Cache-Control: post-check=0, pre-check=0', false);
@@ -28,7 +30,6 @@ if (empty($honeypot)) {
     $honeypot = isset($_POST['nickname']) ? trim($_POST['nickname']) : '';
 }
 if (!empty($honeypot)) {
-    // Silent discard/fail
     echo json_encode(["status" => "success", "message" => "Your message has been sent successfully. We'll be in touch soon!"]);
     exit;
 }
@@ -84,7 +85,6 @@ try {
     );
     $stmt->execute([$name, $email, $phone ?: null, $subject ?: null, $message]);
 } catch (Exception $e) {
-    // Log but continue — CSV backup will still save
     error_log("Database contact insert failure: " . $e->getMessage());
 }
 
@@ -94,33 +94,38 @@ if (!is_dir($dir)) {
     mkdir($dir, 0755, true);
 }
 
-// Secure .htaccess inside data folder
 $htaccessFile = $dir . '/.htaccess';
 if (!file_exists($htaccessFile)) {
     file_put_contents($htaccessFile, "Order Deny,Allow\nDeny from all");
 }
 
-$csvFile    = $dir . '/contact_messages.csv';
+$csvFile     = $dir . '/contact_messages.csv';
 $fileExisted = file_exists($csvFile);
 
 $file = fopen($csvFile, 'a');
 if ($file) {
     if (!$fileExisted) {
-        fputcsv($file, ['Date Received', 'Name', 'Email Address', 'Phone Number', 'Subject', 'Message Details'], ",", '"', "\\");
+        fputcsv($file, ['Date Received', 'Name', 'Email Address', 'Phone Number', 'Subject', 'Message Details'], ',', '"', "\\");
     }
-    fputcsv($file, [date('Y-m-d H:i:s'), $name, $email, $phone, $subject, $message], ",", '"', "\\");
+    fputcsv($file, [date('Y-m-d H:i:s'), $name, $email, $phone, $subject, $message], ',', '"', "\\");
     fclose($file);
 }
 
-// 3. SEND EMAIL NOTIFICATION TO ADMIN
+// 3. SEND INSTANT EMAIL NOTIFICATION TO ADMIN
 require_once $rootDir . '/includes/mailer.php';
 try {
-    send_contact_notification($name, $email, $phone, $subject, $message);
+    $formType = (stripos($subject, 'bulk') !== false || stripos($subject, 'product') !== false || stripos($message, 'product interest') !== false)
+        ? 'Shop & Bulk Requirement Enquiry'
+        : 'Website Contact Us Form';
+    send_contact_notification($name, $email, $phone, $subject, $message, $formType);
 } catch (Exception $e) {
     error_log("Contact notification mailer error: " . $e->getMessage());
 }
 
 // Always return success — message is stored
+if (ob_get_length()) {
+    ob_clean();
+}
 echo json_encode([
     "status"  => "success",
     "message" => "Your message has been sent successfully. We'll be in touch soon!"

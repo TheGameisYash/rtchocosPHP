@@ -195,9 +195,9 @@ assertEquals(false, $routeStaticFile['routed'], "Router ignores actual files (li
 // --- Test 3: Verify API endpoints ---
 echo "\n" . color("Running Test Group: API Endpoints Validation", "33") . "\n";
 
-$apiBlogsJson = runIsolatedScript('api_blogs.php');
+$apiBlogsJson = runIsolatedScript('api/blogs.php');
 $blogsData = json_decode($apiBlogsJson, true);
-assertEquals(JSON_ERROR_NONE, json_last_error(), "api_blogs.php returns valid JSON format");
+assertEquals(JSON_ERROR_NONE, json_last_error(), "api/blogs.php returns valid JSON format");
 if (json_last_error() === JSON_ERROR_NONE) {
     $firstBlog = $blogsData[0] ?? null;
     if ($firstBlog) {
@@ -207,8 +207,8 @@ if (json_last_error() === JSON_ERROR_NONE) {
     }
 }
 
-$apiCommentsJson = runIsolatedScript('api_comments.php');
-assertContains('Article slug parameter is required.', $apiCommentsJson, "api_comments.php validates missing slug");
+$apiCommentsJson = runIsolatedScript('api/comments.php');
+assertContains('Article slug parameter is required.', $apiCommentsJson, "api/comments.php validates missing slug");
 
 // --- Test 4: CSS Layout verification ---
 echo "\n" . color("Running Test Group: CSS Styling Layout Rules", "33") . "\n";

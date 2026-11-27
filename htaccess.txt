@@ -82,7 +82,7 @@ DirectoryIndex index.php index.html
     RewriteCond %{REQUEST_METHOD} =GET
     RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /([a-zA-Z0-9_\-]+)\.php(\?[^\ ]*)?\ HTTP/ [NC]
     RewriteCond %{REQUEST_URI} !^/(admin|dev|api|includes)/ [NC]
-    RewriteCond %{REQUEST_URI} !(send_contact|subscribe|blog_image|product_image|test_blog|db_setup|router) [NC]
+    RewriteCond %{REQUEST_URI} !(^/api_|send_contact|subscribe|blog_image|product_image|test_blog|db_setup|router) [NC]
     RewriteRule ^([a-zA-Z0-9_\-]+)\.php$ /$1 [R=301,L]
 
     # ------------------------------------------------------------------
@@ -108,6 +108,20 @@ DirectoryIndex index.php index.html
 
     # Clean Maintenance URL
     RewriteRule ^maintenance/?$ /maintenance.php [L]
+
+    # Legacy cart/checkout & moved API/media endpoint compatibility aliases
+    RewriteRule ^(?:cart|checkout)(?:\.php)?/?$ /shop [R=301,L]
+    RewriteRule ^api_blogs\.php$ /api/blogs.php [L,QSA]
+    RewriteRule ^api_cart\.php$ /api/cart.php [L,QSA]
+    RewriteRule ^api_comments\.php$ /api/comments.php [L,QSA]
+    RewriteRule ^send_contact\.php$ /api/contact.php [L,QSA]
+    RewriteRule ^subscribe\.php$ /api/subscribe.php [L,QSA]
+    RewriteRule ^api_ai\.php$ /api/ai/chat.php [L,QSA]
+    RewriteRule ^api_generate_class_fact\.php$ /api/ai/class-fact.php [L,QSA]
+    RewriteRule ^api_generate_insight\.php$ /api/ai/insight.php [L,QSA]
+    RewriteRule ^api_generate_spotlight\.php$ /api/ai/spotlight.php [L,QSA]
+    RewriteRule ^blog_image\.php$ /api/media/blog-image.php [L,QSA]
+    RewriteRule ^product_image\.php$ /api/media/product-image.php [L,QSA]
 
     # ------------------------------------------------------------------
     # | 3. Clean URL Trailing-Slash Normalization & Article Routing       |
@@ -164,13 +178,13 @@ DirectoryIndex index.php index.html
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^indian-chocolate-brands/?$ /brand-listicle.php [L]
 
-    # Route missing blog images to blog_image.php
+    # Route missing blog images to api/media/blog-image.php
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^assets/blogs/(.+)$ /blog_image.php?file=$1 [L,QSA]
+    RewriteRule ^assets/blogs/(.+)$ /api/media/blog-image.php?file=$1 [L,QSA]
 
-    # Route missing product images to product_image.php
+    # Route missing product images to api/media/product-image.php
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^assets/products/(.+)$ /product_image.php?file=$1 [L,QSA]
+    RewriteRule ^assets/products/(.+)$ /api/media/product-image.php?file=$1 [L,QSA]
 
     # ------------------------------------------------------------------
     # | 4. Map Any Extensionless URL to .php (e.g. /about -> about.php)|

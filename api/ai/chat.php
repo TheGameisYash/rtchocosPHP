@@ -2,8 +2,10 @@
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 header('Content-Type: application/json');
 
-// Load secure environment variables from .env
-require_once __DIR__ . '/includes/env_loader.php';
+// Load secure environment variables from .env & shared HTTP AI client
+$rootDir = dirname(__DIR__, 2);
+require_once $rootDir . '/includes/env_loader.php';
+require_once $rootDir . '/includes/core/ai-client.php';
 
 // Get POST input
 $inputJSON = file_get_contents('php://input');
@@ -81,40 +83,6 @@ foreach ($history as $chat) {
     $orMessages[] = ['role' => $role, 'content' => $chat['text']];
 }
 $orMessages[] = ['role' => 'user', 'content' => $message];
-
-// Helper function to make HTTP POST requests via stream context with custom timeout
-function makePostRequest($url, $headers, $payloadData, $timeoutSeconds = 5) {
-    $options = [
-        'http' => [
-            'method'  => 'POST',
-            'header'  => implode("\r\n", $headers) . "\r\n",
-            'content' => json_encode($payloadData),
-            'ignore_errors' => true,
-            'timeout' => $timeoutSeconds
-        ],
-        'ssl' => [
-            'verify_peer' => false,
-            'verify_peer_name' => false
-        ]
-    ];
-    $context = stream_context_create($options);
-    $response = @file_get_contents($url, false, $context);
-    
-    $httpCode = 200;
-    $headersList = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?: []) : [];
-    if (empty($headersList)) {
-        $definedVars = get_defined_vars();
-        $headersList = isset($definedVars['http_response_header']) && is_array($definedVars['http_response_header']) ? $definedVars['http_response_header'] : [];
-    }
-    
-    foreach ($headersList as $header) {
-        if (preg_match('/^HTTP\/\d\.\d\s+(\d+)/i', $header, $matches)) {
-            $httpCode = (int)$matches[1];
-            break;
-        }
-    }
-    return ['code' => $httpCode, 'body' => $response];
-}
 
 $success = false;
 $replyText = '';

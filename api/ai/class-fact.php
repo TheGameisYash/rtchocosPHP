@@ -2,9 +2,11 @@
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 header('Content-Type: application/json');
 
-// Load environment variables and database connection
-require_once __DIR__ . '/includes/env_loader.php';
-require_once __DIR__ . '/includes/db.php';
+// Load environment variables, database connection & shared HTTP AI client
+$rootDir = dirname(__DIR__, 2);
+require_once $rootDir . '/includes/env_loader.php';
+require_once $rootDir . '/includes/db.php';
+require_once $rootDir . '/includes/core/ai-client.php';
 
 try {
     $pdo = get_db();
@@ -13,8 +15,8 @@ try {
     exit;
 }
 
-// 1. Check if the latest insight is fresh (within 10 minutes)
-$stmt = $pdo->query("SELECT * FROM ai_insights ORDER BY id DESC LIMIT 1");
+// 1. Check if the latest class fact is fresh (within 10 minutes)
+$stmt = $pdo->query("SELECT * FROM ai_class_facts ORDER BY id DESC LIMIT 1");
 $latest = $stmt->fetch();
 
 $throttle_minutes = 10;
@@ -31,55 +33,19 @@ if ($latest) {
 if (!$should_generate && $latest) {
     echo json_encode([
         'new_generated' => false,
-        'insight' => $latest['insight_text']
+        'fact' => $latest['fact_text']
     ]);
     exit;
 }
 
-// 2. Setup AI request credentials and prompt
+// 2. Setup AI credentials and prompt
 $geminiApiKey = getenv('GEMINI_API_KEY') ?: ($_ENV['GEMINI_API_KEY'] ?? '');
 $orApiKey = getenv('OPENROUTER_API_KEY') ?: ($_ENV['OPENROUTER_API_KEY'] ?? '');
 
-$systemInstruction = "You are CocoaGenius AI, a professional chocolate and cacao science expert. Generate a single, short, inspiring cacao fact, recipe tip, or chocolate making wisdom (strictly under 30 words) for a homepage banner. Focus on cacao history, tempering curves, chemistry, or bean-to-bar secrets. Return ONLY the plain text of the insight, no quotes, no markdown, no conversational filler.";
-
-// Request helper function
-function makePostRequest($url, $headers, $payloadData) {
-    $options = [
-        'http' => [
-            'method'  => 'POST',
-            'header'  => implode("\r\n", $headers) . "\r\n",
-            'content' => json_encode($payloadData),
-            'ignore_errors' => true,
-            'timeout' => 12
-        ],
-        'ssl' => [
-            'verify_peer' => false,
-            'verify_peer_name' => false
-        ]
-    ];
-    $context = stream_context_create($options);
-    $response = @file_get_contents($url, false, $context);
-    
-    $httpCode = 200;
-    $headersList = [];
-    if (function_exists('http_get_last_response_headers')) {
-        $headersList = http_get_last_response_headers() ?: [];
-    } else {
-        $definedVars = get_defined_vars();
-        $headersList = isset($definedVars['http_response_header']) && is_array($definedVars['http_response_header']) ? $definedVars['http_response_header'] : [];
-    }
-    
-    foreach ($headersList as $header) {
-        if (preg_match('/^HTTP\/\d\.\d\s+(\d+)/i', $header, $matches)) {
-            $httpCode = (int)$matches[1];
-            break;
-        }
-    }
-    return ['code' => $httpCode, 'body' => $response];
-}
+$systemInstruction = "You are CocoaGenius AI, a professional chocolate and cacao science expert. Generate a single, short, inspiring cacao fact, recipe tip, or chocolate making wisdom (strictly under 35 words) for a student chocolate making workshop page. Focus on crystal structure, tempering chemistry, roasting temperature profiles, or bean-to-bar craftsmanship. Return ONLY the plain text of the fact, no quotes, no markdown, no conversational filler.";
 
 $success = false;
-$newInsight = '';
+$newFact = '';
 
 // Active OpenRouter Free AI Agent Pool
 $openRouterFreeModels = [
@@ -104,7 +70,7 @@ if (!empty($orApiKey)) {
             'model' => $modelSlug,
             'messages' => [
                 ['role' => 'system', 'content' => $systemInstruction],
-                ['role' => 'user', 'content' => 'Generate a new daily cacao insight banner phrase.']
+                ['role' => 'user', 'content' => 'Generate a new daily cacao class fact.']
             ]
         ];
         
@@ -113,7 +79,7 @@ if (!empty($orApiKey)) {
             $responseData = json_decode($res['body'], true);
             $orReply = $responseData['choices'][0]['message']['content'] ?? '';
             if (!empty($orReply)) {
-                $newInsight = trim($orReply);
+                $newFact = trim($orReply);
                 $success = true;
                 break;
             }
@@ -126,7 +92,7 @@ if (!$success && !empty($geminiApiKey)) {
     $apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' . $geminiApiKey;
     $payload = [
         'contents' => [
-            ['role' => 'user', 'parts' => [['text' => 'Generate a new daily cacao insight banner phrase.']]]
+            ['role' => 'user', 'parts' => [['text' => 'Generate a new daily cacao class fact.']]]
         ],
         'systemInstruction' => ['parts' => [['text' => $systemInstruction]]]
     ];
@@ -138,35 +104,35 @@ if (!$success && !empty($geminiApiKey)) {
         $responseData = json_decode($res['body'], true);
         $geminiReply = $responseData['candidates'][0]['content']['parts'][0]['text'] ?? '';
         if (!empty($geminiReply)) {
-            $newInsight = trim($geminiReply);
+            $newFact = trim($geminiReply);
             $success = true;
         }
     }
 }
 
 // 3. Save to database if generation succeeded
-if ($success && !empty($newInsight)) {
+if ($success && !empty($newFact)) {
     // Strip surrounding quotes if the AI output them
-    $newInsight = trim($newInsight, " \t\n\r\0\x0B\"'");
+    $newFact = trim($newFact, " \t\n\r\0\x0B\"'");
     
     try {
-        $insStmt = $pdo->prepare("INSERT INTO ai_insights (insight_text) VALUES (?)");
-        $insStmt->execute([$newInsight]);
+        $insStmt = $pdo->prepare("INSERT INTO ai_class_facts (fact_text) VALUES (?)");
+        $insStmt->execute([$newFact]);
         
         // Clean up entries keeping ONLY the latest 5 as requested by the user
-        $pdo->exec("DELETE FROM ai_insights WHERE id NOT IN (
+        $pdo->exec("DELETE FROM ai_class_facts WHERE id NOT IN (
             SELECT id FROM (
-                SELECT id FROM ai_insights ORDER BY id DESC LIMIT 5
+                SELECT id FROM ai_class_facts ORDER BY id DESC LIMIT 5
             ) as temp
         )");
         
         echo json_encode([
             'new_generated' => true,
-            'insight' => $newInsight
+            'fact' => $newFact
         ]);
         exit;
     } catch (Exception $dbEx) {
-        // Log error and return fail state with db fallback
+        // Log error
     }
 }
 
@@ -174,11 +140,11 @@ if ($success && !empty($newInsight)) {
 if ($latest) {
     echo json_encode([
         'new_generated' => false,
-        'insight' => $latest['insight_text']
+        'fact' => $latest['fact_text']
     ]);
 } else {
     echo json_encode([
         'new_generated' => false,
-        'insight' => "The chemistry of cacao tempering is the secret key to glossy, snap-worthy chocolate."
+        'fact' => "Tempering cocoa butter requires precisely forming Type V crystals for that satisfying snap and glossy finish."
     ]);
 }

@@ -1,15 +1,12 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /dev/
 Disallow: /includes/
 Disallow: /api/
 Disallow: /data/
-Disallow: /includes/
-Disallow: /db_setup.php
-Disallow: /test_blog.php
+Disallow: /scripts/
 Disallow: /router.php
-Disallow: /api_blogs.php
-Disallow: /api_comments.php
 Disallow: /content/
 Disallow: /*.md$
 Sitemap: https://www.rtchocos.com/sitemap.xml

@@ -1232,7 +1232,7 @@
     };
 
     try {
-      const targetUrl = (typeof pathPrefix !== 'undefined' && pathPrefix ? pathPrefix : '/') + 'send_contact.php';
+      const targetUrl = (typeof pathPrefix !== 'undefined' && pathPrefix ? pathPrefix : '/') + 'api/contact.php';
       const resp = await fetch(targetUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

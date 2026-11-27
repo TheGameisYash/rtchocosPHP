@@ -1,26 +1,37 @@
 <?php
-// api/blogs.php - Blogs JSON API endpoint
+// api/blogs.php - Blogs JSON API endpoint (cache-first with ETag + static fallback)
 header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-header('Cache-Control: post-check=0, pre-check=0', false);
-header('Pragma: no-cache');
 
 $rootDir = dirname(__DIR__);
 require_once $rootDir . '/includes/db.php';
 require_once $rootDir . '/includes/blog-cache.php';
 
+// 1. Check cache FIRST before querying database (Ultra-fast, zero MySQL connection)
+$cached = get_cached_blog_list(1800);
+if ($cached !== null && is_array($cached)) {
+    $etag = '"' . md5(json_encode($cached)) . '"';
+    header('ETag: ' . $etag);
+    header('Cache-Control: no-cache, must-revalidate, max-age=0');
+    if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && trim($_SERVER['HTTP_IF_NONE_MATCH']) === $etag) {
+        http_response_code(304);
+        exit;
+    }
+    header('X-Data-Source: cache');
+    echo json_encode($cached, JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 try {
     $pdo = get_db();
-    
+
     // Fetch published blogs ordered by created_at DESC
     $stmt = $pdo->query("SELECT id, slug, title, category, created_at, excerpt, image_path, thumbnail_path, youtube_url, body_class, read_time FROM blogs WHERE is_published = 1 ORDER BY created_at DESC");
     $blogs = $stmt->fetchAll();
-    
+
     $response = [];
     foreach ($blogs as $blog) {
-        // Date formatting: e.g. "Jun 2026"
         $formattedDate = date('M Y', strtotime($blog['created_at']));
-        
+
         $response[] = [
             'id' => (int)$blog['id'],
             'slug' => $blog['slug'],
@@ -35,29 +46,32 @@ try {
             'body_class' => $blog['body_class'] ?: ''
         ];
     }
-    
+
     // Save to cache
     cache_blog_list($response);
+    $etag = '"' . md5(json_encode($response)) . '"';
+    header('ETag: ' . $etag);
+    header('Cache-Control: no-cache, must-revalidate, max-age=0');
     header('X-Data-Source: database');
-    echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    echo json_encode($response, JSON_UNESCAPED_SLASHES);
 } catch (Exception $e) {
     error_log("Failed to fetch blog list from database: " . $e->getMessage() . ". Checking file cache fallback.");
-    
+
     $cached = get_cached_blog_list();
     if ($cached !== null) {
         header('X-Data-Source: cache');
         echo json_encode($cached, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         exit;
     }
-    
+
     // Fall back to static array
     require_once $rootDir . '/includes/blog-data.php';
     header('X-Data-Source: static');
-    
+
     $response = [];
     $idx = 1;
     $reversedBlogs = array_reverse($BLOGS, true);
-    
+
     foreach ($reversedBlogs as $slug => $meta) {
         $response[] = [
             'id' => $idx++,
@@ -73,7 +87,7 @@ try {
             'body_class' => $meta['bodyClass'] ?? ''
         ];
     }
-    
+
     echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 }
 ?>

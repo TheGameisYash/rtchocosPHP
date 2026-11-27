@@ -536,7 +536,7 @@ body.wnm-modal-open {
 
         var prefix = (typeof pathPrefix !== 'undefined' && pathPrefix) ? pathPrefix : '';
 
-        fetch(prefix + 'subscribe.php', {
+        fetch(prefix + 'api/subscribe.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
