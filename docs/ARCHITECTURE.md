@@ -276,3 +276,35 @@ $pathPrefix = "../";
 3. **Automated Testing**: Run `php tools/test_blog.php` to execute the CLI test suite.
 4. **Adding New Pages**: Create the root `.php` file and add clean URL rewrite rules to both `.htaccess` and `router.php`.
 5. **Modifying Shared Layouts**: Always check `$pathPrefix` usage when editing `includes/header.php` or `includes/footer.php`.
+
+---
+
+## 7. Core Request & Data Flows
+
+### Page Rendering Flow
+1. Entry page (e.g., `index.php`) loads configuration (`includes/db.php`, `includes/env_loader.php`).
+2. Sets page metadata (`$pageTitle`, `$pageDescription`) and fetches dynamic data via `get_db()`.
+3. Includes `includes/header.php`, renders page sections, and includes `includes/footer.php`.
+
+### API Request Flow
+Frontend JS fetches JSON endpoints -> `includes/db.php` (`get_db()`) -> MySQL query / fallback cache -> JSON response.
+
+### Authentication & CSRF Flow
+- Admin login verifies bcrypt hashes against `admins` and stores authenticated session state.
+- Protected endpoints and forms validate CSRF tokens using `hash_equals()`.
+
+### Blog & Caching Flow
+- Admin edits in `admin/blog-editor.php` update `blogs` and clear JSON caches via `includes/blog-cache.php`.
+- Public reads check file-based JSON caches (`data/cache/`) before falling back cleanly.
+- Innovation Lab pages query `lab_experiments`, `lab_failed_batches`, `lab_what_if_questions`, `lab_ingredient_categories`, and `lab_future_pillars`.
+
+### Code & Frontend Conventions
+- **PHP**: Singleton PDO (`get_db()`), prepared statements, `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` output escaping.
+- **JavaScript**: Vanilla ES6+ modules, IIFE scoping, Intersection Observer UI animations.
+- **CSS**: Tokenized design system (`css/variables.css`, `css/base.css`, `css/components.css`, `css/header-footer.css`, and page stylesheets) imported through `style.css`.
+
+### Related Documentation
+- `docs/PROJECT_OVERVIEW.md` — Quick reference
+- `docs/DATABASE_SCHEMA.md` — Complete schema
+- `docs/README_SHOP_FAQ.md` — Shop & FAQ SQL notes
+- `docs/blog_upload_guide.md` — Author publishing guide

@@ -761,7 +761,7 @@ All relationships use `ON DELETE CASCADE` or `ON DELETE SET NULL` to maintain re
 ---
 
 **Related Documentation:**
-- `PROJECT_OVERVIEW.md` - Quick reference
-- `ARCHITECTURE.md` - System architecture
-- `API_REFERENCE.md` - API endpoints
-- `REDUNDANCY_REPORT.md` - Code cleanup guide
+- `docs/PROJECT_OVERVIEW.md` - Quick reference
+- `docs/ARCHITECTURE.md` - System architecture
+- `docs/README_SHOP_FAQ.md` - Shop & FAQ setup guide
+- `docs/blog_upload_guide.md` - Author publishing guide

@@ -337,11 +337,10 @@ error_reporting(E_ALL);
 ## 📄 Related Documentation
 
 See also:
-- `ARCHITECTURE.md` - Detailed architecture
-- `API_REFERENCE.md` - API documentation
-- `DATABASE_SCHEMA.md` - Complete schema
-- `REDUNDANCY_REPORT.md` - Code cleanup recommendations
-- `DEPLOYMENT_GUIDE.md` - Production setup
+- `docs/ARCHITECTURE.md` - Detailed architecture
+- `docs/DATABASE_SCHEMA.md` - Complete schema
+- `docs/README_SHOP_FAQ.md` - Shop & FAQ SQL notes
+- `docs/blog_upload_guide.md` - Author publishing guide
 
 ---
 

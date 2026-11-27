@@ -82,11 +82,13 @@ RTchocosReal/
 
 ## 📚 Documentation & Reference Files
 
-- [docs/ARCHITECTURE.md](file:///d:/Coding%20Projects/AI%20LLM%20websites/RTchocosReal/docs/ARCHITECTURE.md) — Full technical architecture, routing specs, database schemas, and AI reading guide.
-- [docs/README_SHOP_FAQ.md](file:///d:/Coding%20Projects/AI%20LLM%20websites/RTchocosReal/docs/README_SHOP_FAQ.md) — Guide for managing products & FAQs via SQL.
-- [docs/blog_upload_guide.md](file:///d:/Coding%20Projects/AI%20LLM%20websites/RTchocosReal/docs/blog_upload_guide.md) — Author blog upload & markdown formatting guide.
-- [llms.txt](file:///d:/Coding%20Projects/AI%20LLM%20websites/RTchocosReal/llms.txt) — LLM/AI high-level web overview.
-- [.agents/AGENTS.md](file:///d:/Coding%20Projects/AI%20LLM%20websites/RTchocosReal/.agents/AGENTS.md) — Coding rules and conventions for AI assistants.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Full technical architecture, routing specs, database schemas, and AI reading guide.
+- [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) — Complete MySQL schema reference.
+- [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) — Quick architecture & feature overview.
+- [docs/README_SHOP_FAQ.md](docs/README_SHOP_FAQ.md) — Guide for managing products & FAQs via SQL.
+- [docs/blog_upload_guide.md](docs/blog_upload_guide.md) — Author blog upload & markdown formatting guide.
+- [llms.txt](llms.txt) — LLM/AI high-level web overview.
+- [.agents/AGENTS.md](.agents/AGENTS.md) — Coding rules and conventions for AI assistants.
 
 ---
 
