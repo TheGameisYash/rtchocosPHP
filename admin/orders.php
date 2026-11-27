@@ -1,6 +1,6 @@
 <?php
 // admin/orders.php - Order Fulfillment and Customer Order Management
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 $error = $_GET['error'] ?? '';
@@ -882,52 +882,15 @@ render_admin_header("Store Orders", "orders");
         printWindow.document.close();
     }
 
-    // Bulk selection management
-    function updateBulkOrderBar() {
-        const checkboxes = document.querySelectorAll('.order-select-checkbox:checked');
-        const count = checkboxes.length;
-        const bulkBar = document.getElementById('bulkActionsBar');
-        const countSpan = document.getElementById('bulkSelectedCount');
-
-        countSpan.textContent = count;
-        if (count > 0) {
-            bulkBar.classList.add('active');
-        } else {
-            bulkBar.classList.remove('active');
-        }
-    }
-
-    function toggleSelectAllOrders() {
-        const selectAll = document.getElementById('selectAllOrders');
-        const checkboxes = document.querySelectorAll('.order-select-checkbox');
-        checkboxes.forEach(cb => cb.checked = selectAll.checked);
-        updateBulkOrderBar();
-    }
-
-    function clearBulkSelection() {
-        document.querySelectorAll('.order-select-checkbox').forEach(cb => cb.checked = false);
-        const selectAll = document.getElementById('selectAllOrders');
-        if (selectAll) selectAll.checked = false;
-        updateBulkOrderBar();
-    }
-
-    function submitBulkOrder(status) {
-        const checked = document.querySelectorAll('.order-select-checkbox:checked');
-        if (checked.length === 0) return;
-
-        const container = document.getElementById('bulkIdsContainer');
-        container.innerHTML = '';
-        checked.forEach(cb => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'selected_ids[]';
-            input.value = cb.value;
-            container.appendChild(input);
-        });
-
-        document.getElementById('bulkStatusField').value = status;
-        document.getElementById('bulkForm').submit();
-    }
+    // Bulk selection management (shared admin-bulk.js)
+    initAdminBulkActions({
+        checkboxSelector: '.order-select-checkbox',
+        selectAllId: 'selectAllOrders',
+        inputName: 'selected_ids[]',
+        activeClass: 'active',
+        actionFieldId: 'bulkStatusField',
+        requireNonEmptyOnSubmit: true
+    });
 </script>
 
 <?php

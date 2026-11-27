@@ -1,6 +1,6 @@
 <?php
 // admin/dashboard.php - Modernized Executive Dashboard with Chart.js Analytics
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 

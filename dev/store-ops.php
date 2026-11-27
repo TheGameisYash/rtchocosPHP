@@ -1,6 +1,6 @@
 <?php
 // dev/store-ops.php - Master Store & Business Operations Studio
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 $successMsg = '';

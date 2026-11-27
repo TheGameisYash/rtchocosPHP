@@ -1,7 +1,7 @@
 <?php
 // admin/experiment-editor.php - Dedicated Word-Style Rich Editor for RT Chocos Innovation Lab Experiments
 // Provides full WYSIWYG formatting, typography controls, colors, tints, tables, and media management.
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/../includes/storage/blog-uploads.php';
 
 $pdo = get_db();
@@ -336,7 +336,7 @@ $csrfToken = generate_csrf();
 render_admin_header($isEdit ? "Edit Experiment — " . htmlspecialchars($exp['title']) : "New Experiment", "innovation-lab");
 ?>
 
-<link rel="stylesheet" href="editor-style.css?v=<?php echo file_exists(__DIR__ . '/editor-style.css') ? filemtime(__DIR__ . '/editor-style.css') : '1'; ?>">
+<link rel="stylesheet" href="assets/css/editor-style.css?v=<?php echo file_exists(__DIR__ . '/assets/css/editor-style.css') ? filemtime(__DIR__ . '/assets/css/editor-style.css') : '1'; ?>">
 
 <?php if (!empty($error)): ?>
     <div style="background:#FEE2E2; border:1px solid #EF4444; color:#991B1B; padding:12px 18px; border-radius:8px; margin-bottom:20px; font-size:13.5px; font-weight:600;">
@@ -859,7 +859,7 @@ render_admin_header($isEdit ? "Edit Experiment — " . htmlspecialchars($exp['ti
     </div>
 </div>
 
-<script src="word-editor.js?v=<?php echo file_exists(__DIR__ . '/word-editor.js') ? filemtime(__DIR__ . '/word-editor.js') : '1'; ?>"></script>
+<script src="assets/js/word-editor.js?v=<?php echo file_exists(__DIR__ . '/assets/js/word-editor.js') ? filemtime(__DIR__ . '/assets/js/word-editor.js') : '1'; ?>"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

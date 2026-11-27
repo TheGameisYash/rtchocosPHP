@@ -1,6 +1,6 @@
 <?php
 // admin/contacts.php
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 $error = '';
@@ -388,57 +388,18 @@ render_admin_header("Contact Inbox", "contacts");
         .catch(err => console.error('Error marking as read:', err));
     }
 
-    // Bulk action triggers
-    function resetSelections() {
-        const checkboxes = document.querySelectorAll('.message-select-checkbox');
-        checkboxes.forEach(c => c.checked = false);
-        const selectAll = document.getElementById('selectAllCheckbox');
-        if (selectAll) selectAll.checked = false;
-        updateBulkSelection();
-    }
-
-    function toggleSelectAll(selectAllCheckbox) {
-        const checkboxes = document.querySelectorAll('.message-select-checkbox');
-        checkboxes.forEach(c => c.checked = selectAllCheckbox.checked);
-        updateBulkSelection();
-    }
-
-    function updateBulkSelection() {
-        const checkboxes = document.querySelectorAll('.message-select-checkbox:checked');
-        const bar = document.getElementById('bulkActionsBar');
-        const countSpan = document.getElementById('bulkSelectedCount');
-        
-        countSpan.innerText = checkboxes.length;
-        
-        if (checkboxes.length > 0) {
-            bar.classList.add('show');
-        } else {
-            bar.classList.remove('show');
+    // Bulk action triggers (shared admin-bulk.js)
+    initAdminBulkActions({
+        checkboxSelector: '.message-select-checkbox',
+        inputName: 'message_ids[]',
+        activeClass: 'show',
+        actionFieldId: 'bulkActionField',
+        getConfirmMessage: function(action) {
+            return action === 'bulk_delete'
+                ? 'Are you sure you want to delete all selected messages permanently?'
+                : 'Mark all selected messages as read?';
         }
-    }
-
-    function submitBulk(action) {
-        const confirmMsg = action === 'bulk_delete' 
-            ? 'Are you sure you want to delete all selected messages permanently?'
-            : 'Mark all selected messages as read?';
-            
-        if (!confirm(confirmMsg)) return;
-
-        const checkedBoxes = document.querySelectorAll('.message-select-checkbox:checked');
-        const container = document.getElementById('bulkIdsContainer');
-        container.innerHTML = ''; // Clear prior entries
-        
-        checkedBoxes.forEach(box => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'message_ids[]';
-            input.value = box.value;
-            container.appendChild(input);
-        });
-
-        document.getElementById('bulkActionField').value = action;
-        document.getElementById('bulkForm').submit();
-    }
+    });
 
     // Auto load message if ID passed in url
     document.addEventListener('DOMContentLoaded', () => {

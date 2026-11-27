@@ -1,8 +1,8 @@
 <?php
 // admin/login.php - Admin Login Interface
 
-require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../includes/core/db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once dirname(__DIR__) . '/includes/core/db.php';
 
 // Redirect if already logged in
 if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
@@ -81,7 +81,7 @@ $savedUsername = $_COOKIE['admin_remember'] ?? '';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="admin-style.css">
+    <link rel="stylesheet" href="assets/css/admin-style.css">
 </head>
 <body class="login-body">
     <!-- Randomized background particles -->

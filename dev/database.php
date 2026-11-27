@@ -1,6 +1,6 @@
 <?php
 // dev/database.php - Master Database Console, Table Editor & Schema Inspector
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 $isRoot = is_root_dev();

@@ -1,6 +1,6 @@
 <?php
 // dev/logout.php - Developer Portal Logout
-require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/includes/auth.php';
 
 unset($_SESSION['dev_logged_in']);
 unset($_SESSION['dev_user']);

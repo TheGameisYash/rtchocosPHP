@@ -1,6 +1,6 @@
 <?php
 // admin/categories.php - Full Category Management Hub
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 $csrfToken = generate_csrf();

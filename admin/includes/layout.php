@@ -1,7 +1,7 @@
 <?php
-// admin/layout.php - Upgraded Modern Shell for RT Chocos Admin Portal
+// admin/includes/layout.php - Upgraded Modern Shell for RT Chocos Admin Portal
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../includes/core/db.php';
+require_once dirname(__DIR__, 2) . '/includes/core/db.php';
 
 // Check auth immediately
 require_auth();
@@ -58,7 +58,7 @@ function render_admin_header($title, $activePage = '') {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="admin-style.css?v=<?php echo filemtime(__DIR__ . '/admin-style.css'); ?>">
+    <link rel="stylesheet" href="assets/css/admin-style.css?v=<?php echo filemtime(dirname(__DIR__) . '/assets/css/admin-style.css'); ?>">
     <script>
         // Check theme & collapsed sidebar state immediately to prevent layout shifts
         (function() {
@@ -1002,6 +1002,7 @@ function render_admin_footer() {
             }
         });
     </script>
+    <script src="assets/js/admin-bulk.js?v=<?php echo file_exists(dirname(__DIR__) . '/assets/js/admin-bulk.js') ? filemtime(dirname(__DIR__) . '/assets/js/admin-bulk.js') : '1'; ?>"></script>
 </body>
 </html>
 <?php

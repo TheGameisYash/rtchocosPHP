@@ -1,6 +1,6 @@
 <?php
 // admin/media.php - Media Library Manager
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 $error = '';

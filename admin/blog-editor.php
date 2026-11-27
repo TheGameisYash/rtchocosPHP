@@ -1,6 +1,6 @@
 <?php
 // admin/blog-editor.php
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/../includes/storage/blog-cache.php';
 
 $pdo = get_db();
@@ -388,7 +388,7 @@ $csrfToken = generate_csrf();
 render_admin_header($isEdit ? "Edit Article" : "New Article", "blogs");
 ?>
 
-<link rel="stylesheet" href="editor-style.css?v=<?php echo filemtime(__DIR__ . '/editor-style.css'); ?>">
+<link rel="stylesheet" href="assets/css/editor-style.css?v=<?php echo filemtime(__DIR__ . '/assets/css/editor-style.css'); ?>">
 
 <?php if (!empty($error)): ?>
     <script>window.addEventListener('DOMContentLoaded', () => showToast(<?php echo json_encode($error); ?>, 'danger'));</script>
@@ -1441,7 +1441,7 @@ function parseMarkdown(markdown) {
 }
 </script>
 
-<script src="word-editor.js?v=<?php echo filemtime(__DIR__ . '/word-editor.js'); ?>"></script>
+<script src="assets/js/word-editor.js?v=<?php echo filemtime(__DIR__ . '/assets/js/word-editor.js'); ?>"></script>
 
 <!-- UI logic for drawer toggle, preview toggles, image previews, and SEO synchronization -->
 <script>

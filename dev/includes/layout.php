@@ -1,7 +1,7 @@
 <?php
-// dev/layout.php - Shared Developer Shell for RT Chocos Master Control
+// dev/includes/layout.php - Shared Developer Shell for RT Chocos Master Control
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../includes/core/db.php';
+require_once dirname(__DIR__, 2) . '/includes/core/db.php';
 
 // Guarantee dev authentication on every page that includes layout
 require_dev_auth();
@@ -39,7 +39,7 @@ function render_dev_header($title, $activePage = '') {
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="dev-style.css?v=<?php echo filemtime(__DIR__ . '/dev-style.css'); ?>">
+    <link rel="stylesheet" href="assets/css/dev-style.css?v=<?php echo filemtime(dirname(__DIR__) . '/assets/css/dev-style.css'); ?>">
     <style>
         .dev-modal-overlay.open, .dev-modal-overlay.active {
             opacity: 1 !important;

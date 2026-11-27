@@ -1,6 +1,6 @@
 <?php
 // dev/system.php - System Diagnostics, Live SMTP Mailer Studio & API Integrations
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/../includes/core/mailer.php';
 
 $successMsg = '';

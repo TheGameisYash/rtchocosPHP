@@ -1,6 +1,6 @@
 <?php
 // admin/changelog.php - Website Changelog & Version History
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 // Changelog data - add new entries at the top
 $changelog = [

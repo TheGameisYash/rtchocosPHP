@@ -1,6 +1,6 @@
 <?php
 // dev/design.php - Theme & Custom Script Injection Studio
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 $successMsg = '';

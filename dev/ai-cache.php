@@ -1,6 +1,6 @@
 <?php
 // dev/ai-cache.php - AI Cacao Insights & Workshop Facts Cache Studio
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 $successMsg = '';

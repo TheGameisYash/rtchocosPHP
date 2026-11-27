@@ -1,6 +1,6 @@
 <?php
 // admin/products.php - E-Commerce Product Management
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 
 $pdo = get_db();
 $error = $_GET['error'] ?? '';
@@ -1036,56 +1036,19 @@ render_admin_header("Product Catalog", "products");
         document.getElementById('deleteModal').classList.remove('open');
     }
 
-    // Bulk selection management
-    function updateBulkBar() {
-        const checkboxes = document.querySelectorAll('.product-select-checkbox:checked');
-        const count = checkboxes.length;
-        const bulkBar = document.getElementById('bulkActionsBar');
-        const countSpan = document.getElementById('bulkSelectedCount');
-
-        countSpan.textContent = count;
-        if (count > 0) {
-            bulkBar.classList.add('active');
-        } else {
-            bulkBar.classList.remove('active');
+    // Bulk selection management (shared admin-bulk.js)
+    initAdminBulkActions({
+        checkboxSelector: '.product-select-checkbox',
+        inputName: 'selected_ids[]',
+        activeClass: 'active',
+        actionFieldId: 'bulkActionType',
+        requireNonEmptyOnSubmit: true,
+        getConfirmMessage: function(type, count) {
+            return type === 'bulk_delete'
+                ? 'Are you sure you want to delete these ' + count + ' products? This cannot be undone.'
+                : null;
         }
-    }
-
-    function toggleSelectAll() {
-        const selectAll = document.getElementById('selectAllCheckbox');
-        const checkboxes = document.querySelectorAll('.product-select-checkbox');
-        checkboxes.forEach(cb => cb.checked = selectAll.checked);
-        updateBulkBar();
-    }
-
-    function clearBulkSelection() {
-        document.querySelectorAll('.product-select-checkbox').forEach(cb => cb.checked = false);
-        const selectAll = document.getElementById('selectAllCheckbox');
-        if (selectAll) selectAll.checked = false;
-        updateBulkBar();
-    }
-
-    function submitBulk(type) {
-        const checked = document.querySelectorAll('.product-select-checkbox:checked');
-        if (checked.length === 0) return;
-
-        if (type === 'bulk_delete' && !confirm('Are you sure you want to delete these ' + checked.length + ' products? This cannot be undone.')) {
-            return;
-        }
-
-        const container = document.getElementById('bulkIdsContainer');
-        container.innerHTML = '';
-        checked.forEach(cb => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'selected_ids[]';
-            input.value = cb.value;
-            container.appendChild(input);
-        });
-
-        document.getElementById('bulkActionType').value = type;
-        document.getElementById('bulkForm').submit();
-    }
+    });
 
     // ==========================================
     // Category Manager Modal & AJAX Handler

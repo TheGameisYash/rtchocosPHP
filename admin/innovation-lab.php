@@ -1,6 +1,6 @@
 <?php
 // admin/innovation-lab.php - Dynamic CMS Control Center for Innovation Lab
-require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/../includes/storage/blog-uploads.php';
 
 $pdo = get_db();

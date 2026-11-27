@@ -35,7 +35,7 @@ function require_login() {
     }
 
     // Check emergency session lockdown salt triggered by Developer
-    require_once __DIR__ . '/../includes/core/db.php';
+    require_once dirname(__DIR__, 2) . '/includes/core/db.php';
     $currentSalt = get_site_setting('admin_session_salt', '');
     if (!empty($currentSalt)) {
         if (!isset($_SESSION['admin_session_salt']) || $_SESSION['admin_session_salt'] !== $currentSalt) {
@@ -62,7 +62,7 @@ function is_admin_logged_in() {
         || (!empty($_SESSION['dev_logged_in']) && $_SESSION['dev_logged_in'] === true);
 }
 
-require_once dirname(__DIR__) . '/includes/core/csrf.php';
+require_once dirname(__DIR__, 2) . '/includes/core/csrf.php';
 
 function get_csrf_token() {
     return rt_get_csrf_token('csrf_token');

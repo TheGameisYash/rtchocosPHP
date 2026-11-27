@@ -1,6 +1,6 @@
 <?php
 // admin/category-api.php - AJAX API for Category Management
-require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/../includes/core/db.php';
 
 require_auth();

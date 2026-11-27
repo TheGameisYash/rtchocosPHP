@@ -1,7 +1,7 @@
 <?php
 // dev/login.php - Developer Master Control Portal Login
-require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../includes/core/db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once dirname(__DIR__) . '/includes/core/db.php';
 
 // If already logged in as developer, redirect to dev dashboard
 if (isset($_SESSION['dev_logged_in']) && $_SESSION['dev_logged_in'] === true) {
@@ -98,7 +98,7 @@ $savedDevUser = $_COOKIE['dev_remember'] ?? '';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="dev-style.css">
+    <link rel="stylesheet" href="assets/css/dev-style.css">
     <style>
         body.dev-login-body {
             background: #07090e;

@@ -1,6 +1,6 @@
 <?php
 // admin/pulse.php - Real-Time AJAX Status & Notification Polling Endpoint
-require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/../includes/core/db.php';
 
 // Strict Admin Authentication Check

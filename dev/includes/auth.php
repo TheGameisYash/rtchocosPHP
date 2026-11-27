@@ -76,7 +76,7 @@ function require_root_dev() {
     }
 }
 
-require_once dirname(__DIR__) . '/includes/core/csrf.php';
+require_once dirname(__DIR__, 2) . '/includes/core/csrf.php';
 
 function get_dev_csrf_token() {
     return rt_get_csrf_token('dev_csrf_token');
