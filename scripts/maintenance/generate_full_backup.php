@@ -1,9 +1,10 @@
 <?php
-// backups/generate_full_backup.php — Comprehensive SQL Dump of All Tables
-require_once __DIR__ . '/../includes/db.php';
+// scripts/maintenance/generate_full_backup.php — Comprehensive SQL Dump of All Tables
+$rootDir = dirname(__DIR__, 2);
+require_once $rootDir . '/includes/db.php';
 
 $pdo = get_db();
-$backupDir = __DIR__;
+$backupDir = $rootDir . '/backups';
 $timestamp = date('Ymd_His');
 $sqlFile = $backupDir . "/rtchocos_full_database_backup_{$timestamp}.sql";
 

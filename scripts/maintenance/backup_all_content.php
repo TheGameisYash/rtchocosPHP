@@ -1,9 +1,10 @@
 <?php
-// backups/backup_all_content.php — Full Database Content Backup
-require_once __DIR__ . '/../includes/db.php';
+// scripts/maintenance/backup_all_content.php — Full Database Content Backup
+$rootDir = dirname(__DIR__, 2);
+require_once $rootDir . '/includes/db.php';
 
 $pdo = get_db();
-$backupDir = __DIR__;
+$backupDir = $rootDir . '/backups';
 $sqlFile = $backupDir . '/rtchocos_all_content_database_backup.sql';
 
 $tables = [

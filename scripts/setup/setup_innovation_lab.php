@@ -1,8 +1,8 @@
 <?php
-// scripts/setup_innovation_lab.php
+// scripts/setup/setup_innovation_lab.php
 // Creates Innovation Lab tables and populates initial data
 
-require_once __DIR__ . '/../includes/db.php';
+require_once dirname(__DIR__, 2) . '/includes/db.php';
 
 try {
     $pdo = get_db();

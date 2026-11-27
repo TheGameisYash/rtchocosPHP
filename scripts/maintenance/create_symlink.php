@@ -1,15 +1,15 @@
 <?php
-// tools/create_symlink.php
-// Visit this file on your live server to configure uploads, restore assets, and link safe storage.
+// scripts/maintenance/create_symlink.php
+// Visit or run this file on your live server to configure uploads, restore assets, and link safe storage.
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-require_once __DIR__ . '/../includes/blog-uploads.php';
+$rootDir = dirname(__DIR__, 2);
+require_once $rootDir . '/includes/blog-uploads.php';
 
 echo "<h2>RT Chocos Blog Storage Setup & Sync</h2>";
 
-$rootDir = dirname(__DIR__);
 $safeUploadsDir = get_blog_uploads_dir();
 $symlinkPath = $rootDir . '/assets/blogs';
 $assetsDir = $rootDir . '/assets';

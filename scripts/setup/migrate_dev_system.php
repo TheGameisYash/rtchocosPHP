@@ -1,6 +1,6 @@
 <?php
-// scripts/migrate_dev_system.php - Migration to create developers table, update admins, and add dev site settings
-require_once __DIR__ . '/../includes/db.php';
+// scripts/setup/migrate_dev_system.php - Migration to create developers table, update admins, and add dev site settings
+require_once dirname(__DIR__, 2) . '/includes/db.php';
 
 try {
     $pdo = get_db();

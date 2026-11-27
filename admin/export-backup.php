@@ -79,9 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $error = 'Invalid security token. Please try again.';
     } else {
         try {
-            // Run create_backup.php logic
-            include_once $backupDir . '/create_backup.php';
-            include_once $backupDir . '/backup_all_content.php';
+            // Run backup scripts
+            include_once $rootDir . '/scripts/maintenance/create_backup.php';
+            include_once $rootDir . '/scripts/maintenance/backup_all_content.php';
             
             // Re-compress if command line tool or powershell available
             @exec('powershell -Command "Compress-Archive -Path backups\\products_and_categories_backup.sql, backups\\rtchocos_all_content_database_backup.sql, backups\\products_catalog_backup.json, backups\\PRODUCT_CATALOG_CONTENT_BACKUP.md, backups\\product_images -DestinationPath backups\\rtchocos_products_and_content_backup.zip -Force"');
