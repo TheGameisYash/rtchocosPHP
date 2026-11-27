@@ -3,6 +3,7 @@
 // Provides full WYSIWYG formatting, typography controls, colors, tints, tables, media management, and live previews.
 require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/../includes/storage/blog-uploads.php';
+require_once __DIR__ . '/includes/lab-editor-helper.php';
 
 $pdo = get_db();
 $error = '';
@@ -21,118 +22,13 @@ function ensure_failed_batch_columns($pdo) {
 }
 ensure_failed_batch_columns($pdo);
 
-// 1. AJAX INLINE IMAGE UPLOAD INTERCEPTOR (Block / Word Editor)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'upload_inline_image') {
-    header('Content-Type: application/json');
-    $token = $_POST['csrf_token'] ?? '';
-    
-    if (!verify_csrf($token)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid security token.']);
-        exit;
-    }
-    
-    if (!isset($_FILES['inline_image']) || $_FILES['inline_image']['error'] !== UPLOAD_ERR_OK) {
-        echo json_encode(['success' => false, 'message' => 'No image file uploaded.']);
-        exit;
-    }
-    
-    $uploadDir = dirname(__DIR__) . '/assets/images';
-    if (!file_exists($uploadDir)) {
-        @mkdir($uploadDir, 0755, true);
-    }
-    
-    $fileTmpPath = $_FILES['inline_image']['tmp_name'];
-    $fileName = $_FILES['inline_image']['name'];
-    $fileSize = $_FILES['inline_image']['size'];
-    $fileType = get_file_mime_type($fileTmpPath, $fileName);
-    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-    
-    $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    $maxFileSize = 5 * 1024 * 1024; // 5MB
-    
-    if (!in_array($fileType, $allowedMimeTypes)) {
-        echo json_encode(['success' => false, 'message' => 'Image must be JPG, PNG or WEBP.']);
-        exit;
-    }
-    
-    if ($fileSize > $maxFileSize) {
-        echo json_encode(['success' => false, 'message' => 'Image size must be less than 5MB.']);
-        exit;
-    }
-    
-    $newFileName = 'fail-inline-' . time() . '-' . rand(1000, 9999) . '.' . $fileExtension;
-    $targetPath = $uploadDir . '/' . $newFileName;
-    
-    if (move_uploaded_file($fileTmpPath, $targetPath)) {
-        try {
-            $stmt = $pdo->prepare("INSERT INTO media (filename, path, mime_type, size) VALUES (?, ?, ?, ?)");
-            $stmt->execute([
-                $newFileName,
-                'assets/images/' . $newFileName,
-                $fileType,
-                $fileSize
-            ]);
-        } catch (Exception $e) {}
-
-        echo json_encode([
-            'success' => true,
-            'url' => 'assets/images/' . $newFileName,
-            'full_url' => '/assets/images/' . $newFileName
-        ]);
-        exit;
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Failed to save uploaded image.']);
-        exit;
-    }
-}
-
-// 2. AJAX MEDIA LIBRARY FETCHER FOR IMAGE MODAL
-if (($_GET['action'] ?? ($_POST['action'] ?? '')) === 'get_media_library') {
-    header('Content-Type: application/json');
-    try {
-        $stmt = $pdo->query("SELECT id, filename, path, path as url, size, created_at FROM media ORDER BY id DESC LIMIT 60");
-        $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        echo json_encode(['success' => true, 'media' => $items]);
-    } catch (Exception $e) {
-        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-    }
-    exit;
-}
-
-// 3. AJAX INSTANT VISIBILITY TOGGLE (Instant Active / Draft)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle_active') {
-    header('Content-Type: application/json');
-    $token = $_POST['csrf_token'] ?? '';
-    if (!verify_csrf($token)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid security token.']);
-        exit;
-    }
-    $failId = (int)($_POST['failed_id'] ?? 0);
-    $targetState = isset($_POST['is_active']) ? ((int)$_POST['is_active'] === 1 ? 1 : 0) : null;
-    if ($failId > 0) {
-        if ($targetState !== null) {
-            $stmt = $pdo->prepare("UPDATE lab_failed_batches SET is_active = ?, updated_at = NOW() WHERE id = ?");
-            $stmt->execute([$targetState, $failId]);
-        } else {
-            $stmt = $pdo->prepare("UPDATE lab_failed_batches SET is_active = 1 - is_active, updated_at = NOW() WHERE id = ?");
-            $stmt->execute([$failId]);
-        }
-        $stmt = $pdo->prepare("SELECT id, slug, title, is_active FROM lab_failed_batches WHERE id = ?");
-        $stmt->execute([$failId]);
-        $updated = $stmt->fetch(PDO::FETCH_ASSOC);
-        $isActive = $updated ? (int)$updated['is_active'] : 0;
-        echo json_encode([
-            'success' => true,
-            'failed_id' => $failId,
-            'is_active' => $isActive,
-            'status_label' => $isActive ? 'Visible (Active)' : 'Hidden (Draft)',
-            'message' => 'Case study "' . ($updated['title'] ?? 'Batch') . '" is now ' . ($isActive ? 'Visible to public visitors' : 'Hidden from public visitors (Draft)') . '.'
-        ]);
-        exit;
-    }
-    echo json_encode(['success' => false, 'message' => 'Failed batch not saved in database yet. Save first to toggle visibility.']);
-    exit;
-}
+rt_handle_lab_editor_ajax($pdo, [
+    'inline_prefix' => 'fail-inline-',
+    'table'         => 'lab_failed_batches',
+    'id_field'      => 'failed_id',
+    'entity_label'  => 'Case study',
+    'empty_message' => 'Failed batch not saved in database yet. Save first to toggle visibility.',
+]);
 
 $failId = (int)($_GET['id'] ?? 0);
 $isEdit = $failId > 0;
@@ -862,208 +758,23 @@ render_admin_header($isEdit ? "Edit Failed Batch — " . htmlspecialchars($fail[
 
 <script src="assets/js/word-editor.js?v=<?php echo file_exists(__DIR__ . '/assets/js/word-editor.js') ? filemtime(__DIR__ . '/assets/js/word-editor.js') : '1'; ?>"></script>
 
+<script src="assets/js/lab-editor-common.js?v=<?php echo file_exists(__DIR__ . '/assets/js/lab-editor-common.js') ? filemtime(__DIR__ . '/assets/js/lab-editor-common.js') : '1'; ?>"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // 1. Initialize Word Document Editor Engine with full_content
-    const initialContent = <?php echo json_encode($fail['full_content']); ?>;
-    initWordEditor(initialContent);
-
-    // 2. Settings Drawer Toggle
-    const drawer = document.getElementById('settingsDrawer');
-    const toggleBtn = document.getElementById('drawerToggle');
-    const closeBtn = document.getElementById('closeDrawerBtn');
-    
-    if (toggleBtn && drawer) {
-        toggleBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            drawer.classList.toggle('collapsed');
-        });
-    }
-    
-    if (closeBtn && drawer) {
-        closeBtn.addEventListener('click', function() {
-            drawer.classList.add('collapsed');
-        });
-    }
-
-    // 3. Auto-generate Slug from Title
-    const titleInput = document.getElementById('title');
-    const slugInput = document.getElementById('slug');
-    if (titleInput && slugInput && !<?php echo $isEdit ? 'true' : 'false'; ?>) {
-        titleInput.addEventListener('input', function() {
-            const clean = titleInput.value
-                .toLowerCase()
-                .replace(/[^a-z0-9\s-]/g, '')
-                .trim()
-                .replace(/\s+/g, '-');
-            slugInput.value = clean;
-            syncSlugPreview(clean);
-        });
-    }
-
-    // 4. Ctrl+S / Cmd+S save shortcut
-    document.addEventListener('keydown', function(e) {
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-            e.preventDefault();
-            submitFailEditorForm();
-        }
-    });
-
-    // 5. Ensure form submission always serializes clean HTML
-    const failForm = document.getElementById('failEditorForm');
-    if (failForm) {
-        failForm.addEventListener('submit', function() {
-            if (window.syncWordEditorContent) {
-                window.syncWordEditorContent();
-            }
-        });
-    }
+initLabEditor({
+    isEdit: <?php echo $isEdit ? 'true' : 'false'; ?>,
+    formId: 'failEditorForm',
+    endpoint: 'failed-batch-editor.php',
+    idField: 'failed_id',
+    csrfToken: <?php echo json_encode($csrfToken); ?>,
+    initialContent: <?php echo json_encode($fail['full_content']); ?>,
+    defaultTitle: 'Failed Batch Case Study',
+    defaultSlug: 'batch-slug',
+    defaultExcerpt: 'A transparent behind-the-scenes laboratory case study on what went wrong and how we fixed it.',
+    defaultBadge: 'BECAUSE FAILURE IS DATA.',
+    badgeInputId: 'badge_label',
+    toggleFnName: 'toggleFailedBatchActive',
+    submitFnName: 'submitFailEditorForm'
 });
-
-function syncCanvasTitle(val) {
-    document.getElementById('title').value = val;
-    const seoTitle = document.getElementById('seoPreviewTitle');
-    if (seoTitle) seoTitle.innerText = (val || 'Failed Batch Case Study') + ' | RT Chocos';
-    if (!<?php echo $isEdit ? 'true' : 'false'; ?>) {
-        const clean = val.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
-        document.getElementById('slug').value = clean;
-        syncSlugPreview(clean);
-    }
-}
-
-function syncTitleDrawer(val) {
-    document.getElementById('canvasTitleInput').value = val;
-    const seoTitle = document.getElementById('seoPreviewTitle');
-    if (seoTitle) seoTitle.innerText = (val || 'Failed Batch Case Study') + ' | RT Chocos';
-}
-
-function syncSlugPreview(slug) {
-    const preview = document.getElementById('permalinkSlugPreview');
-    const seoSlug = document.getElementById('seoSlugText');
-    if (preview) preview.innerText = slug || 'batch-slug';
-    if (seoSlug) seoSlug.innerText = slug || 'batch-slug';
-}
-
-function syncSeoSnippet(val) {
-    const seoExcerpt = document.getElementById('seoPreviewExcerpt');
-    if (seoExcerpt) seoExcerpt.innerText = val || 'A transparent behind-the-scenes laboratory case study on what went wrong and how we fixed it.';
-}
-
-function syncDrawerVisibility(checked) {
-    document.getElementById('isActiveHiddenInput').value = checked ? '1' : '0';
-    document.getElementById('topbarVisibilityToggle').checked = checked;
-    updateVisibilityBadges(checked);
-}
-
-function updateVisibilityBadges(isActive) {
-    const badge = document.getElementById('topbarVisibilityBadge');
-    const icon = document.getElementById('topbarVisibilityIcon');
-    const label = document.getElementById('topbarVisibilityLabel');
-    const hint = document.getElementById('drawerVisibilityHint');
-    if (isActive) {
-        badge.className = 'status-badge published';
-        badge.style.background = '';
-        badge.style.color = '';
-        badge.style.borderColor = '';
-        icon.innerText = '👁️';
-        label.innerText = 'Visible (Public)';
-        if (hint) hint.innerText = 'Visible to public on website';
-    } else {
-        badge.className = 'status-badge draft';
-        badge.style.background = 'rgba(217, 119, 6, 0.15)';
-        badge.style.color = '#d97706';
-        badge.style.borderColor = 'rgba(217, 119, 6, 0.3)';
-        icon.innerText = '🔒';
-        label.innerText = 'Hidden (Draft)';
-        if (hint) hint.innerText = 'Hidden from public (Draft)';
-    }
-}
-
-function toggleFailedBatchActive(failId, checked) {
-    document.getElementById('drawerVisibilityToggle').checked = checked;
-    document.getElementById('isActiveHiddenInput').value = checked ? '1' : '0';
-    updateVisibilityBadges(checked);
-
-    if (failId > 0) {
-        const fd = new FormData();
-        fd.append('csrf_token', '<?php echo $csrfToken; ?>');
-        fd.append('action', 'toggle_active');
-        fd.append('failed_id', failId);
-        fd.append('is_active', checked ? 1 : 0);
-        fetch('failed-batch-editor.php', { method: 'POST', body: fd })
-            .then(r => r.json())
-            .then(d => {
-                if (!d.success) alert(d.message || 'Error updating status');
-            })
-            .catch(() => alert('Network error while toggling status'));
-    }
-}
-
-function submitFailEditorForm(actionType) {
-    if (window.syncWordEditorContent) {
-        window.syncWordEditorContent();
-    } else {
-        const editorDoc = document.getElementById('wordEditorDoc');
-        const hiddenContent = document.getElementById('content');
-        if (editorDoc && hiddenContent) {
-            hiddenContent.value = window.cleanHtmlForSave ? window.cleanHtmlForSave(editorDoc.innerHTML) : editorDoc.innerHTML;
-        }
-    }
-    const form = document.getElementById('failEditorForm');
-    if (form) {
-        if (actionType === 'exit') {
-            let exitInput = document.getElementById('saveAndExitInput');
-            if (!exitInput) {
-                exitInput = document.createElement('input');
-                exitInput.type = 'hidden';
-                exitInput.name = 'save_and_exit';
-                exitInput.id = 'saveAndExitInput';
-                exitInput.value = '1';
-                form.appendChild(exitInput);
-            }
-        }
-        form.submit();
-    }
-}
-
-function previewFile(input, previewId) {
-    const preview = document.getElementById(previewId);
-    if (input.files && input.files[0] && preview) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            preview.style.display = 'block';
-            preview.querySelector('img').src = e.target.result;
-        };
-        reader.readAsDataURL(input.files[0]);
-    }
-}
-
-// Immersive Preview Modal Handlers
-function openFullPreview() {
-    const overlay = document.getElementById('fullPreviewOverlay');
-    const title = document.getElementById('canvasTitleInput').value || 'Failed Batch Case Study';
-    const badge = document.getElementById('badge_label').value || 'BECAUSE FAILURE IS DATA.';
-    const editorDoc = document.getElementById('wordEditorDoc');
-    
-    document.getElementById('previewFullTitle').innerText = title;
-    document.getElementById('previewFullBadge').innerText = badge;
-    document.getElementById('previewFullContent').innerHTML = editorDoc ? editorDoc.innerHTML : '';
-    
-    const previewImg = document.querySelector('#header-preview img');
-    const headerWrap = document.getElementById('previewFullHeaderImg');
-    if (previewImg && previewImg.src && previewImg.src !== window.location.href) {
-        headerWrap.style.display = 'block';
-        headerWrap.querySelector('img').src = previewImg.src;
-    } else {
-        headerWrap.style.display = 'none';
-    }
-    
-    overlay.style.display = 'block';
-}
-
-function closeFullPreview() {
-    document.getElementById('fullPreviewOverlay').style.display = 'none';
-}
 </script>
 
 <?php

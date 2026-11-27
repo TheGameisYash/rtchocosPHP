@@ -3,6 +3,7 @@
 // Provides full WYSIWYG formatting, typography controls, colors, tints, tables, media management, and live previews.
 require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/../includes/storage/blog-uploads.php';
+require_once __DIR__ . '/includes/lab-editor-helper.php';
 
 $pdo = get_db();
 $error = '';
@@ -21,118 +22,14 @@ function ensure_ingredient_columns($pdo) {
 }
 ensure_ingredient_columns($pdo);
 
-// 1. AJAX INLINE IMAGE UPLOAD INTERCEPTOR (Block / Word Editor)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'upload_inline_image') {
-    header('Content-Type: application/json');
-    $token = $_POST['csrf_token'] ?? '';
-    
-    if (!verify_csrf($token)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid security token.']);
-        exit;
-    }
-    
-    if (!isset($_FILES['inline_image']) || $_FILES['inline_image']['error'] !== UPLOAD_ERR_OK) {
-        echo json_encode(['success' => false, 'message' => 'No image file uploaded.']);
-        exit;
-    }
-    
-    $uploadDir = dirname(__DIR__) . '/assets/images';
-    if (!file_exists($uploadDir)) {
-        @mkdir($uploadDir, 0755, true);
-    }
-    
-    $fileTmpPath = $_FILES['inline_image']['tmp_name'];
-    $fileName = $_FILES['inline_image']['name'];
-    $fileSize = $_FILES['inline_image']['size'];
-    $fileType = get_file_mime_type($fileTmpPath, $fileName);
-    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-    
-    $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    $maxFileSize = 5 * 1024 * 1024; // 5MB
-    
-    if (!in_array($fileType, $allowedMimeTypes)) {
-        echo json_encode(['success' => false, 'message' => 'Image must be JPG, PNG or WEBP.']);
-        exit;
-    }
-    
-    if ($fileSize > $maxFileSize) {
-        echo json_encode(['success' => false, 'message' => 'Image size must be less than 5MB.']);
-        exit;
-    }
-    
-    $newFileName = 'ing-inline-' . time() . '-' . rand(1000, 9999) . '.' . $fileExtension;
-    $targetPath = $uploadDir . '/' . $newFileName;
-    
-    if (move_uploaded_file($fileTmpPath, $targetPath)) {
-        try {
-            $stmt = $pdo->prepare("INSERT INTO media (filename, path, mime_type, size) VALUES (?, ?, ?, ?)");
-            $stmt->execute([
-                $newFileName,
-                'assets/images/' . $newFileName,
-                $fileType,
-                $fileSize
-            ]);
-        } catch (Exception $e) {}
-
-        echo json_encode([
-            'success' => true,
-            'url' => 'assets/images/' . $newFileName,
-            'full_url' => '/assets/images/' . $newFileName
-        ]);
-        exit;
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Failed to save uploaded image.']);
-        exit;
-    }
-}
-
-// 2. AJAX MEDIA LIBRARY FETCHER FOR IMAGE MODAL
-if (($_GET['action'] ?? ($_POST['action'] ?? '')) === 'get_media_library') {
-    header('Content-Type: application/json');
-    try {
-        $stmt = $pdo->query("SELECT id, filename, path, path as url, size, created_at FROM media ORDER BY id DESC LIMIT 60");
-        $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        echo json_encode(['success' => true, 'media' => $items]);
-    } catch (Exception $e) {
-        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-    }
-    exit;
-}
-
-// 3. AJAX INSTANT VISIBILITY TOGGLE (Instant Active / Draft)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle_active') {
-    header('Content-Type: application/json');
-    $token = $_POST['csrf_token'] ?? '';
-    if (!verify_csrf($token)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid security token.']);
-        exit;
-    }
-    $ingId = (int)($_POST['ing_id'] ?? 0);
-    $targetState = isset($_POST['is_active']) ? ((int)$_POST['is_active'] === 1 ? 1 : 0) : null;
-    if ($ingId > 0) {
-        if ($targetState !== null) {
-            $stmt = $pdo->prepare("UPDATE lab_ingredient_categories SET is_active = ? WHERE id = ?");
-            $stmt->execute([$targetState, $ingId]);
-        } else {
-            $stmt = $pdo->prepare("UPDATE lab_ingredient_categories SET is_active = 1 - is_active WHERE id = ?");
-            $stmt->execute([$ingId]);
-        }
-        $stmt = $pdo->prepare("SELECT id, slug, title, is_active FROM lab_ingredient_categories WHERE id = ?");
-        $stmt->execute([$ingId]);
-        $updated = $stmt->fetch(PDO::FETCH_ASSOC);
-        $isActive = $updated ? (int)$updated['is_active'] : 0;
-        echo json_encode([
-            'success' => true,
-            'ing_id' => $ingId,
-            'is_active' => $isActive,
-            'status_label' => $isActive ? 'Visible (Active)' : 'Hidden (Draft)',
-            'message' => 'Ingredient "' . ($updated['title'] ?? 'Ingredient') . '" is now ' . ($isActive ? 'Visible to public visitors' : 'Hidden from public visitors (Draft)') . '.'
-        ]);
-        exit;
-    }
-    echo json_encode(['success' => false, 'message' => 'Ingredient not saved in database yet. Save first to toggle visibility.']);
-    exit;
-}
+rt_handle_lab_editor_ajax($pdo, [
+    'inline_prefix'  => 'ing-inline-',
+    'table'          => 'lab_ingredient_categories',
+    'id_field'       => 'ing_id',
+    'entity_label'   => 'Ingredient',
+    'empty_message'  => 'Ingredient not saved in database yet. Save first to toggle visibility.',
+    'has_updated_at' => false,
+]);
 
 $ingId = (int)($_GET['id'] ?? 0);
 $isEdit = $ingId > 0;
@@ -847,206 +744,21 @@ render_admin_header($isEdit ? "Edit Ingredient — " . htmlspecialchars($ing['ti
 
 <script src="assets/js/word-editor.js?v=<?php echo file_exists(__DIR__ . '/assets/js/word-editor.js') ? filemtime(__DIR__ . '/assets/js/word-editor.js') : '1'; ?>"></script>
 
+<script src="assets/js/lab-editor-common.js?v=<?php echo file_exists(__DIR__ . '/assets/js/lab-editor-common.js') ? filemtime(__DIR__ . '/assets/js/lab-editor-common.js') : '1'; ?>"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // 1. Initialize Word Document Editor Engine with full_content
-    const initialContent = <?php echo json_encode($ing['full_content']); ?>;
-    initWordEditor(initialContent);
-
-    // 2. Settings Drawer Toggle
-    const drawer = document.getElementById('settingsDrawer');
-    const toggleBtn = document.getElementById('drawerToggle');
-    const closeBtn = document.getElementById('closeDrawerBtn');
-    
-    if (toggleBtn && drawer) {
-        toggleBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            drawer.classList.toggle('collapsed');
-        });
-    }
-    
-    if (closeBtn && drawer) {
-        closeBtn.addEventListener('click', function() {
-            drawer.classList.add('collapsed');
-        });
-    }
-
-    // 3. Auto-generate Slug from Title
-    const titleInput = document.getElementById('title');
-    const slugInput = document.getElementById('slug');
-    if (titleInput && slugInput && !<?php echo $isEdit ? 'true' : 'false'; ?>) {
-        titleInput.addEventListener('input', function() {
-            const clean = titleInput.value
-                .toLowerCase()
-                .replace(/[^a-z0-9\s-]/g, '')
-                .trim()
-                .replace(/\s+/g, '-');
-            slugInput.value = clean;
-            syncSlugPreview(clean);
-        });
-    }
-
-    // 4. Ctrl+S / Cmd+S save shortcut
-    document.addEventListener('keydown', function(e) {
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-            e.preventDefault();
-            submitIngEditorForm();
-        }
-    });
-
-    // 5. Ensure form submission always serializes clean HTML
-    const ingForm = document.getElementById('ingEditorForm');
-    if (ingForm) {
-        ingForm.addEventListener('submit', function() {
-            if (window.syncWordEditorContent) {
-                window.syncWordEditorContent();
-            }
-        });
-    }
+initLabEditor({
+    isEdit: <?php echo $isEdit ? 'true' : 'false'; ?>,
+    formId: 'ingEditorForm',
+    endpoint: 'ingredient-editor.php',
+    idField: 'ing_id',
+    csrfToken: <?php echo json_encode($csrfToken); ?>,
+    initialContent: <?php echo json_encode($ing['full_content']); ?>,
+    defaultTitle: 'Ingredient Innovation',
+    defaultSlug: 'ingredient-slug',
+    defaultExcerpt: 'Discover local fruits, spices, and natural sweeteners we test in our kitchen.',
+    toggleFnName: 'toggleIngredientActive',
+    submitFnName: 'submitIngEditorForm'
 });
-
-function syncCanvasTitle(val) {
-    document.getElementById('title').value = val;
-    const seoTitle = document.getElementById('seoPreviewTitle');
-    if (seoTitle) seoTitle.innerText = (val || 'Ingredient Innovation') + ' | RT Chocos';
-    if (!<?php echo $isEdit ? 'true' : 'false'; ?>) {
-        const clean = val.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
-        document.getElementById('slug').value = clean;
-        syncSlugPreview(clean);
-    }
-}
-
-function syncTitleDrawer(val) {
-    document.getElementById('canvasTitleInput').value = val;
-    const seoTitle = document.getElementById('seoPreviewTitle');
-    if (seoTitle) seoTitle.innerText = (val || 'Ingredient Innovation') + ' | RT Chocos';
-}
-
-function syncSlugPreview(slug) {
-    const preview = document.getElementById('permalinkSlugPreview');
-    const seoSlug = document.getElementById('seoSlugText');
-    if (preview) preview.innerText = slug || 'ingredient-slug';
-    if (seoSlug) seoSlug.innerText = slug || 'ingredient-slug';
-}
-
-function syncSeoSnippet(val) {
-    const seoExcerpt = document.getElementById('seoPreviewExcerpt');
-    if (seoExcerpt) seoExcerpt.innerText = val || 'Discover local fruits, spices, and natural sweeteners we test in our kitchen.';
-}
-
-function syncDrawerVisibility(checked) {
-    document.getElementById('isActiveHiddenInput').value = checked ? '1' : '0';
-    document.getElementById('topbarVisibilityToggle').checked = checked;
-    updateVisibilityBadges(checked);
-}
-
-function updateVisibilityBadges(isActive) {
-    const badge = document.getElementById('topbarVisibilityBadge');
-    const icon = document.getElementById('topbarVisibilityIcon');
-    const label = document.getElementById('topbarVisibilityLabel');
-    const hint = document.getElementById('drawerVisibilityHint');
-    if (isActive) {
-        badge.className = 'status-badge published';
-        badge.style.background = '';
-        badge.style.color = '';
-        badge.style.borderColor = '';
-        icon.innerText = '👁️';
-        label.innerText = 'Visible (Public)';
-        if (hint) hint.innerText = 'Visible to public on website';
-    } else {
-        badge.className = 'status-badge draft';
-        badge.style.background = 'rgba(217, 119, 6, 0.15)';
-        badge.style.color = '#d97706';
-        badge.style.borderColor = 'rgba(217, 119, 6, 0.3)';
-        icon.innerText = '🔒';
-        label.innerText = 'Hidden (Draft)';
-        if (hint) hint.innerText = 'Hidden from public (Draft)';
-    }
-}
-
-function toggleIngredientActive(ingId, checked) {
-    document.getElementById('drawerVisibilityToggle').checked = checked;
-    document.getElementById('isActiveHiddenInput').value = checked ? '1' : '0';
-    updateVisibilityBadges(checked);
-
-    if (ingId > 0) {
-        const fd = new FormData();
-        fd.append('csrf_token', '<?php echo $csrfToken; ?>');
-        fd.append('action', 'toggle_active');
-        fd.append('ing_id', ingId);
-        fd.append('is_active', checked ? 1 : 0);
-        fetch('ingredient-editor.php', { method: 'POST', body: fd })
-            .then(r => r.json())
-            .then(d => {
-                if (!d.success) alert(d.message || 'Error updating status');
-            })
-            .catch(() => alert('Network error while toggling status'));
-    }
-}
-
-function submitIngEditorForm(actionType) {
-    if (window.syncWordEditorContent) {
-        window.syncWordEditorContent();
-    } else {
-        const editorDoc = document.getElementById('wordEditorDoc');
-        const hiddenContent = document.getElementById('content');
-        if (editorDoc && hiddenContent) {
-            hiddenContent.value = window.cleanHtmlForSave ? window.cleanHtmlForSave(editorDoc.innerHTML) : editorDoc.innerHTML;
-        }
-    }
-    const form = document.getElementById('ingEditorForm');
-    if (form) {
-        if (actionType === 'exit') {
-            let exitInput = document.getElementById('saveAndExitInput');
-            if (!exitInput) {
-                exitInput = document.createElement('input');
-                exitInput.type = 'hidden';
-                exitInput.name = 'save_and_exit';
-                exitInput.id = 'saveAndExitInput';
-                exitInput.value = '1';
-                form.appendChild(exitInput);
-            }
-        }
-        form.submit();
-    }
-}
-
-function previewFile(input, previewId) {
-    const preview = document.getElementById(previewId);
-    if (input.files && input.files[0] && preview) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            preview.style.display = 'block';
-            preview.querySelector('img').src = e.target.result;
-        };
-        reader.readAsDataURL(input.files[0]);
-    }
-}
-
-// Immersive Preview Modal Handlers
-function openFullPreview() {
-    const overlay = document.getElementById('fullPreviewOverlay');
-    const title = document.getElementById('canvasTitleInput').value || 'Ingredient Innovation';
-    const editorDoc = document.getElementById('wordEditorDoc');
-    
-    document.getElementById('previewFullTitle').innerText = title;
-    document.getElementById('previewFullContent').innerHTML = editorDoc ? editorDoc.innerHTML : '';
-    
-    const previewImg = document.querySelector('#header-preview img');
-    const headerWrap = document.getElementById('previewFullHeaderImg');
-    if (previewImg && previewImg.src && previewImg.src !== window.location.href) {
-        headerWrap.style.display = 'block';
-        headerWrap.querySelector('img').src = previewImg.src;
-    } else {
-        headerWrap.style.display = 'none';
-    }
-    
-    overlay.style.display = 'block';
-}
-
-function closeFullPreview() {
-    document.getElementById('fullPreviewOverlay').style.display = 'none';
-}
 </script>
 
 <?php
