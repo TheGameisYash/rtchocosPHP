@@ -1,7 +1,7 @@
 <?php
 // admin/layout.php - Upgraded Modern Shell for RT Chocos Admin Portal
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/core/db.php';
 
 // Check auth immediately
 require_auth();

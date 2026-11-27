@@ -7,7 +7,7 @@ $pdo = get_db();
 // Set default timezone for relative calculations
 date_default_timezone_set('Asia/Kolkata');
 
-require_once dirname(__DIR__) . '/includes/ingredient_spotlight.php';
+require_once dirname(__DIR__) . '/includes/components/ingredient_spotlight.php';
 try {
     $currentSpotlight = get_current_ingredient_spotlight(false);
 } catch (Exception $e) {

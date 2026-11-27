@@ -1,6 +1,6 @@
 <?php
 // scripts/setup/setup_categories.php
-require_once dirname(__DIR__, 2) . '/includes/db.php';
+require_once dirname(__DIR__, 2) . '/includes/core/db.php';
 
 try {
     $pdo = get_db();

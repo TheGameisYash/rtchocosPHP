@@ -15,8 +15,8 @@
       ['name' => 'Products', 'item' => $canonicalUrl]
   ];
 
-  include $pathPrefix . 'includes/header.php';
-  require_once __DIR__ . '/includes/db.php';
+  include $pathPrefix . 'includes/templates/header.php';
+  require_once __DIR__ . '/includes/core/db.php';
 
   // Fetch Store Business Focus Mode & E-Commerce parameters
   $dbStoreMode = get_site_setting('store_mode', 'bulk');
@@ -29,153 +29,8 @@
   // Category filter from URL if present
   $categoryFilter = isset($_GET['category']) ? trim($_GET['category']) : '';
 
-  // Preset catalog products matching the reference design
-  $curatedCatalog = [
-      [
-          'id' => 6,
-          'name' => 'Almond Halwa Spread',
-          'slug' => 'almond-halwa-spread',
-          'category' => 'Spreads & Nut Butters',
-          'category_key' => 'spreads',
-          'short_description' => 'The richness of traditional almond halwa, reimagined in a smooth, indulgent spread.',
-          'image' => 'assets/products/almond_halwa_spread.jpg',
-          'price' => 380,
-          'sale_price' => 349,
-          'customizable' => true
-      ],
-      [
-          'id' => 7,
-          'name' => 'Cashew Coconut Spread',
-          'slug' => 'cashew-coconut-spread',
-          'category' => 'Spreads & Nut Butters',
-          'category_key' => 'spreads',
-          'short_description' => 'A delicate blend of roasted cashews and coconut with a naturally indulgent character.',
-          'image' => 'assets/products/cashew_coconut_spread.jpg',
-          'price' => 390,
-          'sale_price' => 360,
-          'customizable' => true
-      ],
-      [
-          'id' => 8,
-          'name' => 'Crunchy Almond Spread',
-          'slug' => 'crunchy-almond-spread',
-          'category' => 'Spreads & Nut Butters',
-          'category_key' => 'spreads',
-          'short_description' => 'Roasted almonds combined with a delightful crunch for a memorable bite.',
-          'image' => 'assets/products/crunchy_almond_spread.jpg',
-          'price' => 370,
-          'sale_price' => 340,
-          'customizable' => true
-      ],
-      [
-          'id' => 9,
-          'name' => 'Almond Spread',
-          'slug' => 'almond-spread',
-          'category' => 'Spreads & Nut Butters',
-          'category_key' => 'spreads',
-          'short_description' => 'Classic, creamy and crafted around the richness of premium almonds.',
-          'image' => 'assets/products/almond_spread.jpg',
-          'price' => 350,
-          'sale_price' => 325,
-          'customizable' => true
-      ],
-      [
-          'id' => 10,
-          'name' => 'Almond Bark',
-          'slug' => 'almond-bark',
-          'category' => 'Chocolates',
-          'category_key' => 'chocolates',
-          'short_description' => 'Premium chocolate layered with roasted almonds for an indulgent, textured bite.',
-          'image' => 'assets/products/almond_bark.jpg',
-          'price' => 420,
-          'sale_price' => 390,
-          'customizable' => true
-      ],
-      [
-          'id' => 11,
-          'name' => 'Bean to Bar Dark Chocolate',
-          'slug' => 'bean-to-bar-dark-chocolate',
-          'category' => 'Chocolates',
-          'category_key' => 'chocolates',
-          'short_description' => 'Crafted from carefully sourced cocoa for a rich and refined chocolate experience.',
-          'image' => 'assets/products/bean_to_bar_dark.jpg',
-          'price' => 290,
-          'sale_price' => 265,
-          'customizable' => true
-      ],
-      [
-          'id' => 12,
-          'name' => 'Bean to Bar Milk Chocolate',
-          'slug' => 'bean-to-bar-milk-chocolate',
-          'category' => 'Chocolates',
-          'category_key' => 'chocolates',
-          'short_description' => 'Smooth, creamy and beautifully balanced for a luxurious chocolate experience.',
-          'image' => 'assets/products/bean_to_bar_milk.jpg',
-          'price' => 280,
-          'sale_price' => 255,
-          'customizable' => true
-      ],
-      [
-          'id' => 13,
-          'name' => 'Bean to Bar White Chocolate',
-          'slug' => 'bean-to-bar-white-chocolate',
-          'category' => 'Chocolates',
-          'category_key' => 'chocolates',
-          'short_description' => 'Rich, velvety and delicately crafted for a refined indulgence.',
-          'image' => 'assets/products/bean_to_bar_white.jpg',
-          'price' => 295,
-          'sale_price' => 270,
-          'customizable' => true
-      ],
-      [
-          'id' => 14,
-          'name' => 'Dates Powder',
-          'slug' => 'dates-powder',
-          'category' => 'Ingredients',
-          'category_key' => 'ingredients',
-          'short_description' => 'Natural dates transformed into a versatile powder with rich, caramel-like notes.',
-          'image' => 'assets/products/dates_powder.jpg',
-          'price' => 260,
-          'sale_price' => 230,
-          'customizable' => true
-      ],
-      [
-          'id' => 15,
-          'name' => 'Handcrafted Chocolates',
-          'slug' => 'handcrafted-chocolates',
-          'category' => 'Corporate & Gifting',
-          'category_key' => 'gifting',
-          'short_description' => 'Artisan chocolates designed for celebrations, gifting and special occasions.',
-          'image' => 'assets/products/handcrafted_chocolates.jpg',
-          'price' => 650,
-          'sale_price' => 599,
-          'customizable' => true
-      ]
-  ];
-
-  // Smart image resolver for shop catalog
-  if (!function_exists('resolveShopCatalogImage')) {
-      function resolveShopCatalogImage($img, $slug = '') {
-          if (!empty($img)) {
-              if (strpos($img, 'http://') === 0 || strpos($img, 'https://') === 0 || strpos($img, 'data:') === 0) {
-                  return $img;
-              }
-              $clean = ltrim($img, '/');
-              return $clean;
-          }
-          if (!empty($slug)) {
-              $slugPng = 'assets/products/' . str_replace('-', '_', $slug) . '.png';
-              if (file_exists(__DIR__ . '/' . $slugPng)) {
-                  return $slugPng;
-              }
-              $slugJpg = 'assets/products/' . str_replace('-', '_', $slug) . '.jpg';
-              if (file_exists(__DIR__ . '/' . $slugJpg)) {
-                  return $slugJpg;
-              }
-          }
-          return 'assets/premium_chocolate.png';
-      }
-  }
+  require_once __DIR__ . '/includes/data/catalog-fallback.php';
+  $curatedCatalog = rt_get_curated_shop_catalog();
 
   // Fetch active products directly from MySQL database (fully integrated with Admin Panel)
   try {
@@ -1284,5 +1139,5 @@ echo '<script type="application/ld+json">' . "\n";
 echo json_encode(["@context" => "https://schema.org", "@type" => "ItemList", "itemListElement" => $itemList], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 echo "\n" . '</script>' . "\n";
 
-include $pathPrefix . 'includes/footer.php';
+include $pathPrefix . 'includes/templates/footer.php';
 ?>

@@ -62,7 +62,7 @@ function renderWorkshopCard($w, $pathPrefix = "") {
         ? "data-workshop-title=\"{$safeTitle}\" data-workshop-duration=\"{$safeDuration}\" data-workshop-level=\"{$safeLevel}\" onclick=\"openWorkshopNotifyModal(this.dataset.workshopTitle, this.dataset.workshopDuration, this.dataset.workshopLevel)\""
         : 'onclick="addToCart()"';
 
-    $imageFile = __DIR__ . '/../' . $w['image'];
+    $imageFile = dirname(__DIR__, 2) . '/' . $w['image'];
     $cacheBust = file_exists($imageFile) ? '?v=' . filemtime($imageFile) : '';
     $imageSrc = $pathPrefix . $w['image'] . $cacheBust;
     $imageTag = ($w['image'] && strpos($w['image'], '/') !== false)

@@ -1,7 +1,7 @@
 <?php
-  require_once __DIR__ . '/includes/db.php';
-  require_once __DIR__ . '/includes/blog-cache.php';
-  require_once __DIR__ . '/includes/blog-data.php';
+  require_once __DIR__ . '/includes/core/db.php';
+  require_once __DIR__ . '/includes/storage/blog-cache.php';
+  require_once __DIR__ . '/includes/data/blog-data.php';
   require_once __DIR__ . '/admin/auth.php';
 
   $isAdmin = function_exists('is_admin_logged_in') && is_admin_logged_in();
@@ -78,7 +78,7 @@
       ['name' => 'Blog', 'item' => $canonicalUrl]
   ];
   
-  include $pathPrefix . 'includes/header.php';
+  include $pathPrefix . 'includes/templates/header.php';
 ?>
 
 <!-- --- HOME PAGE --- -->
@@ -188,5 +188,5 @@
 </div>
 
 <?php
-  include $pathPrefix . 'includes/footer.php';
+  include $pathPrefix . 'includes/templates/footer.php';
 ?>

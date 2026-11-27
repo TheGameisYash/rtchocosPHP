@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/db.php';
+require_once dirname(__DIR__) . '/core/db.php';
 require_once __DIR__ . '/beta_lock.php';
 
 // First enforce Beta Environment Lock (if on beta site)
@@ -50,7 +50,7 @@ if ($maintenanceActive) {
     // Site is in maintenance mode and visitor is not exempt:
     http_response_code(503);
     header('Retry-After: 3600');
-    include __DIR__ . '/../maintenance.php';
+    include dirname(__DIR__, 2) . '/maintenance.php';
     exit;
 }
 ?>

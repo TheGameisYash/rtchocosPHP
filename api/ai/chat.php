@@ -4,7 +4,7 @@ header('Content-Type: application/json');
 
 // Load secure environment variables from .env & shared HTTP AI client
 $rootDir = dirname(__DIR__, 2);
-require_once $rootDir . '/includes/env_loader.php';
+require_once $rootDir . '/includes/core/env_loader.php';
 require_once $rootDir . '/includes/core/ai-client.php';
 
 // Get POST input

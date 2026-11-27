@@ -2,7 +2,7 @@
 // admin/api_switch_mode.php - Fast AJAX Switcher for Store Business Focus (Retail vs Bulk vs Hybrid)
 header('Content-Type: application/json');
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/core/db.php';
 
 // Verify admin login session
 require_auth();

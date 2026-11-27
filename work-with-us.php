@@ -14,7 +14,7 @@
   $submissionError = "";
 
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-      require_once 'includes/db.php';
+      require_once 'includes/core/db.php';
       
       $name = trim($_POST['name'] ?? '');
       $email = trim($_POST['email'] ?? '');
@@ -43,7 +43,7 @@
               ]);
 
               // Dispatch instant email notification to admin
-              require_once __DIR__ . '/includes/mailer.php';
+              require_once __DIR__ . '/includes/core/mailer.php';
               try {
                   send_contact_notification($name, $email, $phone, $subjectLine, $fullMsg, 'Work With Us — B2B Consultation');
               } catch (Exception $mailEx) {
@@ -57,7 +57,7 @@
       }
   }
 
-  include $pathPrefix . 'includes/header.php';
+  include $pathPrefix . 'includes/templates/header.php';
 ?>
 
 <style>
@@ -3143,5 +3143,5 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 <?php
-  include $pathPrefix . 'includes/footer.php';
+  include $pathPrefix . 'includes/templates/footer.php';
 ?>

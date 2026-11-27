@@ -2,7 +2,7 @@
 // admin/failed-batch-editor.php — Dedicated Word-Style Rich Editor for RT Chocos Failed Batch Case Studies
 // Provides full WYSIWYG formatting, typography controls, colors, tints, tables, media management, and live previews.
 require_once __DIR__ . '/layout.php';
-require_once __DIR__ . '/../includes/blog-uploads.php';
+require_once __DIR__ . '/../includes/storage/blog-uploads.php';
 
 $pdo = get_db();
 $error = '';

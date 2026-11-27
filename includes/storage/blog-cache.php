@@ -2,7 +2,7 @@
 // includes/blog-cache.php - Cache management for blogs fallback
 
 function get_cache_dir() {
-    $dir = __DIR__ . '/../data/cache';
+    $dir = dirname(__DIR__, 2) . '/data/cache';
     if (!is_dir($dir)) {
         mkdir($dir, 0755, true);
         

@@ -20,7 +20,7 @@ function resolve_persistent_uploads_dir($externalFolderName, $localFallbackSubdi
         __DIR__,
         $_SERVER['DOCUMENT_ROOT'] ?? '',
         $_SERVER['SCRIPT_FILENAME'] ?? '',
-        dirname(__DIR__)
+        dirname(__DIR__, 2)
     ];
 
     // Candidate 1: Parent of public_html on Hostinger / shared hosts
@@ -70,7 +70,7 @@ function resolve_persistent_uploads_dir($externalFolderName, $localFallbackSubdi
     }
 
     // Local development fallback
-    $localAssets = dirname(__DIR__) . '/' . trim($localFallbackSubdir, '/\\');
+    $localAssets = dirname(__DIR__, 2) . '/' . trim($localFallbackSubdir, '/\\');
     if (!file_exists($localAssets)) {
         @mkdir($localAssets, 0755, true);
     }

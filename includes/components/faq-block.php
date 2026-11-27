@@ -20,7 +20,7 @@ if (!isset($GLOBALS['faqSchemaItems'])) {
 }
 
 try {
-    require_once __DIR__ . '/db.php';
+    require_once dirname(__DIR__) . '/core/db.php';
     $pdo = get_db();
     $stmt = $pdo->prepare("SELECT id, question, answer FROM faqs WHERE category = ? AND is_active = 1 ORDER BY display_order ASC, id ASC LIMIT ?");
     $stmt->execute([$faqCategory, (int)$faqLimit]);

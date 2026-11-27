@@ -1,7 +1,7 @@
 <?php
 // scripts/maintenance/create_backup.php — Comprehensive Backup Generator for RT Chocos
 $rootDir = dirname(__DIR__, 2);
-require_once $rootDir . '/includes/db.php';
+require_once $rootDir . '/includes/core/db.php';
 
 $pdo = get_db();
 $backupDir = $rootDir . '/backups';

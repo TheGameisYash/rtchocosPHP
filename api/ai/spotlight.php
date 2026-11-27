@@ -3,7 +3,7 @@
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 header('Content-Type: application/json');
 
-require_once dirname(__DIR__, 2) . '/includes/ingredient_spotlight.php';
+require_once dirname(__DIR__, 2) . '/includes/components/ingredient_spotlight.php';
 
 $action = $_GET['action'] ?? $_POST['action'] ?? 'get';
 

@@ -316,11 +316,11 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <script src="<?php echo $pathPrefix; ?>js/anime.min.js"></script>
-<script src="<?php echo $pathPrefix; ?>script.js?v=<?php echo filemtime(__DIR__ . '/../script.js'); ?>"></script>
+<script src="<?php echo $pathPrefix; ?>script.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/script.js'); ?>"></script>
 <?php
   // Workshop Notification Modal component
-  if (file_exists(__DIR__ . '/components/workshop_notify_modal.php')) {
-      include __DIR__ . '/components/workshop_notify_modal.php';
+  if (file_exists(dirname(__DIR__) . '/components/workshop_notify_modal.php')) {
+      include dirname(__DIR__) . '/components/workshop_notify_modal.php';
   }
 ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6W5XE5DRJG"></script>

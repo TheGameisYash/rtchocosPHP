@@ -18,7 +18,7 @@
       ]
   ];
   
-  include $pathPrefix . 'includes/header.php';
+  include $pathPrefix . 'includes/templates/header.php';
 ?>
 
 <!-- --- RECIPES & FORMULATIONS PAGE --- -->
@@ -121,5 +121,5 @@
 <!-- --- CONTACT PAGE --- -->
 
 <?php
-  include $pathPrefix . 'includes/footer.php';
+  include $pathPrefix . 'includes/templates/footer.php';
 ?>

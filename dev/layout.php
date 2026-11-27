@@ -1,7 +1,7 @@
 <?php
 // dev/layout.php - Shared Developer Shell for RT Chocos Master Control
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/core/db.php';
 
 // Guarantee dev authentication on every page that includes layout
 require_dev_auth();

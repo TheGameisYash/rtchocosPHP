@@ -4,8 +4,8 @@ header('Content-Type: application/json');
 
 // Load environment variables, database connection & shared HTTP AI client
 $rootDir = dirname(__DIR__, 2);
-require_once $rootDir . '/includes/env_loader.php';
-require_once $rootDir . '/includes/db.php';
+require_once $rootDir . '/includes/core/env_loader.php';
+require_once $rootDir . '/includes/core/db.php';
 require_once $rootDir . '/includes/core/ai-client.php';
 
 try {

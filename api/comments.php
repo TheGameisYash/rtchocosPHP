@@ -10,7 +10,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 $rootDir = dirname(__DIR__);
-require_once $rootDir . '/includes/db.php';
+require_once $rootDir . '/includes/core/db.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -90,7 +90,7 @@ if ($method === 'POST') {
         $_SESSION['last_comment_times'][] = $now;
 
         // Dispatch email notification to admin
-        require_once $rootDir . '/includes/mailer.php';
+        require_once $rootDir . '/includes/core/mailer.php';
         try {
             send_comment_notification($name, $comment, $slug);
         } catch (Exception $mailEx) {

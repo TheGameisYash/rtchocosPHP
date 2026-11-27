@@ -1,7 +1,7 @@
 <?php
 // dev/login.php - Developer Master Control Portal Login
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/core/db.php';
 
 // If already logged in as developer, redirect to dev dashboard
 if (isset($_SESSION['dev_logged_in']) && $_SESSION['dev_logged_in'] === true) {

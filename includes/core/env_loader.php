@@ -4,11 +4,10 @@
 function load_env_file($path = null) {
     if ($path === null) {
         // Check local folder first, then search up
-        if (file_exists(__DIR__ . '/../.env')) {
-            $path = __DIR__ . '/../.env';
-        } elseif (file_exists(__DIR__ . '/../../.env')) {
-            // Support call from sub-directories like blog/
-            $path = __DIR__ . '/../../.env';
+        if (file_exists(dirname(__DIR__, 2) . '/.env')) {
+            $path = dirname(__DIR__, 2) . '/.env';
+        } elseif (file_exists(dirname(__DIR__, 3) . '/.env')) {
+            $path = dirname(__DIR__, 3) . '/.env';
         } else {
             return false;
         }

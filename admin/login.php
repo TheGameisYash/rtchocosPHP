@@ -2,7 +2,7 @@
 // admin/login.php - Admin Login Interface
 
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/core/db.php';
 
 // Redirect if already logged in
 if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {

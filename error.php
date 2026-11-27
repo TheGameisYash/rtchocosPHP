@@ -3,7 +3,7 @@
 $pageTitle = "Page Not Found | RT Chocos";
 $pageDescription = "The page you are looking for does not exist or has been moved.";
 $pathPrefix = isset($pathPrefix) ? $pathPrefix : "";
-include __DIR__ . '/includes/header.php';
+include __DIR__ . '/includes/templates/header.php';
 ?>
 
 <div id="page-error" class="page active" style="padding: 120px 20px 80px; text-align: center; background: var(--cream, #F6F2EA); min-height: 70vh; display: flex; align-items: center; justify-content: center; flex-direction: column;">
@@ -22,5 +22,5 @@ include __DIR__ . '/includes/header.php';
 </div>
 
 <?php
-include __DIR__ . '/includes/footer.php';
+include __DIR__ . '/includes/templates/footer.php';
 ?>

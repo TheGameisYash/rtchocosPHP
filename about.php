@@ -9,7 +9,7 @@
       ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
       ['name' => 'About Me', 'item' => $canonicalUrl]
   ];
-  include $pathPrefix . 'includes/header.php';
+  include $pathPrefix . 'includes/templates/header.php';
 ?>
 
 <!-- --- ABOUT PAGE --- -->
@@ -177,5 +177,5 @@
 </main>
 
 <?php
-  include $pathPrefix . 'includes/footer.php';
+  include $pathPrefix . 'includes/templates/footer.php';
 ?>

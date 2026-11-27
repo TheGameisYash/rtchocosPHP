@@ -1,6 +1,6 @@
 <?php
 // scripts/migrations/fix_order_items_fk.php - Migration to allow safe deletion of products with order history
-require_once dirname(__DIR__, 2) . '/includes/db.php';
+require_once dirname(__DIR__, 2) . '/includes/core/db.php';
 
 try {
     $pdo = get_db();

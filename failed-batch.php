@@ -1,8 +1,8 @@
 <?php
 // failed-batch.php — Dedicated Luxury Single Failed Batch Case Study for RT Chocos Innovation Lab
 // Styled with the exact luxury editorial architecture as experiment.php and blog-article.php
-require_once __DIR__ . '/includes/db.php';
-require_once __DIR__ . '/includes/lab_gatekeeper.php';
+require_once __DIR__ . '/includes/core/db.php';
+require_once __DIR__ . '/includes/security/lab_gatekeeper.php';
 require_once __DIR__ . '/admin/auth.php';
 
 // Enforce Innovation Lab status
@@ -366,7 +366,7 @@ $caseCode = htmlspecialchars($failSpecs['batchRef'] ?? ('FAIL-CASE-0' . $fail['i
 $rawImg = !empty($fail['image_path']) ? $fail['image_path'] : 'assets/images/lab-failed-batch.jpg';
 $resolvedImg = (strpos($rawImg, 'http') === 0 || strpos($rawImg, '/') === 0 || strpos($rawImg, '../') === 0) ? $rawImg : ($pathPrefix . $rawImg);
 
-include 'includes/header.php';
+include 'includes/templates/header.php';
 ?>
 
 <!-- Reading Scroll Progress Bar -->
@@ -1223,5 +1223,5 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<?php include 'includes/footer.php'; ?>
+<?php include 'includes/templates/footer.php'; ?>
 

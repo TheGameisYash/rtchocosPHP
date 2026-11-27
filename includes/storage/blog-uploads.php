@@ -34,7 +34,7 @@ function save_blog_upload($tmpPath, $fileName, $subDir = '') {
         $tmpPath,
         $fileName,
         get_blog_uploads_dir(),
-        dirname(__DIR__) . '/assets/blogs',
+        dirname(__DIR__, 2) . '/assets/blogs',
         $subDir
     );
 }
@@ -46,5 +46,5 @@ function delete_blog_image_file($relativePath) {
     if (empty($relativePath)) return false;
     $isThumb = (strpos($relativePath, 'thumbnails/') !== false);
     $persistentDir = $isThumb ? get_blog_thumbnails_dir() : get_blog_uploads_dir();
-    return delete_dual_media_file($relativePath, $persistentDir, dirname(__DIR__));
+    return delete_dual_media_file($relativePath, $persistentDir, dirname(__DIR__, 2));
 }

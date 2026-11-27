@@ -2,8 +2,8 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-require_once __DIR__ . '/db.php';
-require_once __DIR__ . '/maintenance_check.php';
+require_once dirname(__DIR__) . '/core/db.php';
+require_once dirname(__DIR__) . '/security/maintenance_check.php';
 
 $cartCount = (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) ? array_sum($_SESSION['cart']) : 0;
 
@@ -86,7 +86,7 @@ $adminSiteTheme = get_site_setting('default_site_theme', 'theme-cream-forest');
 <link rel="dns-prefetch" href="https://www.youtube.com" />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <?php
-  $cssFiles = [__DIR__ . '/../style.css', __DIR__ . '/../css/pages.css', __DIR__ . '/../css/mobile.css'];
+  $cssFiles = [dirname(__DIR__, 2) . '/style.css', dirname(__DIR__, 2) . '/css/pages.css', dirname(__DIR__, 2) . '/css/mobile.css'];
   $cssVersion = max(array_map('filemtime', array_filter($cssFiles, 'file_exists')));
 ?>
 <link rel="stylesheet" href="<?php echo $pathPrefix; ?>style.css?v=<?php echo $cssVersion; ?>">
@@ -333,7 +333,7 @@ if (!empty(trim($customHeadScripts))) {
 }
 ?>
 <!-- Dedicated Mobile Isolated Presentation Layer -->
-<link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/mobile.css?v=<?php echo file_exists(__DIR__ . '/../css/mobile.css') ? filemtime(__DIR__ . '/../css/mobile.css') : time(); ?>">
+<link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/mobile.css?v=<?php echo file_exists(dirname(__DIR__, 2) . '/css/mobile.css') ? filemtime(dirname(__DIR__, 2) . '/css/mobile.css') : time(); ?>">
 </head>
 <body<?php echo !empty($bodyClass) ? ' class="' . $bodyClass . '"' : ''; ?>>
 
@@ -686,4 +686,4 @@ if (!empty(trim($customHeadScripts))) {
   </nav>
   <div id="mobile-menu-backdrop" class="mobile-menu-backdrop" onclick="toggleMobileMenu(true)"></div>
 
-<?php require_once __DIR__ . '/components/ai_drawer.php'; ?>
+<?php require_once dirname(__DIR__) . '/components/ai_drawer.php'; ?>

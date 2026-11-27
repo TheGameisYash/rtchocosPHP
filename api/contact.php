@@ -8,7 +8,7 @@ header('Cache-Control: post-check=0, pre-check=0', false);
 header('Pragma: no-cache');
 
 $rootDir = dirname(__DIR__);
-require_once $rootDir . '/includes/env_loader.php';
+require_once $rootDir . '/includes/core/env_loader.php';
 
 // Prevent direct access via GET
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -78,7 +78,7 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 // 1. SAVE TO DATABASE (Primary)
 try {
-    require_once $rootDir . '/includes/db.php';
+    require_once $rootDir . '/includes/core/db.php';
     $pdo = get_db();
     $stmt = $pdo->prepare(
         'INSERT INTO contacts (name, email, phone, subject, message, created_at) VALUES (?, ?, ?, ?, ?, NOW())'
@@ -112,7 +112,7 @@ if ($file) {
 }
 
 // 3. SEND INSTANT EMAIL NOTIFICATION TO ADMIN
-require_once $rootDir . '/includes/mailer.php';
+require_once $rootDir . '/includes/core/mailer.php';
 try {
     $formType = (stripos($subject, 'bulk') !== false || stripos($subject, 'product') !== false || stripos($message, 'product interest') !== false)
         ? 'Shop & Bulk Requirement Enquiry'

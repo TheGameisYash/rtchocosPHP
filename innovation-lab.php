@@ -10,8 +10,8 @@ $breadcrumbs = [
     ['name' => 'Innovation Lab', 'item' => 'https://www.rtchocos.com/innovation-lab.php']
 ];
 
-require_once __DIR__ . '/includes/db.php';
-require_once __DIR__ . '/includes/lab_gatekeeper.php';
+require_once __DIR__ . '/includes/core/db.php';
+require_once __DIR__ . '/includes/security/lab_gatekeeper.php';
 
 // Check Innovation Lab status & permissions
 $labAccess = get_innovation_lab_access();
@@ -19,7 +19,7 @@ $labAccess = get_innovation_lab_access();
 if ($labAccess['is_coming_soon']) {
     $pageTitle = "Innovation Lab — Coming Soon | RT Chocos";
     $pageDescription = "RT Chocos Chocolate Innovation Lab is currently in research and development. Join our priority waitlist to receive our inaugural formulation dispatch.";
-    include 'includes/header.php';
+    include 'includes/templates/header.php';
     ?>
     <link rel="stylesheet" href="css/innovation-lab-coming-soon.css?v=<?php echo filemtime(__DIR__ . '/css/innovation-lab-coming-soon.css'); ?>">
 
@@ -138,7 +138,7 @@ if ($labAccess['is_coming_soon']) {
     });
     </script>
     <?php
-    include 'includes/footer.php';
+    include 'includes/templates/footer.php';
     exit;
 }
 
@@ -236,7 +236,7 @@ try {
     $futurePillars = [];
 }
 
-include 'includes/header.php';
+include 'includes/templates/header.php';
 ?>
 <link rel="stylesheet" href="css/innovation-lab.css?v=<?php echo filemtime(__DIR__ . '/css/innovation-lab.css'); ?>">
 <?php if ($labAccess['is_preview_active']): ?>
@@ -2116,4 +2116,4 @@ window.addEventListener('DOMContentLoaded', function() {
 </script>
 
 
-<?php include 'includes/footer.php'; ?>
+<?php include 'includes/templates/footer.php'; ?>

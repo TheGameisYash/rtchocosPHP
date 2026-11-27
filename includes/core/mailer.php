@@ -1,8 +1,8 @@
 <?php
 // includes/mailer.php - Email Notification Service for RT Chocos
 
-$rootDir = dirname(__DIR__);
-require_once $rootDir . '/includes/env_loader.php';
+$rootDir = dirname(__DIR__, 2);
+require_once __DIR__ . '/env_loader.php';
 
 if (!function_exists('rt_get_env')) {
     function rt_get_env($key, $default = null) {

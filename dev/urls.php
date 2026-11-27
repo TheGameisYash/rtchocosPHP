@@ -71,7 +71,7 @@ $siteUrl = get_site_setting('site_url', 'https://www.rtchocos.com');
 $betaUrl = get_site_setting('beta_url', 'https://beta.rtchocos.com');
 $betaLocked = get_site_setting('beta_locked', '1');
 $betaAccessCode = get_site_setting('beta_access_code', 'rtbeta2026');
-require_once __DIR__ . '/../includes/beta_lock.php';
+require_once __DIR__ . '/../includes/security/beta_lock.php';
 $isBetaEnv = is_beta_environment();
 
 // Route inspection list

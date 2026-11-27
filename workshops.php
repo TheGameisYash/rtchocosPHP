@@ -11,7 +11,7 @@
   ];
   
   
-  include $pathPrefix . 'includes/header.php';
+  include $pathPrefix . 'includes/templates/header.php';
 ?>
 
 <!-- --- WORKSHOPS PAGE --- -->
@@ -99,7 +99,7 @@
 
     <div class="grid-3" id="workshops-grid">
       <?php
-        require_once 'includes/workshops_data.php';
+        require_once 'includes/data/workshops_data.php';
         foreach ($workshops as $w) {
             echo renderWorkshopCard($w);
         }
@@ -140,5 +140,5 @@
 <!-- --- BLOG PAGE --- -->
 
 <?php
-  include $pathPrefix . 'includes/footer.php';
+  include $pathPrefix . 'includes/templates/footer.php';
 ?>

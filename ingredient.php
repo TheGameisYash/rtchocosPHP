@@ -1,8 +1,8 @@
 <?php
 // ingredient.php — Dedicated Luxury Single Ingredient Innovation Article for RT Chocos Innovation Lab
 // Styled with the exact luxury editorial architecture as experiment.php and blog-article.php
-require_once __DIR__ . '/includes/db.php';
-require_once __DIR__ . '/includes/lab_gatekeeper.php';
+require_once __DIR__ . '/includes/core/db.php';
+require_once __DIR__ . '/includes/security/lab_gatekeeper.php';
 require_once __DIR__ . '/admin/auth.php';
 
 // Enforce Innovation Lab status
@@ -391,7 +391,7 @@ if (!empty($ing['full_content']) && trim($ing['full_content'])) {
 $rawImg = !empty($ing['image_path']) ? $ing['image_path'] : 'assets/images/placeholder.jpg';
 $resolvedImg = (strpos($rawImg, 'http') === 0 || strpos($rawImg, '/') === 0 || strpos($rawImg, '../') === 0) ? $rawImg : ($pathPrefix . $rawImg);
 
-include 'includes/header.php';
+include 'includes/templates/header.php';
 ?>
 
 <!-- Reading Scroll Progress Bar -->
@@ -1227,5 +1227,5 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<?php include 'includes/footer.php'; ?>
+<?php include 'includes/templates/footer.php'; ?>
 

@@ -10,7 +10,7 @@
       ['name' => 'Contact Us', 'item' => $canonicalUrl]
   ];
   
-  include $pathPrefix . 'includes/header.php';
+  include $pathPrefix . 'includes/templates/header.php';
 ?>
 
 <!-- --- HOME PAGE --- -->
@@ -76,5 +76,5 @@
 
 
 <?php
-  include $pathPrefix . 'includes/footer.php';
+  include $pathPrefix . 'includes/templates/footer.php';
 ?>

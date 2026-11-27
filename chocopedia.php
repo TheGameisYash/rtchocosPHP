@@ -1003,7 +1003,7 @@ $glossary = [
 $allTermsCount = 104;
 $activeLetters = array_keys($glossary);
 
-include 'includes/header.php';
+include 'includes/templates/header.php';
 ?>
 
 <!-- --- CHOCOPEDIA PAGE WRAPPER --- -->
@@ -1266,4 +1266,4 @@ function scrollToLetter(letter) {
 }
 </script>
 
-<?php include 'includes/footer.php'; ?>
+<?php include 'includes/templates/footer.php'; ?>

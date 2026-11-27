@@ -15,7 +15,7 @@
   // Initialize FAQ schema items before header
   $GLOBALS['faqSchemaItems'] = [];
 
-  include $pathPrefix . 'includes/header.php';
+  include $pathPrefix . 'includes/templates/header.php';
 ?>
 
 <main>
@@ -28,7 +28,7 @@
   </div>
 
 <?php
-  require_once __DIR__ . '/includes/db.php';
+  require_once __DIR__ . '/includes/core/db.php';
   
   $categories = [
       'general' => 'General Questions',
@@ -135,5 +135,5 @@ if (!empty($GLOBALS['faqSchemaItems'])) {
     echo "\n" . '</script>' . "\n";
 }
 
-include $pathPrefix . 'includes/footer.php';
+include $pathPrefix . 'includes/templates/footer.php';
 ?>

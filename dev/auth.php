@@ -76,24 +76,18 @@ function require_root_dev() {
     }
 }
 
-// CSRF token generation
+require_once dirname(__DIR__) . '/includes/core/csrf.php';
+
 function get_dev_csrf_token() {
-    if (empty($_SESSION['dev_csrf_token'])) {
-        $_SESSION['dev_csrf_token'] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION['dev_csrf_token'];
+    return rt_get_csrf_token('dev_csrf_token');
 }
 
 function generate_csrf() {
     return get_dev_csrf_token();
 }
 
-// CSRF token verification
 function verify_dev_csrf_token($token) {
-    if (!isset($_SESSION['dev_csrf_token']) || empty($token)) {
-        return false;
-    }
-    return hash_equals($_SESSION['dev_csrf_token'], $token);
+    return rt_verify_csrf_token($token, 'dev_csrf_token');
 }
 
 function verify_csrf($token) {

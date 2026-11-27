@@ -15,7 +15,7 @@
   $isHome = true;
 
   // Load database connection and fetch the latest 5 cached insights for server-side scrolling ticker rendering
-  require_once $pathPrefix . 'includes/db.php';
+  require_once $pathPrefix . 'includes/core/db.php';
   $tickerCacheFile = __DIR__ . '/data/cache/ticker_insights.json';
   $cachedInsights = null;
   if (file_exists($tickerCacheFile) && (time() - filemtime($tickerCacheFile) < 1800)) {
@@ -49,14 +49,14 @@
   }
 
   // Load dynamic AI ingredient spotlight (refreshed every 6 hours via OpenRouter AI)
-  require_once $pathPrefix . 'includes/ingredient_spotlight.php';
+  require_once $pathPrefix . 'includes/components/ingredient_spotlight.php';
   try {
       $activeSpotlight = get_current_ingredient_spotlight();
   } catch (Exception $e) {
       $activeSpotlight = get_curated_spotlight_fallback();
   }
 
-  include $pathPrefix . 'includes/header.php';
+  include $pathPrefix . 'includes/templates/header.php';
 ?>
 
 <!-- Luxury Landing Page Scoped Stylesheet -->
@@ -930,7 +930,7 @@
       </div>
       <div class="grid-3" id="home-workshops" style="margin-top: 24px;">
         <?php
-          require_once 'includes/workshops_data.php';
+          require_once 'includes/data/workshops_data.php';
           foreach ($workshops as $w) {
               echo renderWorkshopCard($w);
           }
@@ -1483,9 +1483,9 @@
       </div>
       <div class="home-journal-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:30px; text-align:left;">
         <?php
-          require_once __DIR__ . '/includes/db.php';
-          require_once __DIR__ . '/includes/blog-cache.php';
-          require_once __DIR__ . '/includes/blog-data.php';
+          require_once __DIR__ . '/includes/core/db.php';
+          require_once __DIR__ . '/includes/storage/blog-cache.php';
+          require_once __DIR__ . '/includes/data/blog-data.php';
 
           $latestBlogs = get_cached_blog_list(1800);
           if ($latestBlogs === null || empty($latestBlogs)) {
@@ -1600,5 +1600,5 @@
 <!-- --- ABOUT PAGE --- -->
 
 <?php
-  include $pathPrefix . 'includes/footer.php';
+  include $pathPrefix . 'includes/templates/footer.php';
 ?>

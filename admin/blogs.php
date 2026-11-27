@@ -1,7 +1,7 @@
 <?php
 // admin/blogs.php
 require_once __DIR__ . '/layout.php';
-require_once __DIR__ . '/../includes/blog-cache.php';
+require_once __DIR__ . '/../includes/storage/blog-cache.php';
 
 $pdo = get_db();
 $error = '';

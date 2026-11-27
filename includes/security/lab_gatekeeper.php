@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/db.php';
+require_once dirname(__DIR__) . '/core/db.php';
 
 /**
  * Checks whether the current visitor has access to the live Innovation Lab,

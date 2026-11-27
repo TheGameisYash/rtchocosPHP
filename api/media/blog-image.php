@@ -14,7 +14,7 @@ if (empty($file)) {
 }
 
 $rootDir = dirname(__DIR__, 2);
-require_once $rootDir . '/includes/blog-uploads.php';
+require_once $rootDir . '/includes/storage/blog-uploads.php';
 
 $uploadsDir = get_blog_uploads_dir();
 $livePath = $uploadsDir . '/' . $file;

@@ -24,7 +24,7 @@ function save_product_upload($tmpPath, $fileName, $subDir = '') {
         $tmpPath,
         $fileName,
         get_product_uploads_dir(),
-        dirname(__DIR__) . '/assets/products',
+        dirname(__DIR__, 2) . '/assets/products',
         $subDir
     );
 }
@@ -33,5 +33,5 @@ function save_product_upload($tmpPath, $fileName, $subDir = '') {
  * Deletes an uploaded product image from both persistent uploads_products/ and local assets/products/.
  */
 function delete_product_image_file($relativePath) {
-    return delete_dual_media_file($relativePath, get_product_uploads_dir(), dirname(__DIR__));
+    return delete_dual_media_file($relativePath, get_product_uploads_dir(), dirname(__DIR__, 2));
 }

@@ -6,8 +6,8 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 $rootDir = dirname(__DIR__, 2);
-require_once $rootDir . '/includes/db.php';
-require_once $rootDir . '/includes/blog-data.php';
+require_once $rootDir . '/includes/core/db.php';
+require_once $rootDir . '/includes/data/blog-data.php';
 
 try {
     $pdo = get_db();

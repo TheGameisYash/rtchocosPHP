@@ -1,8 +1,8 @@
 <?php
 // experiment.php — Dedicated Luxury Single Experiment Article for RT Chocos Innovation Lab
 // Styled identically to RT Chocos Blog Articles (blog-article.php) with Full Admin Manageability
-require_once __DIR__ . '/includes/db.php';
-require_once __DIR__ . '/includes/lab_gatekeeper.php';
+require_once __DIR__ . '/includes/core/db.php';
+require_once __DIR__ . '/includes/security/lab_gatekeeper.php';
 require_once __DIR__ . '/admin/auth.php';
 
 // Enforce Innovation Lab status
@@ -334,7 +334,7 @@ $batchCode = htmlspecialchars($exp['batch_ref'] ?: ('RT-EXP-0' . $exp['id']));
 $rawImg = !empty($exp['image_path']) ? $exp['image_path'] : 'assets/images/placeholder.jpg';
 $resolvedImg = (strpos($rawImg, 'http') === 0 || strpos($rawImg, '/') === 0 || strpos($rawImg, '../') === 0) ? $rawImg : ($pathPrefix . $rawImg);
 
-include 'includes/header.php';
+include 'includes/templates/header.php';
 ?>
 
 <!-- Reading Scroll Progress Bar -->
@@ -1334,5 +1334,5 @@ function copyArticleLink() {
 </script>
 
 <?php
-include 'includes/footer.php';
+include 'includes/templates/footer.php';
 ?>

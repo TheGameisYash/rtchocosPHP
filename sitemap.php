@@ -1,7 +1,7 @@
 <?php
 // sitemap.php - Dynamic XML Sitemap Generator
 header("Content-Type: application/xml; charset=utf-8");
-require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/core/db.php';
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
@@ -77,7 +77,7 @@ try {
     }
 } catch (Exception $e) {
     // Database failed fallback: static array
-    require_once __DIR__ . '/includes/blog-data.php';
+    require_once __DIR__ . '/includes/data/blog-data.php';
     foreach ($BLOGS as $slug => $meta) {
         echo "  <url>\n";
         echo "    <loc>" . $baseUrl . "blog/" . htmlspecialchars($slug) . "</loc>\n";

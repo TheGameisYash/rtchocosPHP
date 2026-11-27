@@ -1,0 +1,4 @@
+<?php
+// includes/templates/beta-lock-screen.php - Rendered by includes/security/beta_lock.php
+?>
+<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>The requested URL was not found on this server.</p></body></html>

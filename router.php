@@ -94,8 +94,8 @@ if ($uri === '/lab' || $uri === '/lab/' || $uri === '/innovation') {
 }
 
 // Check Beta Website Lockdown
-require_once __DIR__ . '/includes/db.php';
-require_once __DIR__ . '/includes/beta_lock.php';
+require_once __DIR__ . '/includes/core/db.php';
+require_once __DIR__ . '/includes/security/beta_lock.php';
 check_beta_lock();
 
 // Route clean /maintenance URL

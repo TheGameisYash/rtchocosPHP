@@ -16,7 +16,7 @@ if (empty($file)) {
 }
 
 $rootDir = dirname(__DIR__, 2);
-require_once $rootDir . '/includes/product-uploads.php';
+require_once $rootDir . '/includes/storage/product-uploads.php';
 
 $uploadsDir = get_product_uploads_dir();
 $persistentPath = $uploadsDir . '/' . $file;

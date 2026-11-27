@@ -6,7 +6,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 $rootDir = dirname(__DIR__, 2);
-require_once $rootDir . '/includes/blog-uploads.php';
+require_once $rootDir . '/includes/storage/blog-uploads.php';
 
 echo "<h2>RT Chocos Blog Storage Setup & Sync</h2>";
 

@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 header('Content-Type: application/json');
 
 $rootDir = dirname(__DIR__);
-require_once $rootDir . '/includes/db.php';
+require_once $rootDir . '/includes/core/db.php';
 
 if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];

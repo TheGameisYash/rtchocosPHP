@@ -3,8 +3,8 @@
 header('Content-Type: application/json; charset=utf-8');
 
 $rootDir = dirname(__DIR__);
-require_once $rootDir . '/includes/db.php';
-require_once $rootDir . '/includes/blog-cache.php';
+require_once $rootDir . '/includes/core/db.php';
+require_once $rootDir . '/includes/storage/blog-cache.php';
 
 // 1. Check cache FIRST before querying database (Ultra-fast, zero MySQL connection)
 $cached = get_cached_blog_list(1800);
@@ -65,7 +65,7 @@ try {
     }
 
     // Fall back to static array
-    require_once $rootDir . '/includes/blog-data.php';
+    require_once $rootDir . '/includes/data/blog-data.php';
     header('X-Data-Source: static');
 
     $response = [];

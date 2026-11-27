@@ -2,12 +2,13 @@
 // includes/db.php - Centralized PDO Database Connection
 
 require_once __DIR__ . '/env_loader.php';
-require_once __DIR__ . '/blog-uploads.php';
-require_once __DIR__ . '/product-uploads.php';
+require_once dirname(__DIR__) . '/storage/blog-uploads.php';
+require_once dirname(__DIR__) . '/storage/product-uploads.php';
 
 // Keep root .htaccess synchronized from htaccess.txt if missing or updated during SFTP deploys
-$rootHtaccess = dirname(__DIR__) . '/.htaccess';
-$rootHtaccessSource = dirname(__DIR__) . '/htaccess.txt';
+$rootDir = dirname(__DIR__, 2);
+$rootHtaccess = $rootDir . '/.htaccess';
+$rootHtaccessSource = $rootDir . '/htaccess.txt';
 if (file_exists($rootHtaccessSource)) {
     if (!file_exists($rootHtaccess) || md5_file($rootHtaccessSource) !== @md5_file($rootHtaccess)) {
         @copy($rootHtaccessSource, $rootHtaccess);
@@ -47,7 +48,7 @@ function get_site_setting($key, $default = '', $forceReload = false) {
         return $settingsCache[$key] ?? $default;
     }
 
-    $cacheFile = __DIR__ . '/../data/cache/site_settings.json';
+    $cacheFile = dirname(__DIR__, 2) . '/data/cache/site_settings.json';
     $cacheTtl = 1800; // 30 minutes
 
     // 1. Try reading from disk cache if fresh and not force-reloading
@@ -88,7 +89,7 @@ function get_site_setting($key, $default = '', $forceReload = false) {
 }
 
 function clear_site_settings_cache() {
-    $cacheFile = __DIR__ . '/../data/cache/site_settings.json';
+    $cacheFile = dirname(__DIR__, 2) . '/data/cache/site_settings.json';
     if (file_exists($cacheFile)) {
         @unlink($cacheFile);
     }
@@ -96,6 +97,6 @@ function clear_site_settings_cache() {
 }
 
 // Global Beta Lockdown Interceptor (protects all API endpoints and public scripts that load db.php)
-require_once __DIR__ . '/beta_lock.php';
+require_once dirname(__DIR__) . '/security/beta_lock.php';
 check_beta_lock();
 ?>

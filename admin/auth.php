@@ -35,7 +35,7 @@ function require_login() {
     }
 
     // Check emergency session lockdown salt triggered by Developer
-    require_once __DIR__ . '/../includes/db.php';
+    require_once __DIR__ . '/../includes/core/db.php';
     $currentSalt = get_site_setting('admin_session_salt', '');
     if (!empty($currentSalt)) {
         if (!isset($_SESSION['admin_session_salt']) || $_SESSION['admin_session_salt'] !== $currentSalt) {
@@ -62,28 +62,20 @@ function is_admin_logged_in() {
         || (!empty($_SESSION['dev_logged_in']) && $_SESSION['dev_logged_in'] === true);
 }
 
-// CSRF token generation
+require_once dirname(__DIR__) . '/includes/core/csrf.php';
+
 function get_csrf_token() {
-    if (empty($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION['csrf_token'];
+    return rt_get_csrf_token('csrf_token');
 }
 
-// Alias for get_csrf_token used in various admin files
 function generate_csrf() {
     return get_csrf_token();
 }
 
-// CSRF token verification
 function verify_csrf_token($token) {
-    if (!isset($_SESSION['csrf_token']) || empty($token)) {
-        return false;
-    }
-    return hash_equals($_SESSION['csrf_token'], $token);
+    return rt_verify_csrf_token($token, 'csrf_token');
 }
 
-// Alias for verify_csrf_token used in various admin files
 function verify_csrf($token) {
     return verify_csrf_token($token);
 }

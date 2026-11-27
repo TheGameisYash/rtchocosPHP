@@ -1,7 +1,7 @@
 <?php
 // scripts/maintenance/backup_all_content.php — Full Database Content Backup
 $rootDir = dirname(__DIR__, 2);
-require_once $rootDir . '/includes/db.php';
+require_once $rootDir . '/includes/core/db.php';
 
 $pdo = get_db();
 $backupDir = $rootDir . '/backups';

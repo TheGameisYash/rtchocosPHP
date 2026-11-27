@@ -12,7 +12,7 @@
       ['name' => 'Indian Chocolate Brands', 'item' => $canonicalUrl]
   ];
 
-  include $pathPrefix . 'includes/header.php';
+  include $pathPrefix . 'includes/templates/header.php';
 ?>
 
 <main>
@@ -129,7 +129,7 @@
   // Embed general FAQs
   $faqCategory = 'general';
   $faqLimit = 4;
-  include __DIR__ . '/includes/faq-block.php';
+  include __DIR__ . '/includes/components/faq-block.php';
   ?>
 
 </div>
@@ -154,5 +154,5 @@ if (!empty($GLOBALS['faqSchemaItems'])) {
     echo "\n" . '</script>' . "\n";
 }
 
-include $pathPrefix . 'includes/footer.php';
+include $pathPrefix . 'includes/templates/footer.php';
 ?>
