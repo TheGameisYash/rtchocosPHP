@@ -1,0 +1,483 @@
+/* admin/assets/css/innovation-lab.css - Admin Innovation Lab management styles */
+
+/* =========================================================================
+   INNOVATION LAB ADMIN: LUXURY ATELIER STYLING & EMIL MOTION TOKENS
+   ========================================================================= */
+
+/* Modal Backdrop & Dialog Physics */
+.lab-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 8, 7, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.22s ease-out;
+}
+.lab-modal-backdrop.open {
+    display: flex;
+    opacity: 1;
+}
+.lab-modal-dialog {
+    background: var(--bg-card);
+    max-width: 920px;
+    width: 100%;
+    max-height: 94vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-color);
+    position: relative;
+    overflow: hidden;
+    transform: scale(0.96) translateY(12px);
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out;
+}
+.lab-modal-backdrop.open .lab-modal-dialog {
+    transform: scale(1) translateY(0);
+}
+
+/* Modal Internal Stepper Header */
+.lab-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-card);
+}
+.lab-stepper-nav {
+    display: flex;
+    gap: 4px;
+    padding: 4px 24px;
+    background: var(--bg-subtle, rgba(0,0,0,0.03));
+    border-bottom: 1px solid var(--border-color);
+    overflow-x: auto;
+}
+.lab-step-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    border-radius: 4px 4px 0 0;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.lab-step-tab:hover {
+    color: var(--text-main);
+    background: rgba(199, 166, 106, 0.06);
+}
+.lab-step-tab.active {
+    color: var(--gold, #C7A66A);
+    border-bottom-color: var(--gold, #C7A66A);
+    background: rgba(199, 166, 106, 0.08);
+}
+.lab-step-tab:active {
+    transform: scale(0.97);
+}
+
+/* Modal Body & Step Panels */
+.lab-modal-body {
+    padding: 22px 24px;
+    overflow-y: auto;
+    flex: 1;
+}
+.lab-step-panel {
+    display: none;
+    animation: labFadeIn 0.2s ease-out;
+}
+.lab-step-panel.active {
+    display: block;
+}
+@keyframes labFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Modal Footer */
+.lab-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-card);
+}
+
+/* Quick Fill Preset Chips */
+.lab-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 5px;
+    margin-bottom: 12px;
+}
+.lab-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    background: rgba(199, 166, 106, 0.08);
+    border: 1px solid rgba(199, 166, 106, 0.24);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold, #C7A66A);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+.lab-chip:hover {
+    background: rgba(199, 166, 106, 0.2);
+    border-color: var(--gold, #C7A66A);
+    transform: translateY(-1px);
+}
+.lab-chip:active {
+    transform: scale(0.96);
+}
+
+/* Image Live Preview Box */
+.lab-img-preview-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    background: var(--bg-subtle, rgba(0,0,0,0.03));
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-top: 8px;
+}
+.lab-img-preview-thumb {
+    width: 80px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: #140F0C;
+    flex-shrink: 0;
+}
+
+/* Table Search & Filter Bar */
+.lab-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+}
+.lab-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 240px;
+    max-width: 380px;
+}
+.lab-search-input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    font-size: 12.5px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-app);
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.lab-search-input:focus {
+    border-color: var(--gold, #C7A66A);
+    box-shadow: 0 0 0 2px rgba(199, 166, 106, 0.18);
+}
+.lab-search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 13px;
+    pointer-events: none;
+}
+.lab-filter-select {
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-app);
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+/* Rich Text Editor Styling */
+.lab-rich-wrapper {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.lab-rich-wrapper:focus-within {
+    border-color: var(--gold, #C7A66A);
+    box-shadow: 0 0 0 2px rgba(199, 166, 106, 0.2);
+}
+.lab-rich-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    background: var(--bg-subtle, rgba(0,0,0,0.03));
+    border-bottom: 1px solid var(--border-color);
+    user-select: none;
+}
+.lab-rich-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 7px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.lab-rich-btn:hover {
+    background: rgba(199, 166, 106, 0.15);
+    border-color: rgba(199, 166, 106, 0.3);
+    color: var(--gold, #C7A66A);
+}
+.lab-rich-btn:active {
+    transform: scale(0.96);
+}
+.lab-rich-btn.btn-bullet-highlight {
+    background: rgba(22, 101, 52, 0.12);
+    border-color: rgba(22, 101, 52, 0.25);
+    color: #16A34A;
+}
+.lab-rich-btn.btn-bullet-highlight:hover {
+    background: rgba(22, 101, 52, 0.22);
+    color: #15803D;
+}
+.lab-rich-btn.btn-template-highlight {
+    background: rgba(199, 166, 106, 0.14);
+    border-color: rgba(199, 166, 106, 0.3);
+    color: var(--gold, #C7A66A);
+}
+.lab-rich-select {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+}
+.lab-rich-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border-color);
+    margin: 0 4px;
+}
+.lab-rich-body {
+    padding: 10px 14px;
+    min-height: 75px;
+    max-height: 380px;
+    overflow-y: auto;
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-main);
+    outline: none;
+    background: var(--bg-card);
+}
+.lab-rich-body[contenteditable="true"]:empty:before {
+    content: attr(placeholder);
+    color: var(--text-muted);
+    font-style: italic;
+    pointer-events: none;
+}
+.lab-rich-body p {
+    margin: 0 0 8px;
+}
+.lab-rich-body p:last-child {
+    margin-bottom: 0;
+}
+.lab-rich-body ul, .lab-rich-body ol {
+    margin: 6px 0 10px;
+    padding-left: 22px;
+}
+.lab-rich-body li {
+    margin-bottom: 4px;
+    line-height: 1.55;
+}
+.lab-rich-body h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 14px 0 6px;
+    color: var(--gold, #C7A66A);
+}
+.lab-rich-body h4 {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 10px 0 4px;
+}
+.lab-rich-body blockquote {
+    margin: 10px 0;
+    padding: 8px 14px;
+    background: rgba(199, 166, 106, 0.08);
+    border-left: 3px solid var(--gold, #C7A66A);
+    border-radius: 0 6px 6px 0;
+    font-style: italic;
+}
+.lab-rich-textarea-source {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: none;
+    outline: none;
+    resize: vertical;
+    display: none;
+}
+.lab-rich-mode-btn {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.lab-rich-mode-btn:hover {
+    color: var(--gold, #C7A66A);
+    border-color: var(--gold, #C7A66A);
+}
+
+/* Front-End Simulation Card in Step 5 Preview */
+.lab-preview-card-wrap {
+    background: var(--bg-subtle, #140F0C);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+}
+@media (max-width: 800px) {
+    .lab-preview-card-wrap {
+        grid-template-columns: 1fr;
+    }
+}
+.lab-live-card-sim {
+    background: #FFFFFF;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border: 1px solid rgba(0,0,0,0.08);
+}
+[data-theme="dark"] .lab-live-card-sim {
+    background: #1C1511;
+    border-color: rgba(212, 175, 55, 0.18);
+}
+.lab-live-card-thumb {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    display: block;
+}
+.lab-live-card-inner {
+    padding: 16px;
+}
+.lab-live-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #10B981;
+    margin-bottom: 8px;
+}
+.lab-live-card-title {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+.lab-live-card-q {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+.lab-live-card-tags {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--gold, #C7A66A);
+    border-top: 1px solid var(--border-color);
+    padding-top: 10px;
+}
+.lab-live-dossier-sim {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.lab-sim-quad {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--bg-subtle, rgba(0,0,0,0.02));
+    border-left: 3px solid var(--gold, #C7A66A);
+}
+.lab-sim-quad-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+}
+
+/* Tactile Button Feedback */
+.btn:active {
+    transform: scale(0.98);
+}

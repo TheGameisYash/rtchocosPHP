@@ -2,7 +2,7 @@
   require_once __DIR__ . '/includes/core/db.php';
   require_once __DIR__ . '/includes/storage/blog-cache.php';
   require_once __DIR__ . '/includes/data/blog-data.php';
-  require_once __DIR__ . '/admin/auth.php';
+  require_once __DIR__ . '/admin/includes/auth.php';
 
   $isAdmin = function_exists('is_admin_logged_in') && is_admin_logged_in();
   $blogs = !$isAdmin ? get_cached_blog_list(1800) : null;
