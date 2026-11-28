@@ -11,7 +11,7 @@
 - **Character Set:** utf8mb4
 - **Engine:** InnoDB
 - **Total Tables:** 23
-- **Connection Pattern:** Singleton PDO (see `includes/db.php`)
+- **Connection Pattern:** Singleton PDO (see `includes/core/db.php`)
 
 ---
 
@@ -575,7 +575,7 @@ ALTER TABLE cart_sessions ADD INDEX idx_cart_session (session_id);
 
 ### **1. Get Published Blogs (with caching)**
 ```php
-// Check cache first (includes/blog-cache.php)
+// Check cache first (includes/storage/blog-cache.php)
 $cacheKey = 'all_blogs';
 $blogs = get_cached_data($cacheKey, 3600); // 1 hour TTL
 
@@ -612,7 +612,7 @@ $experiments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ### **4. Get Site Settings (cached)**
 ```php
-// From includes/db.php
+// From includes/core/db.php
 $setting = get_site_setting('site_name', 'RT Chocos');
 // Cache: data/cache/site_settings.json (30 min TTL)
 ```
@@ -660,7 +660,7 @@ rm data/cache/ticker_insights.json
 mysqldump -u username -p rtchocos > backup.sql
 
 # Using PHP script
-php backups/backup_all_content.php
+php scripts/maintenance/backup_all_content.php
 ```
 
 ### **Reset to Fresh State**
@@ -729,16 +729,16 @@ All relationships use `ON DELETE CASCADE` or `ON DELETE SET NULL` to maintain re
 ## 📝 Migration History
 
 ### **Initial Setup**
-- `db_setup.php` - Core tables (admins, blogs, subscribers, contacts, etc.)
+- `scripts/setup/db_setup.php` - Core tables (admins, blogs, subscribers, contacts, etc.)
 
 ### **Innovation Lab**
-- `scripts/setup_innovation_lab.php` - All lab_* tables
+- `scripts/setup/setup_innovation_lab.php` - All `lab_*` tables
 
 ### **E-commerce**
 - Products, orders, order_items, cart_sessions
 
 ### **Future Migrations**
-- Create in `scripts/migration_YYYYMMDD_description.php`
+- Create in `scripts/migrations/migration_YYYYMMDD_description.php`
 - Document changes here
 
 ---

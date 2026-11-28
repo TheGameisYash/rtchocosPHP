@@ -120,15 +120,15 @@ components.js                # Reusable UI components
 ```
 1. User requests page (e.g., index.php)
 2. router.php intercepts and routes
-3. includes/header.php loads
+3. includes/templates/header.php loads
 4. Page-specific content renders
-5. includes/footer.php closes
+5. includes/templates/footer.php closes
 6. JavaScript initializes
 ```
 
 ### **API Request Flow**
 ```
-Frontend → api/*.php → includes/db.php → MySQL → JSON Response
+Frontend → api/*.php → includes/core/db.php → MySQL → JSON Response
 ```
 
 ### **Admin Flow**
@@ -141,8 +141,8 @@ admin/login.php → admin/dashboard.php → admin/*.php (CRUD operations)
 ## 🔑 Key Files Explained
 
 ### **Configuration**
-- `includes/db.php` - Database connection & helper functions
-- `includes/env_loader.php` - Environment variables
+- `includes/core/db.php` - Database connection & helper functions
+- `includes/core/env_loader.php` - Environment variables
 - `css/variables.css` - Design system tokens
 
 ### **Routing**
@@ -150,17 +150,17 @@ admin/login.php → admin/dashboard.php → admin/*.php (CRUD operations)
 - `.htaccess` - Apache rewrite rules
 
 ### **Components**
-- `includes/header.php` - Global header & navigation
-- `includes/footer.php` - Global footer
+- `includes/templates/header.php` - Global header & navigation
+- `includes/templates/footer.php` - Global footer
 - `includes/components/preloader.php` - Page loader
 - `includes/components/ai_drawer.php` - AI assistant
 
 ### **API Endpoints**
-- `api/blogs.php` - Blog CRUD
+- `api/blogs.php` - Blog JSON list
 - `api/cart.php` - Cart operations
 - `api/comments.php` - Comment management
-- `api_ai.php` - AI chatbot backend
-- `api_generate_spotlight.php` - Ingredient spotlight generation
+- `api/ai/chat.php` - AI chatbot backend
+- `api/ai/spotlight.php` - Ingredient spotlight generation
 
 ---
 
@@ -170,8 +170,8 @@ admin/login.php → admin/dashboard.php → admin/*.php (CRUD operations)
 ```
 innovation-lab.php           # Main page
 admin/innovation-lab.php     # Admin management
-css/innovation-lab.css       # Styles
-js/innovation-lab-enhancements.js  # Interactions
+css/innovation-lab.css       # Base Lab styles
+js/pages/innovation-lab.js   # Page interactions
 ```
 
 **Database Tables:**
@@ -183,25 +183,23 @@ js/innovation-lab-enhancements.js  # Interactions
 
 ### **2. Blog System**
 ```
-blog.php                # Listing
-blog-article.php        # Single article
-admin/blog-editor.php   # Content editor
-includes/blog-data.php  # Data layer
+blog.php                    # Listing
+blog-article.php            # Single article
+admin/blog-editor.php       # Content editor
+includes/data/blog-data.php # Data layer
 ```
 
 ### **3. E-commerce**
 ```
 shop.php               # Product listing
 product.php            # Single product
-cart.php              # Shopping cart
-checkout.php          # Checkout flow
-admin/products.php    # Product management
+admin/products.php     # Product management
 ```
 
 ### **4. Workshops**
 ```
-workshops.php              # Listing
-includes/workshops_data.php  # Workshop data
+workshops.php                      # Listing
+includes/data/workshops_data.php   # Workshop data
 ```
 
 ---
@@ -254,11 +252,11 @@ includes/workshops_data.php  # Workshop data
 ### **Setup Commands**
 ```bash
 # 1. Database setup
-php db_setup.php
+php scripts/setup/db_setup.php
 
 # 2. Run migrations
-php scripts/setup_innovation_lab.php
-php scripts/setup_categories.php
+php scripts/setup/setup_innovation_lab.php
+php scripts/setup/setup_categories.php
 
 # 3. Set permissions
 chmod 755 data/cache
@@ -272,18 +270,18 @@ chmod 755 backups
 
 ### **Add New Page**
 1. Create `new-page.php` in root
-2. Add CSS in `css/pages.css` or create `css/new-page.css`
-3. Add JS if needed in `js/new-page.js`
-4. Update navigation in `includes/header.php`
+2. Add CSS in `css/pages.css` or `css/pages/new-page.css`
+3. Add JS if needed in `js/pages/new-page.js`
+4. Update navigation in `includes/templates/header.php`
 
 ### **Add API Endpoint**
 1. Create `api/endpoint-name.php`
-2. Use `includes/db.php` for database
+2. Use `includes/core/db.php` for database
 3. Return JSON with proper headers
 
 ### **Add Innovation Lab Experiment**
 1. Use admin panel: `admin/innovation-lab.php`
-2. Or direct SQL to `lab_experiments` table
+2. Or `admin/experiment-editor.php`
 
 ---
 
@@ -291,7 +289,7 @@ chmod 755 backups
 
 ### **Enable Debug Mode**
 ```php
-// In includes/db.php or relevant file
+// In includes/core/db.php or relevant file
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 ```
@@ -311,7 +309,7 @@ error_reporting(E_ALL);
 
 ### **APIs Used**
 - OpenRouter AI (for chatbot & spotlight generation)
-- Email service (configured in `includes/mailer.php`)
+- Email service (configured in `includes/core/mailer.php`)
 
 ---
 
@@ -319,9 +317,9 @@ error_reporting(E_ALL);
 
 ### **Start Here (Priority Order):**
 1. Read this file completely
-2. `includes/db.php` - Database patterns
+2. `includes/core/db.php` - Database patterns
 3. `index.php` - Homepage structure
-4. `includes/header.php` - Global navigation
+4. `includes/templates/header.php` - Global navigation
 5. `css/variables.css` - Design system
 6. `innovation-lab.php` - Complex feature example
 7. `api/blogs.php` - API pattern example

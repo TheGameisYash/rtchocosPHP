@@ -44,38 +44,47 @@ Then open your browser and navigate to:
 
 ```
 RTchocosReal/
-├── .agents/              # AI Agent workspace instructions & guidelines
+├── .agents/                  # AI Agent workspace instructions & guidelines
 │   └── AGENTS.md
-├── admin/                # Admin Panel (CMS for blogs, comments, products, media)
-├── api/                  # Backend JSON API Handlers (blogs, cart, comments, contact)
+├── admin/                    # Admin Panel (CMS pages + includes/ + assets/)
+├── dev/                      # Developer Master Control Portal (+ includes/ + assets/)
+├── api/                      # Backend JSON APIs, AI & Media Proxies
+│   ├── ai/                   # chat.php, class-fact.php, insight.php, spotlight.php
+│   ├── media/                # blog-image.php, product-image.php
 │   ├── blogs.php
 │   ├── cart.php
 │   ├── comments.php
 │   ├── contact.php
 │   └── subscribe.php
-├── tools/                # Maintenance & Setup Utilities
-│   ├── db_setup.php
-│   ├── create_symlink.php
-│   └── test_blog.php
-├── docs/                 # Documentation Center
+├── scripts/                  # CLI tools organized by purpose
+│   ├── setup/                # db_setup.php, migrate_dev_system.php, setup_*.php
+│   ├── migrations/           # add_performance_indexes.php, fix_order_items_fk.php
+│   ├── maintenance/          # create_symlink.php, backup & export scripts
+│   └── tests/                # test_blog.php automated suite
+├── docs/                     # Documentation Center
 │   ├── ARCHITECTURE.md
+│   ├── DATABASE_SCHEMA.md
+│   ├── PROJECT_OVERVIEW.md
 │   ├── README_SHOP_FAQ.md
 │   └── blog_upload_guide.md
-├── assets/               # Static images, icons, videos, and recipe guides
-├── blog/                 # Legacy/routing directory & static markdown files
-├── data/                 # Data storage & JSON cache files
-├── includes/             # Shared PHP components & configuration
-│   ├── db.php            # Database connection handler (PDO)
-│   ├── blog-data.php     # Static blog data array (resilience fallback)
-│   ├── env_loader.php    # Native .env file loader
-│   ├── header.php        # Site header & navigation bar
-│   └── footer.php        # Site footer & analytics scripts
-├── blog.php              # Main blog list page
-├── blog-article.php      # Full blog article renderer
-├── index.php             # Homepage
-├── router.php            # Dev server URL router
-├── start.bat             # One-click dev server launcher script
-└── style.css             # Main stylesheet
+├── assets/                   # Static images, videos, media
+├── content/blog_posts/       # Markdown blog post fallback sources
+├── css/                      # Base stylesheets + css/pages/ page stylesheets
+├── js/                       # Global scripts + js/pages/ page scripts
+├── data/cache/               # Runtime JSON cache files
+├── includes/                 # Layered shared PHP modules
+│   ├── core/                 # db.php, env_loader.php, mailer.php, csrf.php, markdown.php, lab-markdown.php, ai-client.php, payment.php
+│   ├── security/             # beta_lock.php, maintenance_check.php, lab_gatekeeper.php
+│   ├── storage/              # blog-cache.php, media-storage.php, blog-uploads.php, product-uploads.php
+│   ├── data/                 # blog-data.php, catalog-fallback.php, workshops_data.php, ingredient-library.php
+│   ├── components/           # ai_drawer.php, preloader.php, workshop_notify_modal.php, faq-block.php, comments.php, ingredient_spotlight.php
+│   └── templates/            # header.php, footer.php, lab-article-layout.php, beta-lock-screen.php
+├── blog.php                  # Main blog list page
+├── blog-article.php          # Full blog article renderer
+├── index.php                 # Homepage
+├── router.php                # Dev server URL router
+├── start.bat                 # One-click dev server launcher script
+└── style.css                 # Main stylesheet import hub
 ```
 
 ---

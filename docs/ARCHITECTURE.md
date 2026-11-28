@@ -14,7 +14,7 @@
 - **Routing Engine**:
   - *Production (Apache)*: `.htaccess` mod_rewrite.
   - *Local Dev (PHP Built-in Server)*: `router.php`.
-- **Environment Config**: Native `.env` loader via `includes/env_loader.php`.
+- **Environment Config**: Native `.env` loader via `includes/core/env_loader.php`.
 
 ---
 
@@ -26,82 +26,78 @@
 | `index.php` | Homepage — Hero, Academy highlights, featured blog grid, workshop callouts, recipes showcase. |
 | `about.php` | Founder profile (Aarti Saluja Sahni), bean-to-bar education background, consulting services. |
 | `blog.php` | Blog Hub page — Displays published articles, category filter tabs, search bar. |
-| `blog-article.php` | Full article renderer — Parses Markdown content, renders breadcrumbs, author info, comments. |
-| `gallery.php` | Recipe & Formulations Hub — Displays recipe cards, category filtering (Bars, Truffles, Bonbons). |
+| `blog-article.php` | Full article renderer — Parses Markdown content via `includes/core/markdown.php`, renders breadcrumbs, author info, comments. |
+| `gallery.php` | Recipe & Formulations Hub — Displays recipe cards, category filtering. |
 | `workshops.php` | Academy workshops & masterclass registration details. |
-| `shop.php` | E-commerce shop catalog — Products, prices, stock filters. |
-| `product.php` | Single product detail page — Image gallery, description, add to cart. |
-| `cart.php` | Shopping cart drawer / view page. |
-| `checkout.php` | Checkout flow & order processing. |
-| `contact.php` | Contact form & consulting inquiry page. |
-| `faq.php` | Categorized FAQ page (General, Workshops, Shop, Shipping, Courses). |
-| `brand-listicle.php` | SEO Listicle page ("Top Indian Craft Chocolate Brands"). |
+| `shop.php` | E-commerce shop catalog — Products, prices, stock filters (`includes/data/catalog-fallback.php`). |
+| `product.php` | Single product detail page — Image gallery, description, enquiry/order actions. |
+| `innovation-lab.php` | Innovation Lab showcase — Experiments, Failed Batches, What-Ifs, Ingredients, Future Pillars. |
+| `experiment.php` / `failed-batch.php` / `ingredient.php` | Lab case-study detail renderers sharing `includes/templates/lab-article-layout.php` & `includes/core/lab-markdown.php`. |
+| `work-with-us.php` | B2B consulting & collaboration inquiry page. |
+| `contact.php` | Contact form & inquiry page. |
+| `faq.php` | Categorized FAQ page. |
+| `brand-listicle.php` / `corporate-gifting.php` / `chocopedia.php` | Editorial, corporate gifting, and encyclopedia landing pages. |
+| `maintenance.php` | 503 maintenance mode page triggered via `includes/security/maintenance_check.php`. |
 | `error.php` | Custom 404 / 500 error page. |
 | `sitemap.php` | Dynamic XML sitemap generator for SEO search crawlers. |
-| `robots.txt` | Search engine crawl directives. |
-| `llms.txt` | LLM web summary file for AI crawlers. |
+| `robots.txt` / `llms.txt` | Crawler directives and LLM summary. |
 
-### `api/` Directory (Backend JSON API Modules)
+### `api/` Directory (Backend JSON APIs, AI & Media Proxies)
 | File | Role & Description |
 | :--- | :--- |
-| `api/blogs.php` | JSON API endpoint returning published blog articles list. |
-| `api/cart.php` | JSON API endpoint for cart operations (add, remove, update quantity). |
+| `api/blogs.php` | Cache-first JSON API endpoint (with ETag & static fallback) returning published blog articles. |
+| `api/cart.php` | JSON API endpoint for cart operations. |
 | `api/comments.php` | JSON API endpoint for fetching & submitting article comments. |
-| `api/contact.php` | Contact form AJAX backend & email/CSV storer. |
-| `api/subscribe.php` | Newsletter subscription AJAX backend & email storer. |
+| `api/contact.php` | Contact form AJAX backend, DB storer, CSV backup & email notifier. |
+| `api/subscribe.php` | Newsletter subscription AJAX backend, DB storer, CSV backup & email notifier. |
+| `api/ai/chat.php` | CocoaGenius AI chat endpoint (uses `includes/core/ai-client.php`). |
+| `api/ai/class-fact.php` | Workshop class fact generator & cache endpoint. |
+| `api/ai/insight.php` | Homepage marquee cacao insight generator endpoint. |
+| `api/ai/spotlight.php` | Ingredient spotlight rotate/regenerate API endpoint. |
+| `api/media/blog-image.php` | Missing blog image proxy serving persistent `uploads_blogs/` or live fallback. |
+| `api/media/product-image.php` | Missing product image proxy serving persistent `uploads_products/` or cross-environment sync. |
 
-### `tools/` Directory (Maintenance & Utilities)
-| File | Role & Description |
+### `scripts/` Directory (Setup, Migrations, Maintenance & Tests)
+| Path | Role & Description |
 | :--- | :--- |
-| `tools/db_setup.php` | Database setup & migration script — Creates tables, seeds initial data, adds indexes. |
-| `tools/create_symlink.php` | Live host utility script — Symlinks `uploads_blogs` outside `public_html` to `assets/blogs`. |
-| `tools/test_blog.php` | CLI automated test suite — Verifies backend blog routing, rendering, and API structures. |
+| `scripts/setup/db_setup.php` | Master database initialization & migration script. |
+| `scripts/setup/setup_categories.php` / `setup_innovation_lab.php` / `migrate_dev_system.php` | Feature setup and dev portal table seeders. |
+| `scripts/migrations/add_performance_indexes.php` / `fix_order_items_fk.php` | Schema & foreign-key migrations. |
+| `scripts/maintenance/create_symlink.php` | Live host utility script syncing persistent upload directories. |
+| `scripts/maintenance/create_backup.php` / `backup_all_content.php` / `generate_full_backup.php` | SQL/JSON/Markdown backup generators invoked by CLI or `admin/export-backup.php`. |
+| `scripts/tests/test_blog.php` | CLI automated test suite verifying blog rendering, clean URL routing, APIs, and CSS rules. |
 
 ### System & Infrastructure Scripts
 | File | Role & Description |
 | :--- | :--- |
-| `router.php` | Local dev server router — Maps clean extensionless URLs (e.g. `/blog`, `/about`) to `.php` files. |
+| `router.php` | Local dev server router — Maps clean extensionless URLs, subpath assets, APIs, and media proxies. |
 | `start.bat` | Windows batch launcher script running `php -S localhost:8000 router.php`. |
-| `.htaccess` | Production Apache configuration — Compression, caching, security headers, clean URLs. |
-| `blog_image.php` | Image router — Serves uploaded images from `uploads_blogs/` or streams live fallback images. |
+| `.htaccess` / `htaccess.txt` | Production Apache configuration & legacy compatibility aliases (auto-synced via `includes/core/db.php`). |
 
-### `includes/` Directory (Shared Components)
-| File | Role & Description |
+### `includes/` Directory (Layered Shared PHP Architecture)
+| Layer / File | Role & Description |
 | :--- | :--- |
-| `db.php` | Centralized PDO database connection singleton function (`get_db()`). |
-| `env_loader.php` | Native PHP `.env` file loader function (`load_env_file()`). |
-| `blog-data.php` | Static array `$BLOGS` containing fallback blog metadata & markdown paths. |
-| `blog-cache.php` | JSON file-caching utility for blog lists & articles to ensure offline resilience. |
-| `header.php` | Master HTML head, navigation header, meta tags, schema.org JSON-LD structured data. |
-| `footer.php` | Master site footer, footer navigation, copyright, script includes. |
-| `comments.php` | Article comments UI rendering component. |
-| `faq-block.php` | Reusable FAQ UI block component. |
-| `payment.php` | Payment gateway integration helper functions. |
+| `includes/core/` | `db.php` (PDO singleton & settings cache), `env_loader.php`, `csrf.php`, `mailer.php`, `payment.php`, `ai-client.php`, `markdown.php`, `lab-markdown.php`. |
+| `includes/security/` | `beta_lock.php`, `maintenance_check.php`, `lab_gatekeeper.php`. |
+| `includes/storage/` | `media-storage.php`, `blog-uploads.php`, `product-uploads.php`, `blog-cache.php`. |
+| `includes/data/` | `blog-data.php`, `catalog-fallback.php`, `workshops_data.php`, `ingredient-library.php`. |
+| `includes/components/` | `ai_drawer.php`, `preloader.php`, `workshop_notify_modal.php`, `faq-block.php`, `comments.php`, `ingredient_spotlight.php`. |
+| `includes/templates/` | `header.php`, `footer.php`, `lab-article-layout.php`, `beta-lock-screen.php`. |
 
-### `data/` Directory (File Storage & Cache)
-| Path / File | Role & Description |
+### `data/` & `css/` / `js/` Organization
+| Path | Role & Description |
 | :--- | :--- |
-| `data/cache/` | Offline JSON cache store — Stores `blogs.json` and `article-{slug}.json` files generated by `includes/blog-cache.php`. |
-| `data/subscribers.csv` | Legacy subscriber data CSV used during database setup migrations. |
+| `data/cache/` | Offline JSON cache store generated by `includes/storage/blog-cache.php` and settings/spotlight helpers. |
+| `css/` & `css/pages/` | Base design tokens imported by `style.css`, plus extracted page stylesheets (`blog-article.css`, `lab-article.css`, `work-with-us.css`, `product.css`, `maintenance.css`). |
+| `js/` & `js/pages/` | Core frontend scripts + extracted page modules (`blog-article.js`, `lab-article.js`, `innovation-lab.js`, `innovation-lab-waitlist.js`, `work-with-us.js`, `product.js`, `maintenance.js`). |
 
-### `admin/` Directory (CMS Management Panel)
-| File | Role & Description |
+### `admin/` & `dev/` Portals
+| Path | Role & Description |
 | :--- | :--- |
-| `admin/login.php` | Admin authentication login form. |
-| `admin/auth.php` | Session-based authentication check & password verification helper. |
-| `admin/dashboard.php` | Admin overview dashboard — Analytics, view counts, recent contacts, quick actions. |
-| `admin/blogs.php` | Blog list management table — Publish, unpublish, edit, delete, views counter. |
-| `admin/blog-editor.php` | Rich blog article editor — Title, category, excerpt, Markdown body, image upload. |
-| `admin/comments.php` | Comment moderation interface — Approve, reject, delete user comments. |
-| `admin/contacts.php` | Contact inbox — View form submissions, phone numbers, mark as read. |
-| `admin/subscribers.php` | Newsletter subscriber management & CSV export. |
-| `admin/media.php` | Media library manager — Upload, view, and organize uploaded blog images. |
-| `admin/settings.php` | Site settings key-value editor (stored in `site_settings` table). |
-| `admin/changelog.php` | Version history & feature release log dashboard page. |
-| `admin/editor.js` | Custom WYSIWYG editor logic for blog content formatting & media embed. |
-| `admin/admin-style.css` | Stylesheet for admin dashboard layout & UI. |
-| `admin/editor-style.css` | Stylesheet for rich article editor. |
-| `admin/logout.php` | Admin session logout endpoint. |
+| `admin/` | CMS portal pages (`dashboard.php`, `blogs.php`, `blog-editor.php`, `products.php`, `product-editor.php`, `innovation-lab.php`, `*-editor.php`, etc.). |
+| `admin/includes/` | Protected helpers (`auth.php`, `layout.php`, `lab-editor-helper.php`). |
+| `admin/assets/{css,js}/` | Portal stylesheets (`admin-style.css`, `editor-style.css`, `innovation-lab.css`) & scripts (`word-editor.js`, `admin-bulk.js`, `lab-editor-common.js`, `innovation-lab.js`). |
+| `dev/` | Master Developer Control Portal (`index.php`, `admins.php`, `urls.php`, `store-ops.php`, `maintenance.php`, etc.), internals in `dev/includes/`, styles in `dev/assets/css/dev-style.css`. |
 
 ---
 
@@ -123,11 +119,11 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}\.php -f
 RewriteRule ^([^/.]+)/?$ $1.php [NC,L]
 
-# 4. Route article slugs: /blog/{slug} -> blog/article.php?slug={slug}
-RewriteRule ^blog/([^/]+)$ blog/article.php?slug=$1 [L,QSA]
+# 4. Route article slugs: /blog/{slug} -> blog-article.php?slug={slug}
+RewriteRule ^blog/([^/]+)$ blog-article.php?slug=$1 [L,QSA]
 
-# 5. Route missing blog images to blog_image.php
-RewriteRule ^assets/blogs/(.+)$ blog_image.php?file=$1 [L,QSA]
+# 5. Route missing blog images to api/media/blog-image.php
+RewriteRule ^assets/blogs/(.+)$ api/media/blog-image.php?file=$1 [L,QSA]
 ```
 
 ### How Routing Works in Local Dev (`router.php`)
@@ -251,7 +247,7 @@ Tagging system for articles.
 
 ## 5. Sub-directory Path Resolution Pattern (`$pathPrefix`)
 
-Shared template files (`includes/header.php`, `includes/footer.php`) are included from both root-level files and sub-directory scripts (such as `blog/article.php`).
+Shared template files (`includes/templates/header.php`, `includes/templates/footer.php`) are included from both root-level files and nested clean-URL detail pages (such as `blog-article.php`, `product.php`, `experiment.php`).
 
 To ensure CSS, JS, images, and links resolve correctly regardless of depth, every page defines a `$pathPrefix` string before including header/footer:
 
@@ -259,10 +255,10 @@ To ensure CSS, JS, images, and links resolve correctly regardless of depth, ever
 // In root-level pages (e.g. blog.php):
 $pathPrefix = "";
 
-// In sub-directory pages (e.g. blog/article.php):
+// In nested clean-URL pages (e.g. blog-article.php):
 $pathPrefix = "../";
 
-// In includes/header.php:
+// In includes/templates/header.php:
 <link rel="stylesheet" href="<?php echo $pathPrefix; ?>style.css">
 <img src="<?php echo $pathPrefix; ?>assets/logo.png">
 ```
@@ -272,29 +268,29 @@ $pathPrefix = "../";
 ## 6. Development Workflow Guidelines
 
 1. **Starting Local Server**: Run `start.bat` or `php -S localhost:8000 router.php`.
-2. **Database Migrations**: Run `php tools/db_setup.php` to initialize or update tables locally.
-3. **Automated Testing**: Run `php tools/test_blog.php` to execute the CLI test suite.
-4. **Adding New Pages**: Create the root `.php` file and add clean URL rewrite rules to both `.htaccess` and `router.php`.
-5. **Modifying Shared Layouts**: Always check `$pathPrefix` usage when editing `includes/header.php` or `includes/footer.php`.
+2. **Database Migrations**: Run `php scripts/setup/db_setup.php` to initialize or update tables locally.
+3. **Automated Testing**: Run `php scripts/tests/test_blog.php` to execute the CLI test suite.
+4. **Adding New Pages**: Create the root `.php` file and add clean URL rewrite rules to `.htaccess`, `htaccess.txt`, and `router.php`.
+5. **Modifying Shared Layouts**: Always check `$pathPrefix` usage when editing `includes/templates/header.php` or `includes/templates/footer.php`.
 
 ---
 
 ## 7. Core Request & Data Flows
 
 ### Page Rendering Flow
-1. Entry page (e.g., `index.php`) loads configuration (`includes/db.php`, `includes/env_loader.php`).
+1. Entry page (e.g., `index.php`) loads configuration (`includes/core/db.php`, `includes/core/env_loader.php`).
 2. Sets page metadata (`$pageTitle`, `$pageDescription`) and fetches dynamic data via `get_db()`.
-3. Includes `includes/header.php`, renders page sections, and includes `includes/footer.php`.
+3. Includes `includes/templates/header.php`, renders page sections, and includes `includes/templates/footer.php`.
 
 ### API Request Flow
-Frontend JS fetches JSON endpoints -> `includes/db.php` (`get_db()`) -> MySQL query / fallback cache -> JSON response.
+Frontend JS fetches JSON endpoints -> `includes/core/db.php` (`get_db()`) -> MySQL query / fallback cache -> JSON response.
 
 ### Authentication & CSRF Flow
 - Admin login verifies bcrypt hashes against `admins` and stores authenticated session state.
 - Protected endpoints and forms validate CSRF tokens using `hash_equals()`.
 
 ### Blog & Caching Flow
-- Admin edits in `admin/blog-editor.php` update `blogs` and clear JSON caches via `includes/blog-cache.php`.
+- Admin edits in `admin/blog-editor.php` update `blogs` and clear JSON caches via `includes/storage/blog-cache.php`.
 - Public reads check file-based JSON caches (`data/cache/`) before falling back cleanly.
 - Innovation Lab pages query `lab_experiments`, `lab_failed_batches`, `lab_what_if_questions`, `lab_ingredient_categories`, and `lab_future_pillars`.
 
