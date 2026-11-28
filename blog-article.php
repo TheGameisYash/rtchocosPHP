@@ -140,26 +140,41 @@ if (!$isFromDb) {
     $markdown_content = file_exists($markdown_file) ? file_get_contents($markdown_file) : '';
 }
 
-// Fetch related articles (limit 3)
+// Fetch related articles (limit 3) - cache-first to save DB connections
 $relatedArticles = [];
-try {
-    $pdo = get_db();
-    if ($pdo instanceof PDO) {
-        $currentId = !empty($post['id']) ? (int)$post['id'] : 0;
-        $category = $post['category'] ?? '';
-        $stmt = $pdo->prepare("SELECT id, title, slug, category, excerpt, thumbnail_path, created_at FROM blogs WHERE category = ? AND id != ? AND is_published = 1 ORDER BY created_at DESC LIMIT 3");
-        $stmt->execute([$category, $currentId]);
-        $relatedArticles = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        
-        // Fallback: If less than 2 category-matched items, grab any recent ones
-        if (count($relatedArticles) < 2) {
-            $stmt = $pdo->prepare("SELECT id, title, slug, category, excerpt, thumbnail_path, created_at FROM blogs WHERE id != ? AND is_published = 1 ORDER BY created_at DESC LIMIT 3");
-            $stmt->execute([$currentId]);
+$cachedRelated = (empty($isAdminPreview) && !empty($articleKey)) ? get_cached_related_articles($articleKey, 1800) : null;
+if (is_array($cachedRelated)) {
+    $relatedArticles = $cachedRelated;
+} else {
+    try {
+        $pdo = get_db();
+        if ($pdo instanceof PDO) {
+            $currentId = !empty($post['id']) ? (int)$post['id'] : 0;
+            $category = $post['category'] ?? '';
+            $stmt = $pdo->prepare("SELECT id, title, slug, category, excerpt, thumbnail_path, created_at FROM blogs WHERE category = ? AND id != ? AND is_published = 1 ORDER BY created_at DESC LIMIT 3");
+            $stmt->execute([$category, $currentId]);
             $relatedArticles = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            // Fallback: If less than 2 category-matched items, grab any recent ones
+            if (count($relatedArticles) < 2) {
+                $stmt = $pdo->prepare("SELECT id, title, slug, category, excerpt, thumbnail_path, created_at FROM blogs WHERE id != ? AND is_published = 1 ORDER BY created_at DESC LIMIT 3");
+                $stmt->execute([$currentId]);
+                $relatedArticles = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            }
+
+            if (empty($isAdminPreview) && !empty($articleKey)) {
+                cache_related_articles($articleKey, $relatedArticles);
+            }
+        }
+    } catch (Throwable $e) {
+        // Offline / DB fallback to stale cache if available
+        if (!empty($articleKey)) {
+            $staleRelated = get_cached_related_articles($articleKey, PHP_INT_MAX);
+            if (is_array($staleRelated)) {
+                $relatedArticles = $staleRelated;
+            }
         }
     }
-} catch (Throwable $e) {
-    // Non-blocking
 }
 
 include __DIR__ . '/includes/templates/header.php';

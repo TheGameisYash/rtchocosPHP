@@ -15,52 +15,89 @@ function get_cache_dir() {
     return $dir;
 }
 
-function cache_blog_list($blogs) {
-    try {
-        $filePath = get_cache_dir() . '/blogs.json';
-        file_put_contents($filePath, json_encode($blogs, JSON_UNESCAPED_SLASHES));
-        return true;
-    } catch (Exception $e) {
-        error_log("Failed to write blog list cache: " . $e->getMessage());
-        return false;
-    }
+function _rt_sanitize_cache_slug($slug) {
+    return preg_replace('/[^a-z0-9\-_]/i', '', (string)$slug);
 }
 
-function get_cached_blog_list($ttl = 3600) {
+function _rt_write_json_cache($filename, $data) {
     try {
-        $filePath = get_cache_dir() . '/blogs.json';
-        if (file_exists($filePath) && (time() - filemtime($filePath) < $ttl)) {
-            $data = file_get_contents($filePath);
-            return json_decode($data, true);
-        }
-    } catch (Exception $e) {
-        error_log("Failed to read blog list cache: " . $e->getMessage());
-    }
-    return null;
-}
-
-function cache_blog_article($slug, $data) {
-    try {
-        $filePath = get_cache_dir() . '/article-' . preg_replace('/[^a-z0-9\-]/', '', $slug) . '.json';
+        $filePath = get_cache_dir() . '/' . $filename;
         file_put_contents($filePath, json_encode($data, JSON_UNESCAPED_SLASHES));
         return true;
     } catch (Exception $e) {
-        error_log("Failed to write article cache for '$slug': " . $e->getMessage());
+        error_log("Failed to write cache '$filename': " . $e->getMessage());
         return false;
     }
 }
 
-function get_cached_blog_article($slug, $ttl = 3600) {
+function _rt_read_json_cache($filename, $ttl = 3600) {
     try {
-        $filePath = get_cache_dir() . '/article-' . preg_replace('/[^a-z0-9\-]/', '', $slug) . '.json';
+        $filePath = get_cache_dir() . '/' . $filename;
         if (file_exists($filePath) && (time() - filemtime($filePath) < $ttl)) {
             $data = file_get_contents($filePath);
             return json_decode($data, true);
         }
     } catch (Exception $e) {
-        error_log("Failed to read article cache for '$slug': " . $e->getMessage());
+        error_log("Failed to read cache '$filename': " . $e->getMessage());
     }
     return null;
+}
+
+function cache_blog_list($blogs) {
+    return _rt_write_json_cache('blogs.json', $blogs);
+}
+
+function get_cached_blog_list($ttl = 3600) {
+    return _rt_read_json_cache('blogs.json', $ttl);
+}
+
+function cache_blog_article($slug, $data) {
+    return _rt_write_json_cache('article-' . _rt_sanitize_cache_slug($slug) . '.json', $data);
+}
+
+function get_cached_blog_article($slug, $ttl = 3600) {
+    return _rt_read_json_cache('article-' . _rt_sanitize_cache_slug($slug) . '.json', $ttl);
+}
+
+function cache_related_articles($slug, $articles) {
+    return _rt_write_json_cache('related-' . _rt_sanitize_cache_slug($slug) . '.json', $articles);
+}
+
+function get_cached_related_articles($slug, $ttl = 1800) {
+    return _rt_read_json_cache('related-' . _rt_sanitize_cache_slug($slug) . '.json', $ttl);
+}
+
+function cache_blog_comments($slug, $comments) {
+    return _rt_write_json_cache('comments-' . _rt_sanitize_cache_slug($slug) . '.json', $comments);
+}
+
+function get_cached_blog_comments($slug, $ttl = 1800) {
+    return _rt_read_json_cache('comments-' . _rt_sanitize_cache_slug($slug) . '.json', $ttl);
+}
+
+function clear_comments_cache($slug = null) {
+    try {
+        $dir = get_cache_dir();
+        if ($slug !== null && $slug !== '') {
+            $commentFile = $dir . '/comments-' . _rt_sanitize_cache_slug($slug) . '.json';
+            if (file_exists($commentFile)) {
+                @unlink($commentFile);
+            }
+        } else {
+            $files = glob($dir . '/comments-*.json');
+            if ($files) {
+                foreach ($files as $f) {
+                    if (is_file($f)) {
+                        @unlink($f);
+                    }
+                }
+            }
+        }
+        return true;
+    } catch (Exception $e) {
+        error_log("Failed to clear comments cache: " . $e->getMessage());
+        return false;
+    }
 }
 
 function clear_blog_cache($slug = null) {
@@ -72,8 +109,18 @@ function clear_blog_cache($slug = null) {
             @unlink($listFile);
         }
 
+        // Always clear related-articles caches because new/edited posts can affect other articles
+        $relatedFiles = glob($dir . '/related-*.json');
+        if ($relatedFiles) {
+            foreach ($relatedFiles as $rf) {
+                if (is_file($rf)) {
+                    @unlink($rf);
+                }
+            }
+        }
+
         if ($slug !== null) {
-            $safeSlug = preg_replace('/[^a-z0-9\-]/', '', $slug);
+            $safeSlug = _rt_sanitize_cache_slug($slug);
             $artFile = $dir . '/article-' . $safeSlug . '.json';
             if (file_exists($artFile)) {
                 @unlink($artFile);

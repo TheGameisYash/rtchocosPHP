@@ -1,6 +1,7 @@
 <?php
 // admin/comments.php - Manage blog comments in admin panel
 require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/includes/storage/blog-cache.php';
 
 $pdo = get_db();
 $error = '';
@@ -19,13 +20,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Invalid comment ID.';
     } else {
         try {
+            $slugStmt = $pdo->prepare("SELECT blog_slug FROM comments WHERE id = ?");
+            $slugStmt->execute([$commentId]);
+            $targetSlug = $slugStmt->fetchColumn();
+
             if ($action === 'delete') {
                 $stmt = $pdo->prepare("DELETE FROM comments WHERE id = ?");
                 $stmt->execute([$commentId]);
+                clear_comments_cache($targetSlug ?: null);
                 $success = 'Comment deleted successfully.';
             } elseif ($action === 'toggle_approve') {
                 $stmt = $pdo->prepare("UPDATE comments SET is_approved = 1 - is_approved WHERE id = ?");
                 $stmt->execute([$commentId]);
+                clear_comments_cache($targetSlug ?: null);
                 $success = 'Comment status updated successfully.';
             }
         } catch (Exception $e) {

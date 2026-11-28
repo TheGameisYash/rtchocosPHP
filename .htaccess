@@ -191,8 +191,9 @@ DirectoryIndex index.php index.html
     # ------------------------------------------------------------------
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME}.php -f
-    RewriteRule ^(.*)$ /$1.php [L,QSA]
+    RewriteCond %{REQUEST_URI} !\.php$ [NC]
+    RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+    RewriteRule ^(.+?)/?$ /$1.php [L,QSA]
 </IfModule>
 
 # ----------------------------------------------------------------------

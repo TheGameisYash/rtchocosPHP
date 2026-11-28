@@ -5,12 +5,9 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Cache-Control: post-check=0, pre-check=0', false);
 header('Pragma: no-cache');
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 $rootDir = dirname(__DIR__);
 require_once $rootDir . '/includes/core/db.php';
+require_once $rootDir . '/includes/storage/blog-cache.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -21,13 +18,20 @@ if ($method === 'GET') {
         echo json_encode(['error' => 'Article slug parameter is required.']);
         exit;
     }
-    
+
+    $cached = get_cached_blog_comments($slug, 1800);
+    if (is_array($cached)) {
+        header('X-Data-Source: cache');
+        echo json_encode($cached, JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     try {
         $pdo = get_db();
         $stmt = $pdo->prepare("SELECT name, comment, created_at FROM comments WHERE blog_slug = ? AND is_approved = 1 ORDER BY created_at DESC");
         $stmt->execute([$slug]);
         $comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        
+
         $response = [];
         foreach ($comments as $c) {
             $response[] = [
@@ -36,9 +40,17 @@ if ($method === 'GET') {
                 'date' => date('d M, Y', strtotime($c['created_at']))
             ];
         }
-        
-        echo json_encode($response, JSON_PRETTY_PRINT);
+
+        cache_blog_comments($slug, $response);
+        header('X-Data-Source: database');
+        echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     } catch (Exception $e) {
+        $stale = get_cached_blog_comments($slug, PHP_INT_MAX);
+        if (is_array($stale)) {
+            header('X-Data-Source: cache');
+            echo json_encode($stale, JSON_UNESCAPED_SLASHES);
+            exit;
+        }
         http_response_code(500);
         echo json_encode(['error' => 'Database error loading comments.']);
     }
@@ -46,6 +58,9 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     // 1. Rate Limiting check (max 3 comments per 1 minute)
     $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     $now = time();
@@ -85,6 +100,7 @@ if ($method === 'POST') {
         $pdo = get_db();
         $stmt = $pdo->prepare("INSERT INTO comments (blog_slug, name, comment, is_approved) VALUES (?, ?, ?, 1)");
         $stmt->execute([$slug, $name, $comment]);
+        clear_comments_cache($slug);
         
         // Log comment time
         $_SESSION['last_comment_times'][] = $now;
