@@ -107,6 +107,8 @@ try {
                 attendee_name, attendee_email, attendee_phone, seats, amount_total, status, notes
             ) VALUES (?, ?, ?, 'waitlist', '', ?, '', 1, 0.00, 'waitlist', ?)");
             $wlIns->execute([$wlRef, $matchedId, $matchedTitle, $email, $source]);
+            require_once $rootDir . '/includes/storage/blog-cache.php';
+            clear_workshops_cache();
         }
     }
 } catch (Exception $e) {

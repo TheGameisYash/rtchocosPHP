@@ -30,12 +30,19 @@
   $categoryFilter = isset($_GET['category']) ? trim($_GET['category']) : '';
 
   require_once __DIR__ . '/includes/data/catalog-fallback.php';
+  require_once __DIR__ . '/includes/storage/blog-cache.php';
   $curatedCatalog = rt_get_curated_shop_catalog();
 
-  // Fetch active products directly from MySQL database (fully integrated with Admin Panel)
+  // Cache-first active product fetch (preserves identical DB product data & image paths)
   try {
-      $pdo = get_db();
-      $dbProducts = $pdo->query("SELECT id, slug, name, category, short_description, image_main, price, sale_price FROM products WHERE is_active = 1 ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
+      $dbProducts = get_cached_shop_products(1800);
+      if (!is_array($dbProducts)) {
+          $pdo = get_db();
+          $dbProducts = $pdo->query("SELECT id, slug, name, category, short_description, image_main, price, sale_price FROM products WHERE is_active = 1 ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
+          if (!empty($dbProducts)) {
+              cache_shop_products($dbProducts);
+          }
+      }
       if (!empty($dbProducts)) {
           $displayCatalog = [];
           foreach ($dbProducts as $dp) {
@@ -68,7 +75,36 @@
           $curatedCatalog = $displayCatalog;
       }
   } catch (Exception $e) {
-      // Fallback cleanly to curatedCatalog array
+      // Fallback cleanly to stale shop cache or curatedCatalog array
+      $staleProducts = function_exists('get_cached_shop_products') ? get_cached_shop_products(PHP_INT_MAX) : null;
+      if (is_array($staleProducts) && !empty($staleProducts)) {
+          $displayCatalog = [];
+          foreach ($staleProducts as $dp) {
+              $cat = $dp['category'] ?? '';
+              $cLower = strtolower(trim($cat));
+              $catKey = 'chocolates';
+              if (strpos($cLower, 'spread') !== false || strpos($cLower, 'butter') !== false) {
+                  $catKey = 'spreads';
+              } elseif (strpos($cLower, 'ingredient') !== false || strpos($cLower, 'powder') !== false) {
+                  $catKey = 'ingredients';
+              } elseif (strpos($cLower, 'gift') !== false || strpos($cLower, 'corporate') !== false || strpos($cLower, 'box') !== false) {
+                  $catKey = 'gifting';
+              }
+              $displayCatalog[] = [
+                  'id' => (int)$dp['id'],
+                  'name' => $dp['name'],
+                  'slug' => $dp['slug'],
+                  'category' => $dp['category'],
+                  'category_key' => $catKey,
+                  'short_description' => $dp['short_description'],
+                  'image' => resolveShopCatalogImage($dp['image_main'] ?? '', $dp['slug'] ?? ''),
+                  'customizable' => true,
+                  'price' => (float)$dp['price'],
+                  'sale_price' => (float)$dp['sale_price']
+              ];
+          }
+          $curatedCatalog = $displayCatalog;
+      }
   }
 ?>
 

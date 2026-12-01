@@ -1,6 +1,7 @@
 <?php
 // admin/products.php - E-Commerce Product Management
 require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/includes/storage/blog-cache.php';
 
 $pdo = get_db();
 $error = $_GET['error'] ?? '';
@@ -35,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmtStatus = $pdo->prepare("SELECT is_active FROM products WHERE id = ?");
                     $stmtStatus->execute([$productId]);
                     $newStatus = (int)$stmtStatus->fetchColumn();
+                    clear_catalog_cache();
 
                     if ($isAjax) {
                         header('Content-Type: application/json');
@@ -58,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmtStatus = $pdo->prepare("SELECT is_featured FROM products WHERE id = ?");
                     $stmtStatus->execute([$productId]);
                     $newStatus = (int)$stmtStatus->fetchColumn();
+                    clear_catalog_cache();
 
                     if ($isAjax) {
                         header('Content-Type: application/json');
@@ -119,6 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ]);
 
                         $newId = $pdo->lastInsertId();
+                        clear_catalog_cache();
 
                         if ($isAjax) {
                             header('Content-Type: application/json');
@@ -146,6 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Delete record first
                         $delStmt = $pdo->prepare("DELETE FROM products WHERE id = ?");
                         $delStmt->execute([$productId]);
+                        clear_catalog_cache();
 
                         // Clean up main image only if no other product shares it
                         if (!empty($prod['image_main']) && strpos($prod['image_main'], 'assets/products/') === 0) {
@@ -188,6 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt->execute($sanitizedIds);
                         $success = count($sanitizedIds) . ' products deleted.';
                     }
+                    clear_catalog_cache();
                 }
             }
         } catch (Exception $e) {

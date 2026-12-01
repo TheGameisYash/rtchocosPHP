@@ -20,13 +20,20 @@ if (!isset($GLOBALS['faqSchemaItems'])) {
 }
 
 try {
-    require_once dirname(__DIR__) . '/core/db.php';
-    $pdo = get_db();
-    $stmt = $pdo->prepare("SELECT id, question, answer FROM faqs WHERE category = ? AND is_active = 1 ORDER BY display_order ASC, id ASC LIMIT ?");
-    $stmt->execute([$faqCategory, (int)$faqLimit]);
-    $faqs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    require_once dirname(__DIR__) . '/storage/blog-cache.php';
+    $allCategoryFaqs = get_cached_faqs_list($faqCategory, 1800);
+    if (!is_array($allCategoryFaqs)) {
+        require_once dirname(__DIR__) . '/core/db.php';
+        $pdo = get_db();
+        $stmt = $pdo->prepare("SELECT id, question, answer FROM faqs WHERE category = ? AND is_active = 1 ORDER BY display_order ASC, id ASC");
+        $stmt->execute([$faqCategory]);
+        $allCategoryFaqs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        cache_faqs_list($faqCategory, $allCategoryFaqs);
+    }
+    $faqs = array_slice($allCategoryFaqs, 0, (int)$faqLimit);
 } catch (Exception $e) {
-    $faqs = [];
+    $staleFaqs = function_exists('get_cached_faqs_list') ? get_cached_faqs_list($faqCategory, PHP_INT_MAX) : null;
+    $faqs = is_array($staleFaqs) ? array_slice($staleFaqs, 0, (int)$faqLimit) : [];
 }
 
 if (!empty($faqs)):

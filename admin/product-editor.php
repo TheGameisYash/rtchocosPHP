@@ -1,6 +1,7 @@
 <?php
 // admin/product-editor.php - Create / Edit E-Commerce Products
 require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/includes/storage/blog-cache.php';
 
 $pdo = get_db();
 $error = '';
@@ -205,6 +206,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $metaTitle, $metaDesc, $metaKeywords, $isActive, $isFeatured,
                             $productId
                         ]);
+                        clear_catalog_cache();
 
                         $success = 'Product updated successfully!';
                         $product['image_main'] = $imagePath;
@@ -222,6 +224,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $shortDesc, $longDesc, $imagePath, $galleryJsonFinal,
                             $metaTitle, $metaDesc, $metaKeywords, $isActive, $isFeatured
                         ]);
+                        clear_catalog_cache();
 
                         $newProductId = $pdo->lastInsertId();
                         header('Location: product-editor.php?id=' . $newProductId . '&success=' . urlencode('Product created successfully!'));

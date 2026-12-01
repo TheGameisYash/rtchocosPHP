@@ -3,6 +3,7 @@
 require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__) . '/includes/data/workshops_data.php';
 require_once dirname(__DIR__) . '/includes/storage/workshop-uploads.php';
+require_once dirname(__DIR__) . '/includes/storage/blog-cache.php';
 
 $pdo = get_db();
 ensure_workshops_schema($pdo);
@@ -177,6 +178,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $pdo->prepare("DELETE FROM workshop_bookings WHERE id = ?")->execute([$bookingId]);
                     $success = 'Entry deleted successfully.';
                 }
+            }
+            if ($error === '' && $success !== '' && function_exists('clear_workshops_cache')) {
+                clear_workshops_cache();
             }
         } catch (Throwable $e) {
             $error = 'Database error: ' . $e->getMessage();

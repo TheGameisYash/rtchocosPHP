@@ -76,28 +76,76 @@ function get_cached_blog_comments($slug, $ttl = 1800) {
 }
 
 function clear_comments_cache($slug = null) {
+    if ($slug !== null && $slug !== '') {
+        return _rt_delete_cache_glob('comments-' . _rt_sanitize_cache_slug($slug) . '.json');
+    }
+    return _rt_delete_cache_glob('comments-*.json');
+}
+
+function _rt_delete_cache_glob($pattern) {
     try {
         $dir = get_cache_dir();
-        if ($slug !== null && $slug !== '') {
-            $commentFile = $dir . '/comments-' . _rt_sanitize_cache_slug($slug) . '.json';
-            if (file_exists($commentFile)) {
-                @unlink($commentFile);
-            }
-        } else {
-            $files = glob($dir . '/comments-*.json');
-            if ($files) {
-                foreach ($files as $f) {
-                    if (is_file($f)) {
-                        @unlink($f);
-                    }
+        $files = glob($dir . '/' . $pattern);
+        if ($files) {
+            foreach ($files as $f) {
+                if (is_file($f)) {
+                    @unlink($f);
                 }
             }
         }
         return true;
     } catch (Exception $e) {
-        error_log("Failed to clear comments cache: " . $e->getMessage());
+        error_log("Failed to clear cache '$pattern': " . $e->getMessage());
         return false;
     }
+}
+
+function cache_shop_products($products) {
+    return _rt_write_json_cache('shop_products.json', $products);
+}
+
+function get_cached_shop_products($ttl = 1800) {
+    return _rt_read_json_cache('shop_products.json', $ttl);
+}
+
+function cache_product_detail($slug, $product) {
+    return _rt_write_json_cache('product-' . _rt_sanitize_cache_slug($slug) . '.json', $product);
+}
+
+function get_cached_product_detail($slug, $ttl = 1800) {
+    return _rt_read_json_cache('product-' . _rt_sanitize_cache_slug($slug) . '.json', $ttl);
+}
+
+function clear_catalog_cache($slug = null) {
+    _rt_delete_cache_glob('shop_products.json');
+    if ($slug !== null && $slug !== '') {
+        return _rt_delete_cache_glob('product-' . _rt_sanitize_cache_slug($slug) . '.json');
+    }
+    return _rt_delete_cache_glob('product-*.json');
+}
+
+function cache_public_workshops($key, $workshops) {
+    return _rt_write_json_cache('workshops_' . _rt_sanitize_cache_slug($key) . '.json', $workshops);
+}
+
+function get_cached_public_workshops($key, $ttl = 1800) {
+    return _rt_read_json_cache('workshops_' . _rt_sanitize_cache_slug($key) . '.json', $ttl);
+}
+
+function clear_workshops_cache() {
+    return _rt_delete_cache_glob('workshops_*.json');
+}
+
+function cache_faqs_list($category, $faqs) {
+    return _rt_write_json_cache('faqs_' . _rt_sanitize_cache_slug($category) . '.json', $faqs);
+}
+
+function get_cached_faqs_list($category, $ttl = 1800) {
+    return _rt_read_json_cache('faqs_' . _rt_sanitize_cache_slug($category) . '.json', $ttl);
+}
+
+function clear_faqs_cache() {
+    return _rt_delete_cache_glob('faqs_*.json');
 }
 
 function clear_blog_cache($slug = null) {

@@ -2,6 +2,7 @@
 // admin/category-api.php - AJAX API for Category Management
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/../includes/core/db.php';
+require_once __DIR__ . '/../includes/storage/blog-cache.php';
 
 require_auth();
 
@@ -135,6 +136,7 @@ try {
             $updateProds = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
             $updateProds->execute([$newName, $oldName]);
             $affected = $updateProds->rowCount();
+            clear_catalog_cache();
 
             echo json_encode([
                 'success' => true,
@@ -177,6 +179,9 @@ try {
             $reassignStmt = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
             $reassignStmt->execute([$reassignTo, $catName]);
             $reassignedCount = $reassignStmt->rowCount();
+            if (function_exists('clear_catalog_cache')) {
+                clear_catalog_cache();
+            }
 
             echo json_encode([
                 'success' => true,

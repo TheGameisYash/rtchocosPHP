@@ -1,6 +1,7 @@
 <?php
 // admin/categories.php - Full Category Management Hub
 require_once __DIR__ . '/includes/layout.php';
+require_once dirname(__DIR__) . '/includes/storage/blog-cache.php';
 
 $pdo = get_db();
 $csrfToken = generate_csrf();
@@ -54,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // Sync products
                     $updProd = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
                     $updProd->execute([$newName, $oldName]);
+                    clear_catalog_cache();
 
                     $success = "Category updated to '{$newName}'.";
                 }
@@ -76,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // Reassign products
                     $reassignStmt = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
                     $reassignStmt->execute([$reassign, $oldName]);
+                    clear_catalog_cache();
 
                     $success = "Category '{$oldName}' removed. Products moved to '{$reassign}'.";
                 }

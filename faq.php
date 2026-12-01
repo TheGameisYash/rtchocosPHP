@@ -29,6 +29,7 @@
 
 <?php
   require_once __DIR__ . '/includes/core/db.php';
+  require_once __DIR__ . '/includes/storage/blog-cache.php';
   
   $categories = [
       'general' => 'General Questions',
@@ -39,12 +40,19 @@
   ];
   
   try {
-      $pdo = get_db();
+      $pdo = null;
       
       foreach ($categories as $catKey => $catLabel):
-          $stmt = $pdo->prepare("SELECT id, question, answer FROM faqs WHERE category = ? AND is_active = 1 ORDER BY display_order ASC, id ASC");
-          $stmt->execute([$catKey]);
-          $faqs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+          $faqs = get_cached_faqs_list($catKey, 1800);
+          if (!is_array($faqs)) {
+              if ($pdo === null) {
+                  $pdo = get_db();
+              }
+              $stmt = $pdo->prepare("SELECT id, question, answer FROM faqs WHERE category = ? AND is_active = 1 ORDER BY display_order ASC, id ASC");
+              $stmt->execute([$catKey]);
+              $faqs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+              cache_faqs_list($catKey, $faqs);
+          }
           
           if (empty($faqs)) continue;
   ?>

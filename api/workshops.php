@@ -184,6 +184,8 @@ if ($method === 'POST') {
         ]);
 
         $pdo->commit();
+        require_once $rootDir . '/includes/storage/blog-cache.php';
+        clear_workshops_cache();
         $_SESSION['last_workshop_book_times'][] = $now;
 
         $remainingSeats = $maxSeats > 0 ? max(0, $maxSeats - ($bookedSeats + $seats)) : 99;

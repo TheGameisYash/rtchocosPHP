@@ -252,10 +252,18 @@ function format_workshop_price(array $w) {
 }
 
 /**
- * Fetches active workshops for the public storefront / homepage with aggregated booking counts.
+ * Fetches active workshops for the public storefront / homepage with JSON caching & aggregated booking counts.
  */
 function get_public_workshops($pdo = null, $featuredOnly = false) {
     global $defaultWorkshops;
+    require_once dirname(__DIR__) . '/storage/blog-cache.php';
+    $cacheKey = $featuredOnly ? 'featured' : 'all';
+
+    // 1. Check disk cache first (avoids DB connection and DDL overhead on public traffic)
+    $cached = get_cached_public_workshops($cacheKey, 1800);
+    if (is_array($cached) && !empty($cached)) {
+        return $cached;
+    }
 
     try {
         if (!$pdo instanceof PDO) {
@@ -264,7 +272,6 @@ function get_public_workshops($pdo = null, $featuredOnly = false) {
             }
             $pdo = get_db();
         }
-        ensure_workshops_schema($pdo);
 
         $where = "w.is_active = 1 AND w.status != 'archived'";
         if ($featuredOnly) {
@@ -280,9 +287,19 @@ function get_public_workshops($pdo = null, $featuredOnly = false) {
             GROUP BY w.id
             ORDER BY w.is_featured DESC, w.sort_order ASC, w.id ASC";
 
-        $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        try {
+            $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $sqlEx) {
+            // Only create/seed schema automatically if tables are missing (SQLSTATE 42S02)
+            if ($sqlEx->getCode() === '42S02' || strpos($sqlEx->getMessage(), '1146') !== false) {
+                ensure_workshops_schema($pdo);
+                $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+            } else {
+                throw $sqlEx;
+            }
+        }
+
         if (empty($rows) && $featuredOnly) {
-            // Fall back to all active non-archived workshops if none are pinned featured
             return get_public_workshops($pdo, false);
         }
 
@@ -291,10 +308,15 @@ function get_public_workshops($pdo = null, $featuredOnly = false) {
             $result[] = normalize_workshop_row($row);
         }
         if (!empty($result)) {
+            cache_public_workshops($cacheKey, $result);
             return $result;
         }
     } catch (Throwable $e) {
         error_log("get_public_workshops DB fallback: " . $e->getMessage());
+        $stale = get_cached_public_workshops($cacheKey, PHP_INT_MAX);
+        if (is_array($stale) && !empty($stale)) {
+            return $stale;
+        }
     }
 
     $fallback = [];

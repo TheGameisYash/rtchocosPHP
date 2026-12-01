@@ -3,6 +3,7 @@
 require_once __DIR__ . '/includes/layout.php';
 require_once dirname(__DIR__) . '/includes/data/workshops_data.php';
 require_once dirname(__DIR__) . '/includes/storage/workshop-uploads.php';
+require_once dirname(__DIR__) . '/includes/storage/blog-cache.php';
 
 $pdo = get_db();
 ensure_workshops_schema($pdo);
@@ -157,6 +158,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         $workshop['status'], $maxSeats, $finalImage, $description, $outcomesJson,
                         $isFeatured, $sortOrder, $isActive, $workshopId
                     ]);
+                    if (function_exists('clear_workshops_cache')) {
+                        clear_workshops_cache();
+                    }
                     $success = 'Workshop saved successfully!';
                 } else {
                     $ins = $pdo->prepare("INSERT INTO workshops (
@@ -171,6 +175,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         $workshop['status'], $maxSeats, $finalImage, $description, $outcomesJson,
                         $isFeatured, $sortOrder, $isActive
                     ]);
+                    if (function_exists('clear_workshops_cache')) {
+                        clear_workshops_cache();
+                    }
                     $newId = (int)$pdo->lastInsertId();
                     header('Location: workshop-editor.php?id=' . $newId . '&success=' . urlencode('Workshop created successfully!'));
                     exit;

@@ -3,7 +3,7 @@
       session_start();
   }
   require_once __DIR__ . '/includes/core/db.php';
-
+  require_once __DIR__ . '/includes/storage/blog-cache.php';
   require_once __DIR__ . '/includes/data/catalog-fallback.php';
   $curatedCatalogFallback = rt_get_curated_product_fallback();
 
@@ -11,25 +11,30 @@
   $slug = isset($_GET['slug']) ? trim($_GET['slug']) : '';
   $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
-  $product = null;
+  $product = !empty($slug) ? get_cached_product_detail($slug, 1800) : null;
   $pdo = null;
 
-  try {
-      $pdo = get_db();
-      if (!empty($slug)) {
-          $stmt = $pdo->prepare("SELECT * FROM products WHERE slug = ? AND is_active = 1 LIMIT 1");
-          $stmt->execute([$slug]);
-          $product = $stmt->fetch(PDO::FETCH_ASSOC);
-      } elseif ($id > 0) {
-          $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ? AND is_active = 1 LIMIT 1");
-          $stmt->execute([$id]);
-          $product = $stmt->fetch(PDO::FETCH_ASSOC);
-          if ($product) {
-              $slug = $product['slug'];
+  if (!is_array($product)) {
+      try {
+          $pdo = get_db();
+          if (!empty($slug)) {
+              $stmt = $pdo->prepare("SELECT * FROM products WHERE slug = ? AND is_active = 1 LIMIT 1");
+              $stmt->execute([$slug]);
+              $product = $stmt->fetch(PDO::FETCH_ASSOC);
+          } elseif ($id > 0) {
+              $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ? AND is_active = 1 LIMIT 1");
+              $stmt->execute([$id]);
+              $product = $stmt->fetch(PDO::FETCH_ASSOC);
+              if ($product) {
+                  $slug = $product['slug'];
+              }
           }
+          if (is_array($product) && !empty($product['slug'])) {
+              cache_product_detail($product['slug'], $product);
+          }
+      } catch (Exception $e) {
+          $product = !empty($slug) ? get_cached_product_detail($slug, PHP_INT_MAX) : null;
       }
-  } catch (Exception $e) {
-      $product = null;
   }
 
   // Graceful fallback to curated catalog if DB lookup returned nothing
@@ -104,15 +109,36 @@
   $displayPrice = (!empty($product['sale_price']) && $product['sale_price'] > 0) ? $product['sale_price'] : ($product['price'] ?? 0);
   $hasDiscount = (!empty($product['sale_price']) && $product['sale_price'] > 0 && $product['sale_price'] < $product['price']);
 
-  // Related products (same category, exclude current)
+  // Related products (same category, exclude current) - avoid ORDER BY RAND()
   $relatedProducts = [];
-  if ($pdo) {
-      try {
-          $relStmt = $pdo->prepare("SELECT id, slug, name, short_description, price, sale_price, category, image_main FROM products WHERE category = ? AND id != ? AND is_active = 1 ORDER BY RAND() LIMIT 3");
-          $relStmt->execute([$product['category'] ?? 'Chocolates', $product['id'] ?? 0]);
-          $relatedProducts = $relStmt->fetchAll(PDO::FETCH_ASSOC);
-      } catch (Exception $e) {
-          $relatedProducts = [];
+  $allProductsForRelated = function_exists('get_cached_shop_products') ? get_cached_shop_products(1800) : null;
+  if (!empty($allProductsForRelated) && is_array($allProductsForRelated)) {
+      $sameCat = [];
+      foreach ($allProductsForRelated as $candProd) {
+          if (($candProd['category'] ?? 'Chocolates') === ($product['category'] ?? 'Chocolates') && (int)($candProd['id'] ?? 0) !== (int)($product['id'] ?? 0) && ($candProd['slug'] ?? '') !== ($product['slug'] ?? '')) {
+              $sameCat[] = $candProd;
+          }
+      }
+      if (count($sameCat) > 3) {
+          shuffle($sameCat);
+      }
+      $relatedProducts = array_slice($sameCat, 0, 3);
+  } else {
+      if (!$pdo && function_exists('get_db')) {
+          try { $pdo = get_db(); } catch (Exception $e) { $pdo = null; }
+      }
+      if ($pdo) {
+          try {
+              $relStmt = $pdo->prepare("SELECT id, slug, name, short_description, price, sale_price, category, image_main FROM products WHERE category = ? AND id != ? AND is_active = 1 ORDER BY id DESC LIMIT 12");
+              $relStmt->execute([$product['category'] ?? 'Chocolates', $product['id'] ?? 0]);
+              $sameCat = $relStmt->fetchAll(PDO::FETCH_ASSOC);
+              if (count($sameCat) > 3) {
+                  shuffle($sameCat);
+              }
+              $relatedProducts = array_slice($sameCat, 0, 3);
+          } catch (Exception $e) {
+              $relatedProducts = [];
+          }
       }
   }
   if (empty($relatedProducts)) {
@@ -125,15 +151,35 @@
       }
   }
 
-  // Find a related blog article (match category keyword in title/excerpt)
+  // Find a related blog article (match category keyword in cached blog list, avoiding ORDER BY RAND())
   $relatedBlog = null;
-  if ($pdo) {
-      try {
-          $categoryKeyword = '%' . strtolower(explode(' ', $product['category'] ?? 'chocolate')[0]) . '%';
-          $blogStmt = $pdo->prepare("SELECT slug, title FROM blogs WHERE is_published = 1 AND (LOWER(title) LIKE ? OR LOWER(excerpt) LIKE ?) ORDER BY RAND() LIMIT 1");
-          $blogStmt->execute([$categoryKeyword, $categoryKeyword]);
-          $relatedBlog = $blogStmt->fetch(PDO::FETCH_ASSOC);
-      } catch (Exception $e) {}
+  $categoryKeyword = strtolower(explode(' ', $product['category'] ?? 'chocolate')[0]);
+  $blogPool = function_exists('get_cached_blog_list') ? get_cached_blog_list(1800) : null;
+  if ($blogPool === null) {
+      if (!$pdo && function_exists('get_db')) {
+          try { $pdo = get_db(); } catch (Exception $e) { $pdo = null; }
+      }
+      if ($pdo) {
+          try {
+              $blogStmt = $pdo->query("SELECT slug, title, excerpt FROM blogs WHERE is_published = 1 ORDER BY created_at DESC LIMIT 30");
+              $blogPool = $blogStmt->fetchAll(PDO::FETCH_ASSOC);
+          } catch (Exception $e) {
+              $blogPool = function_exists('get_cached_blog_list') ? get_cached_blog_list(PHP_INT_MAX) : null;
+          }
+      }
+  }
+  if (!empty($blogPool) && is_array($blogPool) && $categoryKeyword !== '') {
+      $matchedBlogs = [];
+      foreach ($blogPool as $bItem) {
+          $haystackTitle = strtolower((string)($bItem['title'] ?? ''));
+          $haystackExcerpt = strtolower((string)($bItem['excerpt'] ?? ''));
+          if (strpos($haystackTitle, $categoryKeyword) !== false || strpos($haystackExcerpt, $categoryKeyword) !== false) {
+              $matchedBlogs[] = ['slug' => $bItem['slug'] ?? '', 'title' => $bItem['title'] ?? ''];
+          }
+      }
+      if (!empty($matchedBlogs)) {
+          $relatedBlog = $matchedBlogs[array_rand($matchedBlogs)];
+      }
   }
 ?>
 
