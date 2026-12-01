@@ -139,32 +139,149 @@ function filterWorkshops(filter) {
 }
 
 // --- BLOG -------------------------------------------------------
-function renderBlog() {
-  let filtered = currentBlogFilter === 'All' ? BLOGS : BLOGS.filter(b => b.category === currentBlogFilter);
-  if (blogSearchQuery) {
-    filtered = filtered.filter(b =>
-      b.title.toLowerCase().includes(blogSearchQuery) ||
-      b.excerpt.toLowerCase().includes(blogSearchQuery)
-    );
+const BLOGS_PER_PAGE = 6;
+let currentBlogPage = (function() {
+  try {
+    const p = parseInt(new URLSearchParams(window.location.search).get('page') || '1', 10);
+    return Number.isFinite(p) && p > 0 ? p : 1;
+  } catch (e) {
+    return 1;
   }
+})();
+
+function renderBlogPagination(totalCount, totalPages, startIndex, endIndex) {
+  const emptyState = document.getElementById('blog-empty-state');
+  const infoEl = document.getElementById('blog-pagination-info');
+  const buttonsEl = document.getElementById('blog-pagination-buttons');
+
+  if (emptyState) {
+    emptyState.hidden = totalCount > 0;
+  }
+
+  if (infoEl) {
+    infoEl.textContent = totalCount === 0
+      ? 'No articles found matching your filter.'
+      : `Showing ${startIndex + 1}\u2013${endIndex} of ${totalCount} articles (Page ${currentBlogPage} of ${totalPages})`;
+  }
+
+  if (!buttonsEl) {
+    return;
+  }
+
+  if (totalCount === 0 || totalPages <= 1) {
+    buttonsEl.innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  const prevDisabled = currentBlogPage <= 1 ? 'disabled' : '';
+  html += `<button type="button" class="blog-page-btn blog-page-nav" ${prevDisabled} onclick="blogGoToPage(${currentBlogPage - 1})">&larr; Prev</button>`;
+
+  for (let p = 1; p <= totalPages; p++) {
+    const isActive = p === currentBlogPage;
+    html += `<button type="button" class="blog-page-btn${isActive ? ' active' : ''}" ${isActive ? 'aria-current="page"' : ''} onclick="blogGoToPage(${p})">${p}</button>`;
+  }
+
+  const nextDisabled = currentBlogPage >= totalPages ? 'disabled' : '';
+  html += `<button type="button" class="blog-page-btn blog-page-nav" ${nextDisabled} onclick="blogGoToPage(${currentBlogPage + 1})">Next &rarr;</button>`;
+  buttonsEl.innerHTML = html;
+}
+
+function updateBlogPageUrl() {
+  try {
+    const url = new URL(window.location.href);
+    if (currentBlogPage > 1) {
+      url.searchParams.set('page', String(currentBlogPage));
+    } else {
+      url.searchParams.delete('page');
+    }
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  } catch (e) {
+    // Ignore history API errors
+  }
+}
+
+function renderBlog(smoothScroll = false, syncUrl = false) {
   const blogGrid = document.getElementById('blog-grid');
   if (!blogGrid) {
     return;
   }
-  blogGrid.innerHTML = filtered.map(blogCardHTML).join('');
+
+  const ssrCards = Array.from(blogGrid.querySelectorAll('.blog-card-link'));
+  if (ssrCards.length > 0) {
+    const matching = ssrCards.filter(card => {
+      const cat = (card.dataset.category || (card.querySelector('.tag') ? card.querySelector('.tag').textContent : '')).trim();
+      const title = (card.querySelector('.blog-card-title') ? card.querySelector('.blog-card-title').textContent : '').toLowerCase();
+      const excerpt = (card.querySelector('.blog-excerpt') ? card.querySelector('.blog-excerpt').textContent : '').toLowerCase();
+      const matchesCat = currentBlogFilter === 'All' || cat === currentBlogFilter;
+      const matchesSearch = !blogSearchQuery || title.includes(blogSearchQuery) || excerpt.includes(blogSearchQuery) || cat.toLowerCase().includes(blogSearchQuery);
+      return matchesCat && matchesSearch;
+    });
+
+    const totalCount = matching.length;
+    const totalPages = Math.max(1, Math.ceil(totalCount / BLOGS_PER_PAGE));
+    if (currentBlogPage < 1) currentBlogPage = 1;
+    if (currentBlogPage > totalPages) currentBlogPage = totalPages;
+
+    const startIndex = (currentBlogPage - 1) * BLOGS_PER_PAGE;
+    const endIndex = Math.min(startIndex + BLOGS_PER_PAGE, totalCount);
+    const visibleSet = new Set(matching.slice(startIndex, endIndex));
+
+    ssrCards.forEach(card => {
+      const show = visibleSet.has(card);
+      card.classList.toggle('blog-card-hidden', !show);
+      card.hidden = !show;
+    });
+
+    renderBlogPagination(totalCount, totalPages, startIndex, endIndex);
+    if (syncUrl) {
+      updateBlogPageUrl();
+    }
+  } else {
+    let filtered = currentBlogFilter === 'All' ? BLOGS : BLOGS.filter(b => b.category === currentBlogFilter);
+    if (blogSearchQuery) {
+      filtered = filtered.filter(b =>
+        b.title.toLowerCase().includes(blogSearchQuery) ||
+        b.excerpt.toLowerCase().includes(blogSearchQuery)
+      );
+    }
+    const totalCount = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalCount / BLOGS_PER_PAGE));
+    if (currentBlogPage < 1) currentBlogPage = 1;
+    if (currentBlogPage > totalPages) currentBlogPage = totalPages;
+    const startIndex = (currentBlogPage - 1) * BLOGS_PER_PAGE;
+    const endIndex = Math.min(startIndex + BLOGS_PER_PAGE, totalCount);
+    blogGrid.innerHTML = filtered.slice(startIndex, endIndex).map(blogCardHTML).join('');
+    renderBlogPagination(totalCount, totalPages, startIndex, endIndex);
+  }
+
+  if (smoothScroll) {
+    const anchor = document.querySelector('.blog-header-bar') || blogGrid;
+    const topPos = anchor.getBoundingClientRect().top + window.pageYOffset - 110;
+    window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+  }
+}
+
+function blogGoToPage(page) {
+  currentBlogPage = page;
+  renderBlog(true, true);
 }
 
 function filterBlog(filter) {
   currentBlogFilter = filter;
+  currentBlogPage = 1;
   document.querySelectorAll('#blog-filters .filter-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.filter === filter);
+    const isMatch = b.dataset.filter === filter;
+    b.classList.toggle('active', isMatch);
+    b.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
   });
-  renderBlog();
+  renderBlog(false, true);
 }
 
 function searchBlog(val) {
-  blogSearchQuery = val.toLowerCase();
-  renderBlog();
+  blogSearchQuery = (val || '').trim().toLowerCase();
+  currentBlogPage = 1;
+  renderBlog(false, true);
 }
 
 function escapeHTML(value) {

@@ -141,29 +141,39 @@
     </div>
     <div class="blog-header-bar">
       <div class="blog-filters-wrapper" id="blog-filters">
-        <button class="filter-btn active" data-filter="All" onclick="filterBlog('All')">All</button>
-        <button class="filter-btn" data-filter="Science" onclick="filterBlog('Science')">Science</button>
-        <button class="filter-btn" data-filter="Beginner Guide" onclick="filterBlog('Beginner Guide')">Beginner Guide</button>
-        <button class="filter-btn" data-filter="Business Tips" onclick="filterBlog('Business Tips')">Business Tips</button>
-        <button class="filter-btn" data-filter="Industry Insights" onclick="filterBlog('Industry Insights')">Industry Insights</button>
+        <button type="button" class="filter-btn active" data-filter="All" aria-pressed="true" onclick="filterBlog('All')">All</button>
+        <button type="button" class="filter-btn" data-filter="Science" aria-pressed="false" onclick="filterBlog('Science')">Science</button>
+        <button type="button" class="filter-btn" data-filter="Beginner Guide" aria-pressed="false" onclick="filterBlog('Beginner Guide')">Beginner Guide</button>
+        <button type="button" class="filter-btn" data-filter="Business Tips" aria-pressed="false" onclick="filterBlog('Business Tips')">Business Tips</button>
+        <button type="button" class="filter-btn" data-filter="Industry Insights" aria-pressed="false" onclick="filterBlog('Industry Insights')">Industry Insights</button>
       </div>
       <div class="search-container">
-        <input class="blog-search" type="text" placeholder="Search articles by topic, keyword..." oninput="searchBlog(this.value)" />
-        <svg class="search-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <label for="blog-search-input" class="visually-hidden">Search articles by topic or keyword</label>
+        <input id="blog-search-input" class="blog-search" type="search" placeholder="Search articles by topic, keyword..." oninput="searchBlog(this.value)" />
+        <svg class="search-bar-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
       </div>
     </div>
+    <?php
+      $blogsPerPage = 6;
+      $totalBlogs = count($blogs);
+      $totalPages = max(1, (int)ceil($totalBlogs / $blogsPerPage));
+      $currentPage = isset($_GET['page']) ? max(1, min($totalPages, (int)$_GET['page'])) : 1;
+      $pageStart = ($currentPage - 1) * $blogsPerPage;
+      $pageEnd = min($pageStart + $blogsPerPage, $totalBlogs);
+    ?>
     <div class="grid-blog" id="blog-grid">
-      <?php foreach ($blogs as $b): ?>
+      <?php foreach ($blogs as $idx => $b): ?>
         <?php 
           $href = ($pathPrefix ?: '') . "blog/" . $b['slug'];
           $rawImg = $b['image'];
           $cardImg = (!empty($rawImg) && (strpos($rawImg, 'http') === 0 || strpos($rawImg, '/') === 0 || strpos($rawImg, '../') === 0)) ? $rawImg : (($pathPrefix ?: '') . $rawImg);
           $ytBadge = !empty($b['youtube_url']) ? ' • <span class="yt-badge">🎥 Video</span>' : '';
+          $isHiddenOnLoad = ($idx < $pageStart || $idx >= $pageEnd);
         ?>
-        <a class="card blog-card-link" href="<?php echo htmlspecialchars($href); ?>">
+        <a class="card blog-card-link<?php echo $isHiddenOnLoad ? ' blog-card-hidden' : ''; ?>" href="<?php echo htmlspecialchars($href); ?>" data-category="<?php echo htmlspecialchars($b['category'], ENT_QUOTES, 'UTF-8'); ?>"<?php echo $isHiddenOnLoad ? ' hidden' : ''; ?>>
           <div class="blog-card-img">
             <?php if (!empty($cardImg)): ?>
               <img src="<?php echo htmlspecialchars($cardImg); ?>" alt="<?php echo htmlspecialchars($b['title']); ?>" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
@@ -184,6 +194,25 @@
         </a>
       <?php endforeach; ?>
     </div>
+    <p class="blog-empty-state" id="blog-empty-state" hidden>No articles matched your current filter or search.</p>
+    <nav class="blog-pagination" id="blog-pagination" aria-label="Blog pages">
+      <div class="blog-pagination-info" id="blog-pagination-info" aria-live="polite" aria-atomic="true">
+        <?php if ($totalBlogs === 0): ?>
+          No articles published yet.
+        <?php else: ?>
+          Showing <?php echo ($pageStart + 1); ?>–<?php echo $pageEnd; ?> of <?php echo $totalBlogs; ?> articles (Page <?php echo $currentPage; ?> of <?php echo $totalPages; ?>)
+        <?php endif; ?>
+      </div>
+      <div class="blog-pagination-buttons" id="blog-pagination-buttons">
+        <?php if ($totalPages > 1): ?>
+          <button type="button" class="blog-page-btn blog-page-nav" <?php echo $currentPage <= 1 ? 'disabled' : ''; ?> onclick="blogGoToPage(<?php echo $currentPage - 1; ?>)">&larr; Prev</button>
+          <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+            <button type="button" class="blog-page-btn<?php echo $p === $currentPage ? ' active' : ''; ?>" <?php echo $p === $currentPage ? 'aria-current="page"' : ''; ?> onclick="blogGoToPage(<?php echo $p; ?>)"><?php echo $p; ?></button>
+          <?php endfor; ?>
+          <button type="button" class="blog-page-btn blog-page-nav" <?php echo $currentPage >= $totalPages ? 'disabled' : ''; ?> onclick="blogGoToPage(<?php echo $currentPage + 1; ?>)">Next &rarr;</button>
+        <?php endif; ?>
+      </div>
+    </nav>
   </div>
 </div>
 
