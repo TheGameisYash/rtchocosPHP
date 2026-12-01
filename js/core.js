@@ -171,7 +171,8 @@ function getRouteFromFileName() {
   }
 
   for (const [page, mappedFile] of Object.entries(PAGE_FILE_MAP)) {
-    if (mappedFile.toLowerCase() === fileName) {
+    const cleanMapped = mappedFile.replace(/\.php$/i, '').toLowerCase();
+    if (mappedFile.toLowerCase() === fileName || cleanMapped === fileName) {
       return { page, article: null };
     }
   }

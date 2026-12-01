@@ -391,16 +391,25 @@ if (!empty(trim($customHeadScripts))) {
   if (session_status() === PHP_SESSION_NONE) {
     @session_start();
   }
-  $currentURI = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+  $currentURI = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '/';
   $activeNav = 'home';
-  if (strpos($currentURI, 'about') !== false) $activeNav = 'about';
-  elseif (strpos($currentURI, 'shop') !== false || strpos($currentURI, 'product') !== false || strpos($currentURI, 'cart') !== false || strpos($currentURI, 'checkout') !== false) $activeNav = 'shop';
-  elseif (strpos($currentURI, 'workshops') !== false) $activeNav = 'workshops';
-  elseif (strpos($currentURI, 'blog') !== false) $activeNav = 'blog';
-  elseif (strpos($currentURI, 'innovation-lab') !== false) $activeNav = 'innovation-lab';
-  elseif (strpos($currentURI, 'chocopedia') !== false) $activeNav = 'chocopedia';
-  elseif (strpos($currentURI, 'gallery') !== false) $activeNav = 'gallery';
-  elseif (strpos($currentURI, 'contact') !== false) $activeNav = 'contact';
+  $navRouteMap = [
+    'about' => '#^/about(?:\.php|/|$)#i',
+    'workshops' => '#^/(?:workshops|academy|classes|masterclasses)(?:\.php|/|$)#i',
+    'gallery' => '#^/(?:gallery|recipes|formulations)(?:\.php|/|$)#i',
+    'shop' => '#^/(?:shop|products|all-products|product|cart|checkout|corporate-gifting)(?:\.php|/|$)#i',
+    'blog' => '#^/(?:blog|journal|the-cacao-journal|cacao-journal)(?:\.php|/|$)#i',
+    'innovation-lab' => '#^/(?:innovation-lab|lab|innovation|experiment|failed-batch|ingredient)(?:\.php|/|$)#i',
+    'chocopedia' => '#^/chocopedia(?:\.php|/|$)#i',
+    'work-with-us' => '#^/(?:work-with-us|work-with-me|consulting)(?:\.php|/|$)#i',
+    'contact' => '#^/contact(?:\.php|/|$)#i',
+  ];
+  foreach ($navRouteMap as $navKey => $navPattern) {
+    if (preg_match($navPattern, $currentURI) === 1) {
+      $activeNav = $navKey;
+      break;
+    }
+  }
 
   $cartCount = 0;
   if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
