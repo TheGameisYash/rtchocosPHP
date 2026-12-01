@@ -186,6 +186,18 @@ DirectoryIndex index.php index.html
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^assets/products/(.+)$ /api/media/product-image.php?file=$1 [L,QSA]
 
+    # Route missing workshop images to api/media/workshop-image.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^assets/workshops/(.+)$ /api/media/workshop-image.php?file=$1 [L,QSA]
+
+    # Route missing innovation lab images to api/media/lab-image.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^assets/images/(.+)$ /api/media/lab-image.php?file=$1 [L,QSA]
+
+    # Route missing maintenance images to api/media/maintenance-image.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^assets/maintenance/(.+)$ /api/media/maintenance-image.php?file=$1 [L,QSA]
+
     # ------------------------------------------------------------------
     # | 4. Map Any Extensionless URL to .php (e.g. /about -> about.php)|
     # ------------------------------------------------------------------

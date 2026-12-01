@@ -280,6 +280,33 @@ if (preg_match('#^/assets/products/(.+)$#', $uri, $m)) {
     }
 }
 
+// Route missing workshop images to api/media/workshop-image.php
+if (preg_match('#^/assets/workshops/(.+)$#', $uri, $m)) {
+    if (!file_exists(__DIR__ . $uri)) {
+        $_GET['file'] = $m[1];
+        include __DIR__ . '/api/media/workshop-image.php';
+        return true;
+    }
+}
+
+// Route missing innovation lab images to api/media/lab-image.php
+if (preg_match('#^/assets/images/(.+)$#', $uri, $m)) {
+    if (!file_exists(__DIR__ . $uri)) {
+        $_GET['file'] = $m[1];
+        include __DIR__ . '/api/media/lab-image.php';
+        return true;
+    }
+}
+
+// Route missing maintenance images to api/media/maintenance-image.php
+if (preg_match('#^/assets/maintenance/(.+)$#', $uri, $m)) {
+    if (!file_exists(__DIR__ . $uri)) {
+        $_GET['file'] = $m[1];
+        include __DIR__ . '/api/media/maintenance-image.php';
+        return true;
+    }
+}
+
 // Route clean listicle URL
 if (preg_match('#^/indian-chocolate-brands/?$#', $uri)) {
     include __DIR__ . '/brand-listicle.php';

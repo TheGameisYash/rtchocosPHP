@@ -27,6 +27,10 @@ if (file_exists($livePath) && !is_dir($livePath)) {
     @copy($livePath, $localPath);
     $path = $livePath;
 } elseif (file_exists($localPath) && !is_dir($localPath)) {
+    if (realpath($livePath) !== realpath($localPath) && !file_exists($livePath)) {
+        @mkdir(dirname($livePath), 0755, true);
+        @copy($localPath, $livePath);
+    }
     $path = $localPath;
 }
 
@@ -47,8 +51,12 @@ if (empty($path) || !file_exists($path) || is_dir($path)) {
     
     $remoteData = @file_get_contents($liveUrl, false, $ctx);
     if ($remoteData !== false && strlen($remoteData) > 300 && !str_starts_with($remoteData, '<!DOCTYPE') && !str_starts_with($remoteData, '<html')) {
-        @mkdir(dirname($localPath), 0777, true);
+        @mkdir(dirname($localPath), 0755, true);
         @file_put_contents($localPath, $remoteData);
+        if (realpath($livePath) !== realpath($localPath)) {
+            @mkdir(dirname($livePath), 0755, true);
+            @file_put_contents($livePath, $remoteData);
+        }
         $path = $localPath;
     } else {
         // Fallback to placeholder image if available

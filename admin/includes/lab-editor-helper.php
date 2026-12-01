@@ -26,10 +26,7 @@ if (!function_exists('rt_handle_lab_editor_ajax')) {
                 exit;
             }
 
-            $uploadDir = dirname(__DIR__, 2) . '/assets/images';
-            if (!file_exists($uploadDir)) {
-                @mkdir($uploadDir, 0755, true);
-            }
+            require_once dirname(__DIR__, 2) . '/includes/storage/lab-uploads.php';
 
             $fileTmpPath = $_FILES['inline_image']['tmp_name'];
             $fileName = $_FILES['inline_image']['name'];
@@ -47,7 +44,7 @@ if (!function_exists('rt_handle_lab_editor_ajax')) {
             }
 
             $newFileName = $prefix . time() . '-' . rand(1000, 9999) . '.' . $fileExtension;
-            if (move_uploaded_file($fileTmpPath, $uploadDir . '/' . $newFileName)) {
+            if (save_lab_upload($fileTmpPath, $newFileName)) {
                 try {
                     $stmt = $pdo->prepare("INSERT INTO media (filename, path, mime_type, size) VALUES (?, ?, ?, ?)");
                     $stmt->execute([$newFileName, 'assets/images/' . $newFileName, $fileType, $fileSize]);

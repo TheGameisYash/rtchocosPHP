@@ -49,11 +49,9 @@ function handle_lab_image_upload($fileKey) {
         $name = $_FILES[$fileKey]['name'];
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
+            require_once dirname(__DIR__) . '/includes/storage/lab-uploads.php';
             $destName = 'lab-' . time() . '-' . rand(100, 999) . '.' . $ext;
-            $webDir = dirname(__DIR__) . '/assets/images';
-            if (!file_exists($webDir)) @mkdir($webDir, 0755, true);
-            $target = $webDir . '/' . $destName;
-            if (move_uploaded_file($tmp, $target)) {
+            if (save_lab_upload($tmp, $destName)) {
                 return 'assets/images/' . $destName;
             }
         }

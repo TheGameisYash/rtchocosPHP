@@ -9,5 +9,7 @@ backups/*.zip
 /*.mp4
 assets/*_backup*.mp4
 assets/*_clean.mp4
+assets/workshops/
+assets/maintenance/
 
 

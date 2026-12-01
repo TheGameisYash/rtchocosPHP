@@ -33,14 +33,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 finfo_close($finfo);
 
                 if (in_array($mime, $allowedMimes)) {
+                    require_once dirname(__DIR__) . '/includes/storage/maintenance-uploads.php';
                     $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
                     $newFilename = 'maint_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . strtolower($ext);
-                    $targetDir = __DIR__ . '/../assets/maintenance';
-                    if (!is_dir($targetDir)) {
-                        mkdir($targetDir, 0755, true);
-                    }
-                    $targetPath = $targetDir . '/' . $newFilename;
-                    if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+                    if (save_maintenance_upload($file['tmp_name'], $newFilename)) {
                         $imageUrl = 'assets/maintenance/' . $newFilename;
                     }
                 } else {

@@ -177,12 +177,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
                         $error = 'Cover image must be less than 5MB.';
                     } else {
                         $destName = 'failed-batch-' . $slug . '-' . time() . '.' . $fileExt;
-                        $uploadDir = dirname(__DIR__) . '/assets/images';
-                        if (!file_exists($uploadDir)) {
-                            @mkdir($uploadDir, 0755, true);
-                        }
-                        $targetPath = $uploadDir . '/' . $destName;
-                        if (move_uploaded_file($tmpName, $targetPath)) {
+                        require_once dirname(__DIR__) . '/includes/storage/lab-uploads.php';
+                        if (save_lab_upload($tmpName, $destName)) {
                             $imagePath = 'assets/images/' . $destName;
                         } else {
                             $error = 'Failed to save uploaded image file.';
