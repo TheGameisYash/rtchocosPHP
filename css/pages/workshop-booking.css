@@ -1,0 +1,398 @@
+/* css/pages/workshop-booking.css - Native <dialog> booking modal & card status badges */
+
+/* Top-Layer Native Modal Scroll Containment (dialog + ::backdrop required) */
+dialog.wb-dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(94vw, 540px);
+  width: 100%;
+  margin: auto;
+  color: #FAF6EF;
+}
+
+dialog.wb-dialog[open] {
+  display: block;
+}
+
+dialog.wb-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.wb-dialog::backdrop {
+  background: rgba(10, 18, 13, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.wb-card {
+  position: relative;
+  background: linear-gradient(165deg, #13271D 0%, #0C1A13 100%);
+  border: 1px solid rgba(229, 179, 88, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  border-radius: 20px;
+  padding: 28px 26px;
+  box-sizing: border-box;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+.wb-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(250, 246, 239, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #FAF6EF;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wb-close-btn:focus-visible,
+.wb-input:focus-visible,
+.wb-submit-btn:focus-visible,
+.wb-done-btn:focus-visible {
+  outline: 3px solid #E5B358;
+  outline-offset: 2px;
+}
+
+.wb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(229, 179, 88, 0.14);
+  border: 1px solid rgba(229, 179, 88, 0.35);
+  color: #E5B358;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.wb-title {
+  margin: 0 0 6px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26px;
+  line-height: 1.2;
+  color: #FAF6EF;
+}
+
+.wb-subtitle {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(250, 246, 239, 0.78);
+}
+
+.wb-summary-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(229, 179, 88, 0.24);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.wb-summary-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.wb-workshop-title {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+  color: #FAF6EF;
+}
+
+.wb-price-pill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(229, 179, 88, 0.18);
+  color: #E5B358;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.wb-workshop-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(250, 246, 239, 0.8);
+}
+
+.wb-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wb-tag {
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(250, 246, 239, 0.9);
+}
+
+.wb-tag-seats {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6EE7B7;
+  font-weight: 600;
+}
+
+.wb-schedule-line {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: #E5B358;
+}
+
+.wb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wb-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .wb-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wb-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #FAF6EF;
+  margin-bottom: 4px;
+}
+
+.wb-hint {
+  font-size: 12px;
+  color: rgba(250, 246, 239, 0.65);
+  margin-bottom: 5px;
+}
+
+.wb-input {
+  font: inherit;
+  font-size: max(1rem, 15px);
+  min-height: 48px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 246, 239, 0.25);
+  background: rgba(10, 18, 13, 0.72);
+  color: #FAF6EF;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.wb-textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+/* Validation after interaction only (:user-invalid + JS fallback) */
+.wb-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #F87171;
+  background: rgba(127, 29, 29, 0.25);
+}
+
+.wb-input:is(:user-valid, .user-valid-fallback) {
+  border-color: #34D399;
+}
+
+.wb-error-msg {
+  display: none;
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: #FCA5A5;
+}
+
+.wb-input:is(:user-invalid, .user-invalid-fallback) + .wb-error-msg {
+  display: block;
+}
+
+.wb-total-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(229, 179, 88, 0.1);
+  border: 1px solid rgba(229, 179, 88, 0.3);
+}
+
+.wb-total-label {
+  font-size: 11.5px;
+  color: rgba(250, 246, 239, 0.75);
+}
+
+.wb-total-value {
+  font-size: 20px;
+  color: #E5B358;
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.wb-feedback {
+  display: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.wb-feedback.error {
+  display: block;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #FCA5A5;
+}
+
+.wb-submit-btn,
+.wb-done-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #E5B358 0%, #C6933A 100%);
+  color: #13271D;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 12px 18px;
+}
+
+.wb-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.wb-success-state {
+  text-align: center;
+  padding: 12px 6px;
+}
+
+.wb-success-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 2px solid #34D399;
+  color: #34D399;
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wb-success-title {
+  margin: 0 0 8px;
+  font-family: 'Playfair Display', Georgia, serif;
+  color: #FAF6EF;
+}
+
+.wb-success-desc {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(250, 246, 239, 0.85);
+}
+
+.wb-ref-box {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(229, 179, 88, 0.5);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wb-ref-box span {
+  font-size: 12px;
+  color: rgba(250, 246, 239, 0.7);
+}
+
+.wb-ref-box strong {
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: #E5B358;
+}
+
+/* Visually hidden helper keeping assistive tree intact */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Card status & schedule enhancements (keeps existing layout aligned) */
+.workshop-status-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(6px);
+}
+
+.workshop-status-pill.open {
+  background: rgba(16, 185, 129, 0.9);
+  color: #FFFFFF;
+}
+
+.workshop-status-pill.low {
+  background: rgba(217, 119, 6, 0.94);
+  color: #FFFFFF;
+}
+
+.workshop-status-pill.full {
+  background: rgba(185, 28, 28, 0.92);
+  color: #FFFFFF;
+}
+
+.workshop-schedule-pill {
+  font-size: 12.5px;
+  color: var(--accent, #C7A66A);
+  background: rgba(199, 166, 106, 0.1);
+  border: 1px solid rgba(199, 166, 106, 0.28);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin: -6px 0 14px;
+  font-weight: 500;
+}

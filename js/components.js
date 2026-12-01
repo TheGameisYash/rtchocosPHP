@@ -112,14 +112,23 @@ function renderHome() {
 // --- WORKSHOPS --------------------------------------------------
 function renderWorkshops(filter) {
   const cards = document.querySelectorAll('#workshops-grid .workshop-card');
+  let visibleCount = 0;
+  const fLower = (filter || 'all').toLowerCase();
   cards.forEach(card => {
-    const category = card.dataset.category;
-    if (filter === 'all' || category === filter) {
-      card.style.display = 'flex'; // Use flex to match the stylesheet layout rules
+    const category = (card.dataset.category || '').toLowerCase();
+    const status = (card.dataset.status || '').toLowerCase();
+    const matches = fLower === 'all' || category === fLower || status === fLower;
+    if (matches) {
+      card.style.display = 'flex';
+      visibleCount++;
     } else {
       card.style.display = 'none';
     }
   });
+  const emptyNote = document.getElementById('workshops-empty-filter');
+  if (emptyNote) {
+    emptyNote.style.display = visibleCount === 0 ? 'block' : 'none';
+  }
 }
 
 function filterWorkshops(filter) {

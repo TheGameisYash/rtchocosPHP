@@ -38,6 +38,17 @@ try {
     $totalProducts = (int)($countsRow['total_products'] ?? 0);
     $totalSubscribers = (int)($countsRow['total_subscribers'] ?? 0);
 
+    $openWorkshops = 0;
+    $workshopBookingsCount = 0;
+    try {
+        $wsCounts = $pdo->query("SELECT
+            (SELECT COUNT(*) FROM workshops WHERE is_active = 1 AND status = 'open') AS open_ws,
+            (SELECT COUNT(*) FROM workshop_bookings WHERE booking_type = 'booking' AND status IN ('confirmed', 'pending')) AS ws_bookings
+        ")->fetch(PDO::FETCH_ASSOC);
+        $openWorkshops = (int)($wsCounts['open_ws'] ?? 0);
+        $workshopBookingsCount = (int)($wsCounts['ws_bookings'] ?? 0);
+    } catch (Throwable $wsEx) {}
+
     // 2. Latest Order Details
     $stmt = $pdo->query("SELECT id, order_number, customer_name, total, order_status, payment_status, created_at FROM orders ORDER BY id DESC LIMIT 1");
     $latestOrder = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -66,7 +77,9 @@ try {
             'total_orders' => $totalOrders,
             'unread_messages' => $unreadMessages,
             'total_products' => $totalProducts,
-            'total_subscribers' => $totalSubscribers
+            'total_subscribers' => $totalSubscribers,
+            'open_workshops' => $openWorkshops,
+            'workshop_bookings' => $workshopBookingsCount
         ],
         'latest_order' => $latestOrder ? [
             'id' => (int)$latestOrder['id'],

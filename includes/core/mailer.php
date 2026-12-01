@@ -333,6 +333,71 @@ HTML;
 }
 
 /**
+ * Sends an email notification when a new user reserves seats in a workshop.
+ *
+ * @param array $booking
+ * @return bool
+ */
+function send_workshop_booking_notification(array $booking) {
+    $recipients  = get_notification_recipients();
+    $safeRef     = htmlspecialchars((string)($booking['booking_ref'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $safeTitle   = htmlspecialchars((string)($booking['workshop_title'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $safeName    = htmlspecialchars((string)($booking['attendee_name'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $safeEmail   = htmlspecialchars((string)($booking['attendee_email'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $safePhone   = htmlspecialchars((string)($booking['attendee_phone'] ?? 'Not provided'), ENT_QUOTES, 'UTF-8');
+    $seats       = (int)($booking['seats'] ?? 1);
+    $amount      = number_format((float)($booking['amount_total'] ?? 0), 2);
+    $safeNotes   = nl2br(htmlspecialchars((string)($booking['notes'] ?? 'None'), ENT_QUOTES, 'UTF-8'));
+    $dateStr     = date('d M Y, h:i A T');
+
+    $emailSubject = "[RT Chocos Academy] Workshop Booking {$safeRef}: {$safeTitle}";
+
+    $bodyHtml = <<<HTML
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>New Workshop Booking</title>
+</head>
+<body style="margin:0; padding:0; background-color:#FAF7F2; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#2C1810;">
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#FAF7F2; padding: 40px 10px;">
+        <tr>
+            <td align="center">
+                <table width="600" border="0" cellspacing="0" cellpadding="0" style="background-color:#FFFFFF; border-radius:12px; overflow:hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border:1px solid #E8DFD8;">
+                    <tr>
+                        <td style="background-color:#2C1810; padding: 26px 30px; text-align: center; border-bottom: 3px solid #D4AF37;">
+                            <h1 style="color:#F4ECE1; margin:0; font-size: 22px; font-weight:700; letter-spacing:2px; font-family:'Playfair Display', Georgia, serif;">RT CHOCOS ACADEMY</h1>
+                            <p style="color:#D4AF37; margin:5px 0 0 0; font-size: 12px; text-transform:uppercase; letter-spacing:2px; font-weight:600;">New Workshop Seat Reservation ({$safeRef})</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 30px;">
+                            <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#FDFBF7; border-radius:8px; padding:18px; border:1px solid #EFEAE4; margin-bottom:20px;">
+                                <tr><td style="padding:6px 0; font-size:13.5px; color:#6B5347; width:140px; font-weight:600;">Reference:</td><td style="padding:6px 0; font-size:13.5px; color:#2C1810; font-weight:700;">{$safeRef}</td></tr>
+                                <tr><td style="padding:6px 0; font-size:13.5px; color:#6B5347; font-weight:600;">Workshop:</td><td style="padding:6px 0; font-size:13.5px; color:#2C1810; font-weight:700;">{$safeTitle}</td></tr>
+                                <tr><td style="padding:6px 0; font-size:13.5px; color:#6B5347; font-weight:600;">Attendee:</td><td style="padding:6px 0; font-size:13.5px; color:#2C1810;">{$safeName}</td></tr>
+                                <tr><td style="padding:6px 0; font-size:13.5px; color:#6B5347; font-weight:600;">Email:</td><td style="padding:6px 0; font-size:13.5px; color:#2C1810;"><a href="mailto:{$safeEmail}" style="color:#8B4513;">{$safeEmail}</a></td></tr>
+                                <tr><td style="padding:6px 0; font-size:13.5px; color:#6B5347; font-weight:600;">Phone:</td><td style="padding:6px 0; font-size:13.5px; color:#2C1810;">{$safePhone}</td></tr>
+                                <tr><td style="padding:6px 0; font-size:13.5px; color:#6B5347; font-weight:600;">Seats:</td><td style="padding:6px 0; font-size:13.5px; color:#2C1810;">{$seats} (Total: ₹{$amount})</td></tr>
+                                <tr><td style="padding:6px 0; font-size:13.5px; color:#6B5347; font-weight:600;">Booked At:</td><td style="padding:6px 0; font-size:13.5px; color:#2C1810;">{$dateStr}</td></tr>
+                            </table>
+                            <div style="background-color:#FFFFFF; border:1px solid #E8DFD8; border-left:4px solid #D4AF37; border-radius:6px; padding:16px; font-size:14px; color:#332119;">
+                                <strong>Attendee Notes:</strong><br>{$safeNotes}
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+HTML;
+
+    return send_rt_email($recipients, $emailSubject, $bodyHtml, $booking['attendee_name'] ?? 'RT Chocos Visitor', $booking['attendee_email'] ?? '');
+}
+
+/**
  * Sends an email notification when a new comment is submitted on a blog article.
  *
  * @param string $name

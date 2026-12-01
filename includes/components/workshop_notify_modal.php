@@ -35,6 +35,7 @@
     <!-- Submission Form -->
     <form id="workshop-notify-form" class="wnm-form" novalidate>
       <input type="text" name="nickname" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input type="hidden" id="wnm-hidden-id" name="workshop_id" value="" />
       <input type="hidden" id="wnm-hidden-title" name="workshop_title" value="Artisan Chocolate Truffles & Ganache" />
       
       <div class="wnm-input-group">
@@ -420,7 +421,7 @@ body.wnm-modal-open {
 <script>
 // Workshop Notification Modal Controller
 (function() {
-  window.openWorkshopNotifyModal = function(title, duration, level) {
+  window.openWorkshopNotifyModal = function(title, duration, level, workshopId) {
     var modal = document.getElementById('workshop-notify-modal');
     if (!modal) {
       // Graceful fallback to footer form
@@ -437,6 +438,7 @@ body.wnm-modal-open {
     var durationEl = document.getElementById('wnm-duration');
     var levelEl = document.getElementById('wnm-level');
     var hiddenTitleEl = document.getElementById('wnm-hidden-title');
+    var hiddenIdEl = document.getElementById('wnm-hidden-id');
     var formEl = document.getElementById('workshop-notify-form');
     var successEl = document.getElementById('wnm-success-state');
     var emailInput = document.getElementById('wnm-email');
@@ -447,6 +449,7 @@ body.wnm-modal-open {
     if (durationEl) durationEl.textContent = duration ? ('⏱ ' + duration.replace('⏱', '').trim()) : '⏱ 1 Day';
     if (levelEl) levelEl.textContent = level || 'All Levels';
     if (hiddenTitleEl) hiddenTitleEl.value = cleanTitle;
+    if (hiddenIdEl) hiddenIdEl.value = workshopId ? String(workshopId) : '';
 
     // Reset view
     if (formEl) {
@@ -513,10 +516,12 @@ body.wnm-modal-open {
         var feedback = document.getElementById('wnm-feedback');
         var submitBtn = document.getElementById('wnm-submit-btn');
         var hiddenTitle = document.getElementById('wnm-hidden-title');
+        var hiddenId = document.getElementById('wnm-hidden-id');
         var honeypot = form.querySelector('input[name="nickname"]');
 
         var email = emailInput ? emailInput.value.trim() : '';
         var workshopTitle = (hiddenTitle && hiddenTitle.value) ? hiddenTitle.value : 'Artisan Workshop';
+        var workshopId = (hiddenId && hiddenId.value) ? (parseInt(hiddenId.value, 10) || 0) : 0;
 
         if (!email || email.indexOf('@') === -1 || email.indexOf('.') === -1) {
           if (feedback) {
@@ -545,7 +550,8 @@ body.wnm-modal-open {
             email: email,
             nickname: honeypot ? honeypot.value : '',
             source: 'Workshop Waitlist: ' + workshopTitle,
-            workshop_title: workshopTitle
+            workshop_title: workshopTitle,
+            workshop_id: workshopId
           })
         })
         .then(function(res) {

@@ -568,6 +568,12 @@ try {
         echo "OK<br>";
     }
 
+    // 18. Create workshops and workshop_bookings tables
+    echo "Creating 'workshops' & 'workshop_bookings' tables... ";
+    require_once dirname(__DIR__, 2) . '/includes/data/workshops_data.php';
+    ensure_workshops_schema($pdo);
+    echo "OK<br>";
+
     echo "<h3>Setup Completed Successfully!</h3>";
     echo "<p style='color:red;'><b>IMPORTANT: Delete or restrict scripts/setup/db_setup.php before deploying to production!</b></p>";
 

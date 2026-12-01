@@ -95,16 +95,40 @@
     </div>
   </section>
   <div class="section">
+    <?php
+      require_once 'includes/data/workshops_data.php';
+      $activeWorkshops = get_public_workshops(null, false);
+      $workshopCategories = [];
+      $hasOpenWorkshops = false;
+      foreach ($activeWorkshops as $aw) {
+          $cat = trim((string)($aw['category'] ?? ''));
+          if ($cat !== '' && !in_array($cat, $workshopCategories, true)) {
+              $workshopCategories[] = $cat;
+          }
+          if (($aw['effective_status'] ?? '') === 'open') {
+              $hasOpenWorkshops = true;
+          }
+      }
+    ?>
 
+    <div id="workshop-filters" role="group" aria-label="Filter workshops by category or status" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:28px;">
+      <button type="button" class="filter-btn active" data-filter="all" onclick="filterWorkshops('all')">All Workshops</button>
+      <?php if ($hasOpenWorkshops): ?>
+        <button type="button" class="filter-btn" data-filter="open" onclick="filterWorkshops('open')">Registration Open</button>
+      <?php endif; ?>
+      <?php foreach ($workshopCategories as $catName): ?>
+        <button type="button" class="filter-btn" data-filter="<?php echo htmlspecialchars($catName, ENT_QUOTES, 'UTF-8'); ?>" onclick="filterWorkshops('<?php echo htmlspecialchars($catName, ENT_QUOTES, 'UTF-8'); ?>')"><?php echo htmlspecialchars($catName); ?></button>
+      <?php endforeach; ?>
+    </div>
 
     <div class="grid-3" id="workshops-grid">
       <?php
-        require_once 'includes/data/workshops_data.php';
-        foreach ($workshops as $w) {
+        foreach ($activeWorkshops as $w) {
             echo renderWorkshopCard($w);
         }
       ?>
     </div>
+    <p id="workshops-empty-filter" style="display:none; text-align:center; padding:32px 16px; color:var(--text-secondary);">No workshops match this filter right now. Try selecting "All Workshops".</p>
 
     <section class="seo-learning-section" aria-labelledby="learning-roadmap-title">
       <div class="section-label">What You Can Learn</div>

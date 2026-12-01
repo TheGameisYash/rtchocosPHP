@@ -42,6 +42,8 @@ function render_admin_header($title, $activePage = '') {
             $pageLabel = 'Product Editor';
         } elseif ($activePage === 'blog-editor') {
             $pageLabel = 'Blog Editor';
+        } elseif ($activePage === 'workshop-editor') {
+            $pageLabel = 'Workshop Editor';
         } elseif ($activePage === 'innovation-lab') {
             $pageLabel = 'Innovation Lab';
         }
@@ -137,6 +139,12 @@ function render_admin_header($title, $activePage = '') {
                         <a href="innovation-lab.php" title="Innovation Lab Management">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
                             <span>Innovation Lab</span>
+                        </a>
+                    </li>
+                    <li class="<?php echo ($activePage === 'workshops' || $activePage === 'workshop-editor') ? 'active' : ''; ?>">
+                        <a href="workshops.php" title="Workshops & Bookings (Shift+W)">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            <span>Workshops</span>
                         </a>
                     </li>
                     <li class="<?php echo $activePage === 'media' ? 'active' : ''; ?>">
@@ -285,6 +293,10 @@ function render_admin_header($title, $activePage = '') {
                             <a href="blog-editor.php" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 13px; color: var(--text-main); text-decoration: none; transition: background var(--transition);">
                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                 New Blog Post
+                            </a>
+                            <a href="workshop-editor.php" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 13px; color: var(--text-main); text-decoration: none; transition: background var(--transition);">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                New Workshop
                             </a>
                             <a href="media.php" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 13px; color: var(--text-main); text-decoration: none; transition: background var(--transition);">
                                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
@@ -718,6 +730,7 @@ function render_admin_footer() {
                 { group: 'Quick Actions', title: 'Create New Product', desc: 'Add chocolate item with pricing & inventory', url: 'product-editor.php', icon: 'M12 4v16m8-8H4', shortcut: 'Shift+P' },
                 { group: 'Quick Actions', title: 'Fulfill Store Orders', desc: 'Process customer orders and print invoices', url: 'orders.php', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2', shortcut: 'Shift+O' },
                 { group: 'Quick Actions', title: 'Write Blog Article', desc: 'Draft articles for Cacao Chronicles', url: 'blog-editor.php', icon: 'M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z', shortcut: 'Shift+B' },
+                { group: 'Quick Actions', title: 'Create New Workshop', desc: 'Schedule masterclass & manage seat registration', url: 'workshop-editor.php', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z', shortcut: 'Shift+W' },
                 { group: 'Quick Actions', title: 'Toggle Light / Dark Theme', desc: 'Switch visual interface scheme', action: 'toggleTheme', icon: 'M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z', shortcut: 'Shift+T' },
                 { group: 'Quick Actions', title: 'View Customer Storefront', desc: 'Open public website shop page in new tab', url: '../shop.php', external: true, icon: 'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14', shortcut: '' },
                 
@@ -726,6 +739,7 @@ function render_admin_footer() {
                 { group: 'Navigation', title: 'Products Catalog', desc: 'Manage inventory, categories, active status', url: 'products.php', icon: 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z', shortcut: 'Shift+P' },
                 { group: 'Navigation', title: 'Customer Orders', desc: 'Pending, shipped and delivered packages', url: 'orders.php', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2', shortcut: 'Shift+O' },
                 { group: 'Navigation', title: 'Blog Posts', desc: 'Publish bean-to-bar stories and guides', url: 'blogs.php', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13', shortcut: 'Shift+B' },
+                { group: 'Navigation', title: 'Workshops & Bookings', desc: 'Manage academy classes, seats & waitlist leads', url: 'workshops.php', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z', shortcut: 'Shift+W' },
                 { group: 'Navigation', title: 'Media Library', desc: 'Browse assets, product photos, banners', url: 'media.php', icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16', shortcut: 'Shift+M' },
                 { group: 'Navigation', title: 'Subscribers & CRM', desc: 'Newsletter subscribers and customer emails', url: 'subscribers.php', icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8', shortcut: '' },
                 { group: 'Navigation', title: 'Customer Messages', desc: 'Inquiries, contact forms, bulk inquiries', url: 'contacts.php', icon: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8', shortcut: '' },
@@ -940,6 +954,9 @@ function render_admin_footer() {
                     } else if (e.shiftKey && (e.key === 'B' || e.key === 'b')) {
                         e.preventDefault();
                         window.location.href = 'blogs.php';
+                    } else if (e.shiftKey && (e.key === 'W' || e.key === 'w')) {
+                        e.preventDefault();
+                        window.location.href = 'workshops.php';
                     } else if (e.shiftKey && (e.key === 'M' || e.key === 'm')) {
                         e.preventDefault();
                         window.location.href = 'media.php';

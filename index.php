@@ -931,7 +931,8 @@
       <div class="grid-3" id="home-workshops" style="margin-top: 24px;">
         <?php
           require_once 'includes/data/workshops_data.php';
-          foreach ($workshops as $w) {
+          $homeWorkshops = get_public_workshops(null, true);
+          foreach ($homeWorkshops as $w) {
               echo renderWorkshopCard($w);
           }
         ?>

@@ -26,6 +26,7 @@ $input = json_decode(file_get_contents('php://input'), true);
 
 $source = !empty($input['source']) ? trim($input['source']) : (!empty($_POST['source']) ? trim($_POST['source']) : 'Website Footer Newsletter');
 $workshopTitle = !empty($input['workshop_title']) ? trim($input['workshop_title']) : (!empty($_POST['workshop_title']) ? trim($_POST['workshop_title']) : '');
+$workshopIdInput = (int)($input['workshop_id'] ?? $_POST['workshop_id'] ?? 0);
 
 // Honeypot check
 $honeypot = isset($input['nickname']) ? trim($input['nickname']) : '';
@@ -77,6 +78,37 @@ try {
     $pdo = get_db();
     $stmt = $pdo->prepare('INSERT IGNORE INTO subscribers (email, created_at) VALUES (?, NOW())');
     $stmt->execute([$email]);
+
+    // Sync workshop waitlist lead to workshop_bookings for Admin portal visibility
+    if ($workshopTitle !== '' || $workshopIdInput > 0) {
+        require_once $rootDir . '/includes/data/workshops_data.php';
+        ensure_workshops_schema($pdo);
+
+        $wsRow = null;
+        if ($workshopIdInput > 0) {
+            $wsStmt = $pdo->prepare("SELECT id, title FROM workshops WHERE id = ? LIMIT 1");
+            $wsStmt->execute([$workshopIdInput]);
+            $wsRow = $wsStmt->fetch(PDO::FETCH_ASSOC);
+        } elseif ($workshopTitle !== '') {
+            $wsStmt = $pdo->prepare("SELECT id, title FROM workshops WHERE LOWER(title) = LOWER(?) LIMIT 1");
+            $wsStmt->execute([$workshopTitle]);
+            $wsRow = $wsStmt->fetch(PDO::FETCH_ASSOC);
+        }
+
+        $matchedId = $wsRow ? (int)$wsRow['id'] : $workshopIdInput;
+        $matchedTitle = $wsRow ? $wsRow['title'] : ($workshopTitle ?: 'RT Chocos Workshop');
+
+        $dupCheck = $pdo->prepare("SELECT id FROM workshop_bookings WHERE workshop_id = ? AND LOWER(workshop_title) = LOWER(?) AND LOWER(attendee_email) = LOWER(?) AND booking_type = 'waitlist' LIMIT 1");
+        $dupCheck->execute([$matchedId, $matchedTitle, $email]);
+        if (!$dupCheck->fetch()) {
+            $wlRef = 'WL-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
+            $wlIns = $pdo->prepare("INSERT INTO workshop_bookings (
+                booking_ref, workshop_id, workshop_title, booking_type,
+                attendee_name, attendee_email, attendee_phone, seats, amount_total, status, notes
+            ) VALUES (?, ?, ?, 'waitlist', '', ?, '', 1, 0.00, 'waitlist', ?)");
+            $wlIns->execute([$wlRef, $matchedId, $matchedTitle, $email, $source]);
+        }
+    }
 } catch (Exception $e) {
     // Log failure but let execution continue for CSV backup fallback
     error_log("Database subscriber insert failure: " . $e->getMessage());
