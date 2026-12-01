@@ -2,7 +2,7 @@ scratch/
 .git/
 *.log
 .env
-data/
+/data/
 node_modules/
 backups/*.zip
 /*.jpg

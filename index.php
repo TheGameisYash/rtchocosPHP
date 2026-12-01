@@ -52,8 +52,8 @@
   require_once $pathPrefix . 'includes/components/ingredient_spotlight.php';
   try {
       $activeSpotlight = get_current_ingredient_spotlight();
-  } catch (Exception $e) {
-      $activeSpotlight = get_curated_spotlight_fallback();
+  } catch (Throwable $e) {
+      $activeSpotlight = function_exists('get_curated_spotlight_fallback') ? get_curated_spotlight_fallback() : [];
   }
 
   include $pathPrefix . 'includes/templates/header.php';
@@ -492,7 +492,7 @@
         desc: <?= json_encode($activeSpotlight['short_desc'] ?? 'The golden fat that gives chocolate its smoothness and soul.') ?>,
         highlights: <?= json_encode(!empty($activeSpotlight['modal_highlights']) ? $activeSpotlight['modal_highlights'] : [
           'Estate Terroir: ' . ($activeSpotlight['origin_region'] ?? 'Artisan Single Origin'),
-          'Sensory Profile: ' . implode(', ', $activeSpotlight['flavor_notes_list'] ?? ['Rich', 'Aromatic']),
+          'Sensory Profile: ' . implode(', ', is_array($activeSpotlight['flavor_notes_list'] ?? null) ? $activeSpotlight['flavor_notes_list'] : ['Rich', 'Aromatic']),
           'Refreshed automatically every 6 hours by OpenRouter AI'
         ]) ?>,
         btn1Text: 'Explore Chocopedia →',
