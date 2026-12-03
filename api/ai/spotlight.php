@@ -25,6 +25,9 @@ try {
         }
         
         $isAdmin = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['dev_logged_in']);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
         if (!$isAdmin) {
             // Rate limit public manual triggers: only allow if at least 15 minutes passed since last generation
             $pdo = get_db();

@@ -5,6 +5,15 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once dirname(__DIR__) . '/core/db.php';
 require_once dirname(__DIR__) . '/security/maintenance_check.php';
 
+// Ensure CSRF token exists for admin preview controls if active, then release session lock
+// so concurrent tabs/assets never queue behind PHP's exclusive session flock.
+if (!empty($isAdminPreview) && function_exists('get_csrf_token')) {
+    get_csrf_token();
+}
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 $cartCount = (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) ? array_sum($_SESSION['cart']) : 0;
 
 // Canonicals always point to the public HTTPS URL, dynamically resolved from site_settings
@@ -388,9 +397,6 @@ if (!empty(trim($customHeadScripts))) {
 
 <!-- --- HEADER --- -->
 <?php
-  if (session_status() === PHP_SESSION_NONE) {
-    @session_start();
-  }
   $currentURI = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '/';
   $activeNav = 'home';
   $navRouteMap = [
