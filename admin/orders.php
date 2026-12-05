@@ -45,22 +45,22 @@ if (isset($_GET['action']) && $_GET['action'] === 'export_csv') {
 
     foreach ($ordersData as $row) {
         fputcsv($output, [
-            $row['order_number'],
-            $row['created_at'],
-            $row['customer_name'],
-            $row['customer_email'],
-            $row['customer_phone'],
-            $row['shipping_address'],
-            $row['city'],
-            $row['state'],
-            $row['pincode'],
-            $row['subtotal'],
-            $row['shipping_cost'],
-            $row['total'],
-            $row['payment_status'],
-            $row['payment_id'],
-            $row['order_status'],
-            $row['notes']
+            rt_csv_safe($row['order_number']),
+            rt_csv_safe($row['created_at']),
+            rt_csv_safe($row['customer_name']),
+            rt_csv_safe($row['customer_email']),
+            rt_csv_safe($row['customer_phone']),
+            rt_csv_safe($row['shipping_address']),
+            rt_csv_safe($row['city']),
+            rt_csv_safe($row['state']),
+            rt_csv_safe($row['pincode']),
+            rt_csv_safe($row['subtotal']),
+            rt_csv_safe($row['shipping_cost']),
+            rt_csv_safe($row['total']),
+            rt_csv_safe($row['payment_status']),
+            rt_csv_safe($row['payment_id']),
+            rt_csv_safe($row['order_status']),
+            rt_csv_safe($row['notes'])
         ]);
     }
     fclose($output);
@@ -161,15 +161,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $selectedIds = $_POST['selected_ids'] ?? [];
                 $validStatuses = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
-                if (in_array($bulkStatus, $validStatuses) && is_array($selectedIds) && !empty($selectedIds)) {
-                    $sanitizedIds = array_map('intval', $selectedIds);
-                    $placeholders = implode(',', array_fill(0, count($sanitizedIds), '?'));
-                    $params = array_merge([$bulkStatus], $sanitizedIds);
+                if (in_array($bulkStatus, $validStatuses, true) && is_array($selectedIds) && !empty($selectedIds)) {
+                    $sanitizedIds = array_values(array_unique(array_filter(array_map('intval', $selectedIds), fn($id) => $id > 0)));
+                    if (!empty($sanitizedIds)) {
+                        $placeholders = implode(',', array_fill(0, count($sanitizedIds), '?'));
+                        $params = array_merge([$bulkStatus], $sanitizedIds);
 
-                    $stmt = $pdo->prepare("UPDATE orders SET order_status = ?, updated_at = NOW() WHERE id IN ($placeholders)");
-                    $stmt->execute($params);
+                        $stmt = $pdo->prepare("UPDATE orders SET order_status = ?, updated_at = NOW() WHERE id IN ($placeholders)");
+                        $stmt->execute($params);
 
-                    $success = count($sanitizedIds) . ' orders updated to ' . ucfirst($bulkStatus) . '.';
+                        $success = count($sanitizedIds) . ' orders updated to ' . ucfirst($bulkStatus) . '.';
+                    }
                 }
             }
         } catch (Exception $e) {
@@ -261,7 +263,11 @@ try {
     $countStmt = $pdo->prepare("SELECT COUNT(*) FROM orders $whereSql");
     $countStmt->execute($params);
     $totalFiltered = (int)$countStmt->fetchColumn();
-    $totalPages = max(1, ceil($totalFiltered / $limit));
+    $totalPages = max(1, (int)ceil($totalFiltered / $limit));
+    if ($page > $totalPages) {
+        $page = $totalPages;
+        $offset = ($page - 1) * $limit;
+    }
 
     // Fetch Orders with items count
     $sql = "SELECT o.*, 
@@ -589,7 +595,13 @@ render_admin_header("Store Orders", "orders");
     const csrfToken = <?php echo json_encode($csrfToken); ?>;
     let currentLoadedOrder = null;
 
-    // Quick inline status update
+    function escHtml(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function(m) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+        });
+    }
+
+    // Quick inline status update (returns Promise so modal status updates wait cleanly)
     function quickUpdateOrderStatus(id, newStatus) {
         const formData = new FormData();
         formData.append('csrf_token', csrfToken);
@@ -598,7 +610,7 @@ render_admin_header("Store Orders", "orders");
         formData.append('order_status', newStatus);
         formData.append('is_ajax', '1');
 
-        fetch('orders.php', {
+        return fetch('orders.php', {
             method: 'POST',
             body: formData,
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -609,13 +621,19 @@ render_admin_header("Store Orders", "orders");
                 showToast(data.message, 'success');
                 const sel = document.getElementById('status-select-' + id);
                 if (sel) {
+                    sel.value = newStatus;
                     sel.className = 'status-badge ' + newStatus;
                 }
+                return true;
             } else {
                 showToast(data.message || 'Failed to update status', 'danger');
+                return false;
             }
         })
-        .catch(() => showToast('Network error updating order status.', 'danger'));
+        .catch(() => {
+            showToast('Network error updating order status.', 'danger');
+            return false;
+        });
     }
 
     // Open Modal & Fetch Details
@@ -654,58 +672,64 @@ render_admin_header("Store Orders", "orders");
 
         let itemsHtml = '';
         items.forEach(item => {
-            const thumb = item.image_main ? '../' + item.image_main : '../assets/premium_chocolate.png';
+            const rawImg = String(item.image_main || '').replace(/^(\.\.\/|\/)+/, '');
+            const thumb = rawImg ? '../' + encodeURI(rawImg) : '../assets/premium_chocolate.png';
+            const prodName = escHtml(item.product_name || '');
             itemsHtml += `
                 <tr style="border-bottom: 1px solid var(--border-color);">
                     <td style="padding: 10px; display: flex; align-items: center; gap: 12px;">
-                        <img src="${thumb}" alt="${item.product_name}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px;" onerror="this.onerror=null;this.src='../assets/premium_chocolate.png';">
+                        <img src="${escHtml(thumb)}" alt="${prodName}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px;" onerror="this.onerror=null;this.src='../assets/premium_chocolate.png';">
                         <div>
-                            <div style="font-weight: 600; color: var(--text-main); font-size: 13px;">${item.product_name}</div>
-                            <div style="font-size: 11px; color: var(--text-light);">${item.product_id ? 'Product ID: #' + item.product_id : '<span style="font-style: italic;">(Product Archived / Deleted)</span>'}</div>
+                            <div style="font-weight: 600; color: var(--text-main); font-size: 13px;">${prodName}</div>
+                            <div style="font-size: 11px; color: var(--text-light);">${item.product_id ? 'Product ID: #' + escHtml(item.product_id) : '<span style="font-style: italic;">(Product Archived / Deleted)</span>'}</div>
                         </div>
                     </td>
-                    <td style="padding: 10px; text-align: center;">${item.quantity}</td>
-                    <td style="padding: 10px; text-align: right;">₹${parseFloat(item.unit_price).toFixed(2)}</td>
-                    <td style="padding: 10px; text-align: right; font-weight: 600;">₹${parseFloat(item.total_price).toFixed(2)}</td>
+                    <td style="padding: 10px; text-align: center;">${escHtml(item.quantity)}</td>
+                    <td style="padding: 10px; text-align: right;">₹${parseFloat(item.unit_price || 0).toFixed(2)}</td>
+                    <td style="padding: 10px; text-align: right; font-weight: 600;">₹${parseFloat(item.total_price || 0).toFixed(2)}</td>
                 </tr>
             `;
         });
 
+        const payStatusLower = String(order.payment_status || '').toLowerCase();
+        const payStatusClass = payStatusLower === 'paid' ? 'active' : (payStatusLower === 'pending' ? 'pending' : 'cancelled');
+        const orderStatusSafe = String(order.order_status || 'pending').replace(/[^a-z0-9_-]/gi, '');
+
         const html = `
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+            <div class="order-detail-grid" style="margin-bottom: 20px;">
                 <!-- Customer Details Box -->
                 <div style="background: var(--bg-subtle); padding: 14px 16px; border-radius: 8px; border: 1px solid var(--border-color);">
-                    <div style="font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold-light); margin-bottom: 8px;">Customer & Shipping</div>
-                    <div style="font-weight: 600; font-size: 14px; color: var(--text-main); margin-bottom: 4px;">${order.customer_name}</div>
-                    <div style="font-size: 12.5px; color: var(--text-light); margin-bottom: 2px;">✉️ ${order.customer_email}</div>
-                    <div style="font-size: 12.5px; color: var(--text-light); margin-bottom: 8px;">📞 ${order.customer_phone || 'Not provided'}</div>
+                    <div style="font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold-text); margin-bottom: 8px;">Customer & Shipping</div>
+                    <div style="font-weight: 600; font-size: 14px; color: var(--text-main); margin-bottom: 4px;">${escHtml(order.customer_name)}</div>
+                    <div style="font-size: 12.5px; color: var(--text-light); margin-bottom: 2px;">✉️ ${escHtml(order.customer_email)}</div>
+                    <div style="font-size: 12.5px; color: var(--text-light); margin-bottom: 8px;">📞 ${escHtml(order.customer_phone || 'Not provided')}</div>
                     <div style="font-size: 12px; color: var(--text-muted); line-height: 1.4; border-top: 1px solid var(--border-color); padding-top: 6px;">
-                        📍 ${order.shipping_address}<br>
-                        ${order.city ? order.city + ', ' : ''}${order.state ? order.state + ' - ' : ''}${order.pincode || ''}
+                        📍 ${escHtml(order.shipping_address)}<br>
+                        ${order.city ? escHtml(order.city) + ', ' : ''}${order.state ? escHtml(order.state) + ' - ' : ''}${escHtml(order.pincode || '')}
                     </div>
                 </div>
 
                 <!-- Payment & Order Meta Box -->
                 <div style="background: var(--bg-subtle); padding: 14px 16px; border-radius: 8px; border: 1px solid var(--border-color);">
-                    <div style="font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold-light); margin-bottom: 8px;">Payment & Status</div>
+                    <div style="font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold-text); margin-bottom: 8px;">Payment & Status</div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;">
                         <span style="color: var(--text-light);">Payment Status:</span>
-                        <span class="status-badge ${order.payment_status === 'paid' ? 'active' : 'pending'}">${order.payment_status.toUpperCase()}</span>
+                        <span class="status-badge ${payStatusClass}">${escHtml(payStatusLower.toUpperCase())}</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;">
                         <span style="color: var(--text-light);">Transaction ID:</span>
-                        <span style="font-family: monospace; font-size: 12px;">${order.payment_id || 'N/A'}</span>
+                        <span style="font-family: monospace; font-size: 12px;">${escHtml(order.payment_id || 'N/A')}</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px;">
                         <span style="color: var(--text-light);">Order Status:</span>
-                        <span class="status-badge ${order.order_status}">${order.order_status.toUpperCase()}</span>
+                        <span class="status-badge ${orderStatusSafe}">${escHtml(orderStatusSafe.toUpperCase())}</span>
                     </div>
-                    ${order.notes ? `<div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-muted);"><em>"Notes: ${order.notes}"</em></div>` : ''}
+                    ${order.notes ? `<div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-muted);"><em>"Notes: ${escHtml(order.notes)}"</em></div>` : ''}
                 </div>
             </div>
 
             <!-- Items Table -->
-            <div style="margin-bottom: 20px;">
+            <div class="table-responsive" style="margin-bottom: 20px;">
                 <div style="font-weight: 600; font-size: 13px; margin-bottom: 8px; color: var(--text-main);">Purchased Chocolates & Confections</div>
                 <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                     <thead>
@@ -727,15 +751,15 @@ render_admin_header("Store Orders", "orders");
                 <div style="width: 260px; font-size: 13px;">
                     <div style="display: flex; justify-content: space-between; padding: 4px 0; color: var(--text-light);">
                         <span>Subtotal:</span>
-                        <span>₹${parseFloat(order.subtotal).toFixed(2)}</span>
+                        <span>₹${parseFloat(order.subtotal || 0).toFixed(2)}</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; padding: 4px 0; color: var(--text-light);">
                         <span>Shipping Cost:</span>
-                        <span>₹${parseFloat(order.shipping_cost).toFixed(2)}</span>
+                        <span>₹${parseFloat(order.shipping_cost || 0).toFixed(2)}</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border-color); margin-top: 4px; font-size: 16px; font-weight: 700; color: var(--text-main);">
                         <span>Grand Total:</span>
-                        <span style="color: var(--gold-light);">₹${parseFloat(order.total).toFixed(2)}</span>
+                        <span style="color: var(--gold-text);">₹${parseFloat(order.total || 0).toFixed(2)}</span>
                     </div>
                 </div>
             </div>
@@ -750,12 +774,12 @@ render_admin_header("Store Orders", "orders");
         const newStatus = document.getElementById('modalStatusSelect').value;
         const orderId = currentLoadedOrder.order.id;
 
-        quickUpdateOrderStatus(orderId, newStatus);
-        currentLoadedOrder.order.order_status = newStatus;
-        setTimeout(() => {
-            renderModalData(currentLoadedOrder.order, currentLoadedOrder.items);
-            showToast('Order status updated.', 'success');
-        }, 300);
+        quickUpdateOrderStatus(orderId, newStatus).then(ok => {
+            if (ok && currentLoadedOrder && currentLoadedOrder.order.id === orderId) {
+                currentLoadedOrder.order.order_status = newStatus;
+                renderModalData(currentLoadedOrder.order, currentLoadedOrder.items);
+            }
+        });
     }
 
     // Invoice Printing
@@ -784,10 +808,10 @@ render_admin_header("Store Orders", "orders");
             itemsRows += `
                 <tr>
                     <td style="padding: 8px; border-bottom: 1px solid #ddd;">${i + 1}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>${item.product_name}</strong></td>
-                    <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: center;">${item.quantity}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: right;">₹${parseFloat(item.unit_price).toFixed(2)}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: right;">₹${parseFloat(item.total_price).toFixed(2)}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>${escHtml(item.product_name)}</strong></td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: center;">${escHtml(item.quantity)}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: right;">₹${parseFloat(item.unit_price || 0).toFixed(2)}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: right;">₹${parseFloat(item.total_price || 0).toFixed(2)}</td>
                 </tr>
             `;
         });
@@ -796,7 +820,7 @@ render_admin_header("Store Orders", "orders");
             <!DOCTYPE html>
             <html>
             <head>
-                <title>Invoice - ${order.order_number}</title>
+                <title>Invoice - ${escHtml(order.order_number)}</title>
                 <style>
                     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #222; margin: 30px; font-size: 13px; line-height: 1.5; }
                     .header { display: flex; justify-content: space-between; border-bottom: 2px solid #2c1a0e; padding-bottom: 16px; margin-bottom: 20px; }
@@ -817,20 +841,20 @@ render_admin_header("Store Orders", "orders");
                     </div>
                     <div style="text-align: right;">
                         <h2 style="margin: 0; color: #2c1a0e;">TAX INVOICE</h2>
-                        <div style="font-weight: bold; margin-top: 4px;">#${order.order_number}</div>
-                        <div>Date: ${order.created_at}</div>
-                        <div>Payment: ${order.payment_status.toUpperCase()}</div>
+                        <div style="font-weight: bold; margin-top: 4px;">#${escHtml(order.order_number)}</div>
+                        <div>Date: ${escHtml(order.created_at)}</div>
+                        <div>Payment: ${escHtml(String(order.payment_status || '').toUpperCase())}</div>
                     </div>
                 </div>
 
                 <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
                     <div>
                         <strong>Billed & Shipped To:</strong>
-                        <div>${order.customer_name}</div>
-                        <div>${order.shipping_address}</div>
-                        <div>${order.city ? order.city + ', ' : ''}${order.state ? order.state + ' ' : ''}${order.pincode}</div>
-                        <div>Phone: ${order.customer_phone || 'N/A'}</div>
-                        <div>Email: ${order.customer_email}</div>
+                        <div>${escHtml(order.customer_name)}</div>
+                        <div>${escHtml(order.shipping_address)}</div>
+                        <div>${order.city ? escHtml(order.city) + ', ' : ''}${order.state ? escHtml(order.state) + ' ' : ''}${escHtml(order.pincode || '')}</div>
+                        <div>Phone: ${escHtml(order.customer_phone || 'N/A')}</div>
+                        <div>Email: ${escHtml(order.customer_email)}</div>
                     </div>
                 </div>
 

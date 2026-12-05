@@ -158,19 +158,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
 
                 // Handle Header / Cover Image Upload
                 if (isset($_FILES['header_image']) && $_FILES['header_image']['error'] === UPLOAD_ERR_OK) {
-                    $tmpName = $_FILES['header_image']['tmp_name'];
-                    $fileName = $_FILES['header_image']['name'];
-                    $fileSize = $_FILES['header_image']['size'];
-                    $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-                    $allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
-                    $maxSize = 5 * 1024 * 1024; // 5MB
-
-                    if (!in_array($fileExt, $allowedExts)) {
-                        $error = 'Cover image must be a JPG, PNG, or WEBP file.';
-                    } elseif ($fileSize > $maxSize) {
-                        $error = 'Cover image must be less than 5MB.';
+                    $val = rt_validate_image_upload($_FILES['header_image'], 5 * 1024 * 1024);
+                    if (!$val['ok']) {
+                        $error = $val['error'];
                     } else {
-                        $destName = 'failed-batch-' . $slug . '-' . time() . '.' . $fileExt;
+                        $tmpName = $_FILES['header_image']['tmp_name'];
+                        $destName = 'failed-batch-' . $slug . '-' . time() . '.' . $val['ext'];
                         require_once dirname(__DIR__) . '/includes/storage/lab-uploads.php';
                         if (save_lab_upload($tmpName, $destName)) {
                             $imagePath = 'assets/images/' . $destName;

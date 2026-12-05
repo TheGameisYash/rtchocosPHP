@@ -20,24 +20,23 @@ try {
                 ORDER BY pc.name ASC";
         $categories = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
-        // Also check if there are any products with categories not in product_categories
-        $extraSql = "SELECT DISTINCT category FROM products 
-                     WHERE category IS NOT NULL AND category != '' 
-                     AND category NOT IN (SELECT name FROM product_categories)";
-        $extras = $pdo->query($extraSql)->fetchAll(PDO::FETCH_COLUMN);
-
-        // Auto-seed any missing ones into product_categories
-        if (!empty($extras)) {
-            $seedStmt = $pdo->prepare("INSERT IGNORE INTO product_categories (name, slug) VALUES (?, ?)");
-            foreach ($extras as $extra) {
-                $extra = trim($extra);
-                if ($extra !== '') {
-                    $slug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $extra), '-'));
-                    $seedStmt->execute([$extra, $slug]);
-                }
-            }
-            // Re-fetch
-            $categories = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        // Also merge any un-registered product categories into the read-only response without mutating DB on GET
+        $extraSql = "SELECT p.category as name, COUNT(*) as product_count FROM products p
+                     WHERE p.category IS NOT NULL AND p.category != ''
+                     AND p.category NOT IN (SELECT name FROM product_categories)
+                     GROUP BY p.category";
+        $extras = $pdo->query($extraSql)->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($extras as $extRow) {
+            $extName = trim((string)($extRow['name'] ?? ''));
+            if ($extName === '') continue;
+            $categories[] = [
+                'id' => 0,
+                'name' => $extName,
+                'slug' => strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $extName), '-')) ?: 'category',
+                'description' => '',
+                'created_at' => null,
+                'product_count' => (int)($extRow['product_count'] ?? 0)
+            ];
         }
 
         echo json_encode([
@@ -127,7 +126,11 @@ try {
             }
 
             $newSlug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $newName), '-'));
+            if ($newSlug === '') {
+                $newSlug = 'category-' . $id;
+            }
 
+            $pdo->beginTransaction();
             // Update category record
             $updateCat = $pdo->prepare("UPDATE product_categories SET name = ?, slug = ?, description = ?, updated_at = NOW() WHERE id = ?");
             $updateCat->execute([$newName, $newSlug, $newDesc, $id]);
@@ -136,6 +139,7 @@ try {
             $updateProds = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
             $updateProds->execute([$newName, $oldName]);
             $affected = $updateProds->rowCount();
+            $pdo->commit();
             clear_catalog_cache();
 
             echo json_encode([
@@ -171,6 +175,7 @@ try {
                 exit;
             }
 
+            $pdo->beginTransaction();
             // Delete from product_categories
             $delStmt = $pdo->prepare("DELETE FROM product_categories WHERE id = ?");
             $delStmt->execute([$id]);
@@ -179,6 +184,7 @@ try {
             $reassignStmt = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
             $reassignStmt->execute([$reassignTo, $catName]);
             $reassignedCount = $reassignStmt->rowCount();
+            $pdo->commit();
             if (function_exists('clear_catalog_cache')) {
                 clear_catalog_cache();
             }
@@ -195,9 +201,13 @@ try {
     exit;
 
 } catch (Exception $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('category-api error: ' . $e->getMessage());
     echo json_encode([
         'success' => false,
-        'message' => 'Database error: ' . $e->getMessage()
+        'message' => 'A database error occurred while updating categories.'
     ]);
     exit;
 }

@@ -4,6 +4,12 @@
 
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 
+// Block direct HTTP access to internal admin/dev include libraries
+if (preg_match('#^/(admin|dev)/includes(?:/|$)#i', $uri)) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 // Enforce trailing slash on /admin directory for correct relative path resolution
 if ($uri === '/admin') {
     header('Location: /admin/');

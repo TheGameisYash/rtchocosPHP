@@ -119,21 +119,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // Optional image file upload
             $finalImage = $existingImage !== '' ? $existingImage : 'assets/truffle_workshop.png';
             if (isset($_FILES['cover_image_file']) && $_FILES['cover_image_file']['error'] === UPLOAD_ERR_OK) {
-                $tmp = $_FILES['cover_image_file']['tmp_name'];
-                $origName = $_FILES['cover_image_file']['name'];
-                $size = (int)$_FILES['cover_image_file']['size'];
-                $mime = function_exists('get_file_mime_type')
-                    ? get_file_mime_type($tmp, $origName)
-                    : (@mime_content_type($tmp) ?: '');
-                $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
-                $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-
-                if (!in_array($mime, $allowedMimes, true) && !in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
-                    $error = 'Cover image must be JPG, PNG, or WEBP.';
-                } elseif ($size > 5 * 1024 * 1024) {
-                    $error = 'Cover image must be under 5MB.';
+                $val = rt_validate_image_upload($_FILES['cover_image_file'], 5 * 1024 * 1024);
+                if (!$val['ok']) {
+                    $error = 'Cover image error: ' . $val['error'];
                 } else {
-                    $destName = 'ws-' . $slug . '-' . time() . '.' . $ext;
+                    $tmp = $_FILES['cover_image_file']['tmp_name'];
+                    $destName = 'ws-' . $slug . '-' . time() . '.' . $val['ext'];
                     if (save_workshop_upload($tmp, $destName)) {
                         $finalImage = 'assets/workshops/' . $destName;
                         $workshop['image'] = $finalImage;

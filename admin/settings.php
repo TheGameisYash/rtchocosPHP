@@ -40,11 +40,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
+                $allowedSettingKeys = [
+                    'site_name', 'site_tagline', 'meta_description',
+                    'contact_email', 'contact_phone', 'notification_email',
+                    'social_instagram', 'social_facebook', 'social_youtube', 'social_linkedin',
+                    'store_mode', 'retail_free_shipping_min', 'bulk_min_order_qty',
+                    'show_announcement_banner', 'store_announcement_text',
+                    'store_announcement_link_text', 'store_announcement_link_url',
+                    'innovation_lab_mode', 'default_site_theme', 'show_theme_tester',
+                    'gtm_container_id', 'gtm_replace_gtag', 'clarity_project_id'
+                ];
+
                 if ($error === '') {
                     $pdo->beginTransaction();
                     $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
                     foreach ($settings as $key => $val) {
-                        $stmt->execute([$key, trim($val), trim($val)]);
+                        $key = trim((string)$key);
+                        if (!in_array($key, $allowedSettingKeys, true) || is_array($val)) {
+                            continue;
+                        }
+                        $cleanVal = trim((string)$val);
+                        $stmt->execute([$key, $cleanVal, $cleanVal]);
                     }
                     $pdo->commit();
                     clear_site_settings_cache();
@@ -56,16 +72,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newPwd = $_POST['new_password'] ?? '';
                 $confirmPwd = $_POST['confirm_password'] ?? '';
                 
+                $isDevSso = !empty($_SESSION['dev_logged_in']) && !empty($_SESSION['dev_user']);
                 $username = $_SESSION['admin_user'] ?? 'admin';
-                
-                // Fetch hash
+                $targetTable = 'admins';
+                $targetUsername = $username;
+
+                // Fetch hash from admins first; if Dev SSO master account isn't in admins, check developers
                 $stmt = $pdo->prepare("SELECT password FROM admins WHERE username = ?");
-                $stmt->execute([$username]);
+                $stmt->execute([$targetUsername]);
                 $hash = $stmt->fetchColumn();
+
+                if ($hash === false && $isDevSso) {
+                    $targetTable = 'developers';
+                    $targetUsername = (string)$_SESSION['dev_user'];
+                    $stmt = $pdo->prepare("SELECT password FROM developers WHERE username = ?");
+                    $stmt->execute([$targetUsername]);
+                    $hash = $stmt->fetchColumn();
+                }
                 
                 if (empty($currentPwd) || empty($newPwd) || empty($confirmPwd)) {
                     $error = 'Please fill out all password fields.';
-                } elseif (!password_verify($currentPwd, $hash)) {
+                } elseif (!$hash || !password_verify($currentPwd, $hash)) {
                     $error = 'Current password is incorrect.';
                 } elseif ($newPwd !== $confirmPwd) {
                     $error = 'New passwords do not match.';
@@ -73,23 +100,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = 'New password must be at least 8 characters long.';
                 } else {
                     $newHash = password_hash($newPwd, PASSWORD_BCRYPT);
-                    $stmt = $pdo->prepare("UPDATE admins SET password = ?, password_vault = ? WHERE username = ?");
-                    $stmt->execute([$newHash, $newPwd, $username]);
-
-                    // Sync to developers table if account exists there
-                    try {
-                        $sync = $pdo->prepare("UPDATE developers SET password = ?, password_vault = ? WHERE username = ?");
-                        $sync->execute([$newHash, $newPwd, $username]);
-                    } catch (Exception $e) {}
+                    if ($targetTable === 'admins') {
+                        try {
+                            $stmt = $pdo->prepare("UPDATE admins SET password = ?, password_vault = NULL WHERE username = ?");
+                            $stmt->execute([$newHash, $targetUsername]);
+                        } catch (Exception $e) {
+                            $stmt = $pdo->prepare("UPDATE admins SET password = ? WHERE username = ?");
+                            $stmt->execute([$newHash, $targetUsername]);
+                        }
+                        try {
+                            $sync = $pdo->prepare("UPDATE developers SET password = ?, password_vault = NULL WHERE username = ?");
+                            $sync->execute([$newHash, $targetUsername]);
+                        } catch (Exception $e) {
+                            try {
+                                $sync = $pdo->prepare("UPDATE developers SET password = ? WHERE username = ?");
+                                $sync->execute([$newHash, $targetUsername]);
+                            } catch (Exception $e2) {}
+                        }
+                    } else {
+                        try {
+                            $stmt = $pdo->prepare("UPDATE developers SET password = ?, password_vault = NULL WHERE username = ?");
+                            $stmt->execute([$newHash, $targetUsername]);
+                        } catch (Exception $e) {
+                            $stmt = $pdo->prepare("UPDATE developers SET password = ? WHERE username = ?");
+                            $stmt->execute([$newHash, $targetUsername]);
+                        }
+                    }
 
                     $success = 'Password changed successfully!';
                 }
             }
         } catch (Exception $e) {
-            if ($action === 'update_settings') {
+            if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            $error = 'Operation failed: ' . $e->getMessage();
+            error_log('Admin settings error: ' . $e->getMessage());
+            $error = 'Operation failed. Please verify your input and try again.';
         }
     }
 }
@@ -450,7 +496,7 @@ render_admin_header("Site Settings", "settings");
 
             <div class="editor-title" style="margin-top: 32px; font-size: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
                 <span>Google Tag Manager &amp; Click Analytics</span>
-                <span style="font-size: 11.5px; font-weight: 600; color: #74E291; background: rgba(116,226,145,0.12); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(116,226,145,0.28);">
+                <span style="font-size: 11.5px; font-weight: 600; color: var(--status-active); background: var(--status-active-bg); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--status-active-border);">
                     Page + Click dataLayer Active
                 </span>
             </div>

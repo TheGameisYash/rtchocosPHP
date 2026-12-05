@@ -4,6 +4,7 @@
 
     function createAdminBulkController(config) {
         const checkboxSelector = config.checkboxSelector;
+        const onlyVisible = Boolean(config.onlyVisible);
         const barId = config.barId || 'bulkActionsBar';
         const activeClass = config.activeClass || 'show';
         const countId = config.countId || 'bulkSelectedCount';
@@ -15,8 +16,13 @@
         const requireNonEmptyOnSubmit = Boolean(config.requireNonEmptyOnSubmit);
         const getConfirmMessage = typeof config.getConfirmMessage === 'function' ? config.getConfirmMessage : null;
 
+        function getEligibleBoxes(checkedOnly) {
+            const list = Array.from(document.querySelectorAll(checkboxSelector + (checkedOnly ? ':checked' : '')));
+            return onlyVisible ? list.filter(function (c) { return c.offsetParent !== null; }) : list;
+        }
+
         function updateSelection() {
-            const checked = document.querySelectorAll(checkboxSelector + ':checked');
+            const checked = getEligibleBoxes(true);
             const bar = document.getElementById(barId);
             const countSpan = document.getElementById(countId);
             if (countSpan) countSpan.textContent = checked.length;
@@ -33,12 +39,12 @@
         function toggleSelectAll(triggerEl) {
             const selectAll = triggerEl || document.getElementById(selectAllId);
             const checked = selectAll ? Boolean(selectAll.checked) : false;
-            document.querySelectorAll(checkboxSelector).forEach(function (c) { c.checked = checked; });
+            getEligibleBoxes(false).forEach(function (c) { c.checked = checked; });
             updateSelection();
         }
 
         function submitBulk(action) {
-            const checkedBoxes = document.querySelectorAll(checkboxSelector + ':checked');
+            const checkedBoxes = getEligibleBoxes(true);
             if (requireNonEmptyOnSubmit && checkedBoxes.length === 0) return;
 
             if (getConfirmMessage) {

@@ -69,6 +69,7 @@ try {
     $totalBlogs = (int)$pdo->query("SELECT COUNT(*) FROM blogs")->fetchColumn();
     $publishedBlogs = (int)$pdo->query("SELECT COUNT(*) FROM blogs WHERE is_published = 1")->fetchColumn();
     $draftBlogs = (int)$pdo->query("SELECT COUNT(*) FROM blogs WHERE is_published = 0")->fetchColumn();
+    $totalViews = (int)$pdo->query("SELECT COALESCE(SUM(views), 0) FROM blogs")->fetchColumn();
     
     // 5. Subscriber counts
     $totalSubscribers = (int)$pdo->query("SELECT COUNT(*) FROM subscribers")->fetchColumn();
@@ -123,7 +124,8 @@ try {
     } catch (Exception $e) {}
 
 } catch (Exception $e) {
-    die("Error loading dashboard metrics: " . $e->getMessage());
+    error_log('Admin dashboard load error: ' . $e->getMessage());
+    die("Unable to load dashboard metrics right now. Please try again.");
 }
 
 // Personalized time-aware greeting
@@ -780,8 +782,14 @@ render_admin_header("Store Dashboard", "dashboard");
                     if (document.getElementById('spotlightOrigin')) document.getElementById('spotlightOrigin').textContent = s.origin_region || '';
                     
                     const chipsEl = document.getElementById('spotlightChips');
-                    if (chipsEl && s.flavor_notes_list) {
-                        chipsEl.innerHTML = s.flavor_notes_list.map(c => `<span style="font-size: 10.5px; padding: 2px 7px; border-radius: 5px; background: rgba(199, 166, 106, 0.12); color: var(--gold); font-weight: 500;">${c}</span>`).join('');
+                    if (chipsEl && Array.isArray(s.flavor_notes_list)) {
+                        chipsEl.innerHTML = '';
+                        s.flavor_notes_list.forEach(function(note) {
+                            const chip = document.createElement('span');
+                            chip.style.cssText = 'font-size: 10.5px; padding: 2px 7px; border-radius: 5px; background: rgba(199, 166, 106, 0.12); color: var(--gold-text); font-weight: 500;';
+                            chip.textContent = note;
+                            chipsEl.appendChild(chip);
+                        });
                     }
 
                     // Temporary visual feedback

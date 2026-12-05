@@ -25,23 +25,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             if ($action === 'delete' && $blogId > 0) {
-                // Fetch image paths first to delete them from files
                 $stmt = $pdo->prepare("SELECT slug, image_path, thumbnail_path FROM blogs WHERE id = ?");
                 $stmt->execute([$blogId]);
-                $post = $stmt->fetch();
-                
-                if ($post) {
-                    if (!empty($post['image_path'])) {
-                        delete_blog_image_file($post['image_path']);
-                    }
-                    if (!empty($post['thumbnail_path'])) {
-                        delete_blog_image_file($post['thumbnail_path']);
-                    }
-                    clear_blog_cache($post['slug']);
-                }
+                $post = $stmt->fetch(PDO::FETCH_ASSOC);
 
                 $stmt = $pdo->prepare("DELETE FROM blogs WHERE id = ?");
                 $stmt->execute([$blogId]);
+
+                if ($post) {
+                    foreach (array_unique(array_filter([$post['image_path'] ?? '', $post['thumbnail_path'] ?? ''])) as $oldP) {
+                        if (strpos($oldP, 'assets/blogs/') === 0) {
+                            $ref = $pdo->prepare("SELECT COUNT(*) FROM blogs WHERE image_path = ? OR thumbnail_path = ?");
+                            $ref->execute([$oldP, $oldP]);
+                            if ((int)$ref->fetchColumn() === 0) {
+                                delete_blog_image_file($oldP);
+                            }
+                        }
+                    }
+                    clear_blog_cache($post['slug']);
+                }
                 clear_blog_cache();
                 $success = 'Blog post deleted successfully.';
             } elseif ($action === 'toggle_publish' && $blogId > 0) {
@@ -101,30 +103,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = 'Original post not found.';
                 }
             } elseif ($action === 'bulk_delete') {
-                $blogIds = $_POST['blog_ids'] ?? [];
+                $blogIds = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['blog_ids'] ?? [])), fn($id) => $id > 0)));
                 if (!empty($blogIds)) {
                     $placeholders = implode(',', array_fill(0, count($blogIds), '?'));
-                    // Fetch images to delete
-                    $stmt = $pdo->prepare("SELECT image_path, thumbnail_path FROM blogs WHERE id IN ($placeholders)");
+                    $stmt = $pdo->prepare("SELECT slug, image_path, thumbnail_path FROM blogs WHERE id IN ($placeholders)");
                     $stmt->execute($blogIds);
                     $posts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                    
-                    foreach ($posts as $post) {
-                        if (!empty($post['image_path'])) {
-                            delete_blog_image_file($post['image_path']);
-                        }
-                        if (!empty($post['thumbnail_path'])) {
-                            delete_blog_image_file($post['thumbnail_path']);
-                        }
-                    }
-                    
+
                     $stmt = $pdo->prepare("DELETE FROM blogs WHERE id IN ($placeholders)");
                     $stmt->execute($blogIds);
+
+                    foreach ($posts as $post) {
+                        foreach (array_unique(array_filter([$post['image_path'] ?? '', $post['thumbnail_path'] ?? ''])) as $oldP) {
+                            if (strpos($oldP, 'assets/blogs/') === 0) {
+                                $ref = $pdo->prepare("SELECT COUNT(*) FROM blogs WHERE image_path = ? OR thumbnail_path = ?");
+                                $ref->execute([$oldP, $oldP]);
+                                if ((int)$ref->fetchColumn() === 0) {
+                                    delete_blog_image_file($oldP);
+                                }
+                            }
+                        }
+                        if (!empty($post['slug'])) clear_blog_cache($post['slug']);
+                    }
                     clear_blog_cache();
                     $success = 'Selected blog posts deleted successfully.';
                 }
             } elseif ($action === 'bulk_publish') {
-                $blogIds = $_POST['blog_ids'] ?? [];
+                $blogIds = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['blog_ids'] ?? [])), fn($id) => $id > 0)));
                 if (!empty($blogIds)) {
                     $placeholders = implode(',', array_fill(0, count($blogIds), '?'));
                     $stmt = $pdo->prepare("UPDATE blogs SET is_published = 1 WHERE id IN ($placeholders)");
@@ -133,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $success = 'Selected blog posts published successfully.';
                 }
             } elseif ($action === 'bulk_unpublish') {
-                $blogIds = $_POST['blog_ids'] ?? [];
+                $blogIds = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['blog_ids'] ?? [])), fn($id) => $id > 0)));
                 if (!empty($blogIds)) {
                     $placeholders = implode(',', array_fill(0, count($blogIds), '?'));
                     $stmt = $pdo->prepare("UPDATE blogs SET is_published = 0 WHERE id IN ($placeholders)");
@@ -676,6 +681,7 @@ render_admin_header("Blog Posts", "blogs");
     // Bulk selection logic (shared admin-bulk.js)
     initAdminBulkActions({
         checkboxSelector: '.blog-select-checkbox',
+        onlyVisible: true,
         inputName: 'blog_ids[]',
         activeClass: 'show',
         actionFieldId: 'bulkActionField',

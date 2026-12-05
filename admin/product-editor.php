@@ -125,30 +125,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 $imagePath = $imageMainExisting;
-                $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
-                $maxFileSize = 5 * 1024 * 1024; // 5MB
 
                 // 1. Process Main Image Upload (if uploaded)
                 if (isset($_FILES['main_image_file']) && $_FILES['main_image_file']['error'] === UPLOAD_ERR_OK) {
-                    $fileTmp = $_FILES['main_image_file']['tmp_name'];
-                    $fileName = $_FILES['main_image_file']['name'];
-                    $fileSize = $_FILES['main_image_file']['size'];
-                    $fileType = get_file_mime_type($fileTmp, $fileName);
-                    $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-
-                    if (!in_array($fileType, $allowedMimeTypes)) {
-                        $error = 'Main Image must be a JPG, PNG, or WEBP image.';
-                    } elseif ($fileSize > $maxFileSize) {
-                        $error = 'Main Image file size must be less than 5MB.';
+                    $val = rt_validate_image_upload($_FILES['main_image_file'], 5 * 1024 * 1024);
+                    if (!$val['ok']) {
+                        $error = 'Main Image error: ' . $val['error'];
                     } else {
-                        $newFileName = 'prod-' . $slug . '-' . time() . '.' . $fileExt;
+                        $fileTmp = $_FILES['main_image_file']['tmp_name'];
+                        $fileName = $_FILES['main_image_file']['name'];
+                        $newFileName = 'prod-' . $slug . '-' . time() . '.' . $val['ext'];
                         if (save_product_upload($fileTmp, $newFileName)) {
                             $imagePath = 'assets/products/' . $newFileName;
 
                             // Register in media table
                             try {
                                 $mediaStmt = $pdo->prepare("INSERT INTO media (filename, path, mime_type, size) VALUES (?, ?, ?, ?)");
-                                $mediaStmt->execute([$fileName, $imagePath, $fileType, $fileSize]);
+                                $mediaStmt->execute([$fileName, $imagePath, $val['mime'], $val['size']]);
                             } catch (Exception $e) {}
                         } else {
                             $error = 'Failed to save uploaded image.';
@@ -165,24 +158,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (empty($error) && isset($_FILES['gallery_files']) && is_array($_FILES['gallery_files']['name'])) {
                     $numFiles = count($_FILES['gallery_files']['name']);
                     for ($i = 0; $i < $numFiles; $i++) {
-                        if ($_FILES['gallery_files']['error'][$i] === UPLOAD_ERR_OK) {
-                            $gTmp = $_FILES['gallery_files']['tmp_name'][$i];
-                            $gName = $_FILES['gallery_files']['name'][$i];
-                            $gSize = $_FILES['gallery_files']['size'][$i];
-                            $gType = get_file_mime_type($gTmp, $gName);
-                            $gExt = strtolower(pathinfo($gName, PATHINFO_EXTENSION));
+                        if (($_FILES['gallery_files']['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+                            $fileEntry = [
+                                'name' => $_FILES['gallery_files']['name'][$i],
+                                'tmp_name' => $_FILES['gallery_files']['tmp_name'][$i],
+                                'size' => $_FILES['gallery_files']['size'][$i],
+                                'error' => $_FILES['gallery_files']['error'][$i],
+                            ];
+                            $gVal = rt_validate_image_upload($fileEntry, 5 * 1024 * 1024);
+                            if (!$gVal['ok']) {
+                                $error = 'Gallery image error: ' . $gVal['error'];
+                                break;
+                            }
+                            $newGalleryName = 'gallery-' . $slug . '-' . time() . '-' . rand(100, 999) . '.' . $gVal['ext'];
+                            if (save_product_upload($fileEntry['tmp_name'], $newGalleryName)) {
+                                $relGPath = 'assets/products/' . $newGalleryName;
+                                $galleryArray[] = $relGPath;
 
-                            if (in_array($gType, $allowedMimeTypes) && $gSize <= $maxFileSize) {
-                                $newGalleryName = 'gallery-' . $slug . '-' . time() . '-' . rand(100, 999) . '.' . $gExt;
-                                if (save_product_upload($gTmp, $newGalleryName)) {
-                                    $relGPath = 'assets/products/' . $newGalleryName;
-                                    $galleryArray[] = $relGPath;
-
-                                    try {
-                                        $mediaStmt = $pdo->prepare("INSERT INTO media (filename, path, mime_type, size) VALUES (?, ?, ?, ?)");
-                                        $mediaStmt->execute([$gName, $relGPath, $gType, $gSize]);
-                                    } catch (Exception $e) {}
-                                }
+                                try {
+                                    $mediaStmt = $pdo->prepare("INSERT INTO media (filename, path, mime_type, size) VALUES (?, ?, ?, ?)");
+                                    $mediaStmt->execute([$fileEntry['name'], $relGPath, $gVal['mime'], $gVal['size']]);
+                                } catch (Exception $e) {}
                             }
                         }
                     }
@@ -240,8 +236,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $galleryImages = json_decode($product['image_gallery'] ?: '[]', true) ?: [];
 $csrfToken = generate_csrf();
-$productNameSafe = htmlspecialchars($product['name'] ?? '');
-render_admin_header($isEdit ? "Edit: " . ($productNameSafe ?: 'Product') : "Create Product", "products");
+$productNameRaw = (string)($product['name'] ?? '');
+render_admin_header($isEdit ? "Edit: " . ($productNameRaw ?: 'Product') : "Create Product", "products");
 ?>
 
 <style>

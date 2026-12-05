@@ -23,6 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (!empty($name)) {
                 $slug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $name), '-'));
+                if ($slug === '') {
+                    $slug = 'category-' . time();
+                }
                 $check = $pdo->prepare("SELECT id FROM product_categories WHERE LOWER(name) = LOWER(?) OR slug = ?");
                 $check->execute([$name, $slug]);
                 if ($check->fetch()) {
@@ -30,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $ins = $pdo->prepare("INSERT INTO product_categories (name, slug, description, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW())");
                     $ins->execute([$name, $slug, $desc]);
+                    clear_catalog_cache();
                     $success = "Category '{$name}' created successfully!";
                 }
             } else {
@@ -49,22 +53,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if ($oldName) {
                     $newSlug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $newName), '-'));
-                    $upd = $pdo->prepare("UPDATE product_categories SET name = ?, slug = ?, description = ?, updated_at = NOW() WHERE id = ?");
-                    $upd->execute([$newName, $newSlug, $newDesc, $id]);
+                    if ($newSlug === '') {
+                        $newSlug = 'category-' . $id;
+                    }
+                    $dupCheck = $pdo->prepare("SELECT id FROM product_categories WHERE (LOWER(name) = LOWER(?) OR slug = ?) AND id != ?");
+                    $dupCheck->execute([$newName, $newSlug, $id]);
+                    if ($dupCheck->fetch()) {
+                        $error = "Category '{$newName}' already exists.";
+                    } else {
+                        try {
+                            $pdo->beginTransaction();
+                            $upd = $pdo->prepare("UPDATE product_categories SET name = ?, slug = ?, description = ?, updated_at = NOW() WHERE id = ?");
+                            $upd->execute([$newName, $newSlug, $newDesc, $id]);
 
-                    // Sync products
-                    $updProd = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
-                    $updProd->execute([$newName, $oldName]);
-                    clear_catalog_cache();
+                            $updProd = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
+                            $updProd->execute([$newName, $oldName]);
+                            $pdo->commit();
+                            clear_catalog_cache();
 
-                    $success = "Category updated to '{$newName}'.";
+                            $success = "Category updated to '{$newName}'.";
+                        } catch (Exception $e) {
+                            if ($pdo->inTransaction()) $pdo->rollBack();
+                            $error = 'Failed to update category.';
+                        }
+                    }
                 }
             }
         }
         // Delete
         elseif ($action === 'delete_category') {
             $id = (int)($_POST['category_id'] ?? 0);
-            $reassign = trim($_POST['reassign_to'] ?? 'Uncategorized');
+            $reassign = trim($_POST['reassign_to'] ?? 'Uncategorized') ?: 'Uncategorized';
 
             if ($id > 0) {
                 $getOld = $pdo->prepare("SELECT name FROM product_categories WHERE id = ?");
@@ -72,15 +91,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $oldName = $getOld->fetchColumn();
 
                 if ($oldName) {
-                    $del = $pdo->prepare("DELETE FROM product_categories WHERE id = ?");
-                    $del->execute([$id]);
+                    try {
+                        $pdo->beginTransaction();
+                        $del = $pdo->prepare("DELETE FROM product_categories WHERE id = ?");
+                        $del->execute([$id]);
 
-                    // Reassign products
-                    $reassignStmt = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
-                    $reassignStmt->execute([$reassign, $oldName]);
-                    clear_catalog_cache();
+                        $reassignStmt = $pdo->prepare("UPDATE products SET category = ? WHERE category = ?");
+                        $reassignStmt->execute([$reassign, $oldName]);
+                        $pdo->commit();
+                        clear_catalog_cache();
 
-                    $success = "Category '{$oldName}' removed. Products moved to '{$reassign}'.";
+                        $success = "Category '{$oldName}' removed. Products moved to '{$reassign}'.";
+                    } catch (Exception $e) {
+                        if ($pdo->inTransaction()) $pdo->rollBack();
+                        $error = 'Failed to delete category.';
+                    }
                 }
             }
         }
@@ -272,7 +297,7 @@ render_admin_header("Product Categories", "categories");
                                         </div>
                                     </td>
                                     <td style="text-align: center;">
-                                        <a href="products.php?category=<?php echo urlencode($cat['name']); ?>" class="status-badge" style="background: var(--bg-subtle); color: var(--gold-light); text-decoration: none; border: 1px solid var(--border-color); font-weight: 600;" title="View all products in <?php echo htmlspecialchars($cat['name']); ?>">
+                                        <a href="products.php?category=<?php echo urlencode($cat['name']); ?>" class="status-badge" style="background: var(--bg-subtle); color: var(--gold-text); text-decoration: none; border: 1px solid var(--border-color); font-weight: 600;" title="View all products in <?php echo htmlspecialchars($cat['name']); ?>">
                                             <?php echo (int)$cat['product_count']; ?> item<?php echo (int)$cat['product_count'] !== 1 ? 's' : ''; ?>
                                         </a>
                                     </td>
@@ -285,11 +310,11 @@ render_admin_header("Product Categories", "categories");
                                     </td>
                                     <td style="text-align: right;">
                                         <div style="display: flex; gap: 6px; justify-content: flex-end;">
-                                            <button type="button" class="btn btn-outline btn-sm" onclick="openRenameModal(<?php echo $cat['id']; ?>, '<?php echo htmlspecialchars($cat['name'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($cat['description'] ?? '', ENT_QUOTES); ?>')" title="Rename / Edit Category">
+                                            <button type="button" class="btn btn-outline btn-sm" onclick="openRenameModal(<?php echo (int)$cat['id']; ?>, <?php echo htmlspecialchars(json_encode((string)$cat['name']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode((string)($cat['description'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>)" title="Rename / Edit Category">
                                                 <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                                 Edit
                                             </button>
-                                            <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteCategory(<?php echo $cat['id']; ?>, '<?php echo htmlspecialchars($cat['name'], ENT_QUOTES); ?>', <?php echo (int)$cat['product_count']; ?>)" title="Delete Category">
+                                            <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteCategory(<?php echo (int)$cat['id']; ?>, <?php echo htmlspecialchars(json_encode((string)$cat['name']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo (int)$cat['product_count']; ?>)" title="Delete Category">
                                                 <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                             </button>
                                         </div>
@@ -421,10 +446,23 @@ render_admin_header("Product Categories", "categories");
     // Delete Modal
     function confirmDeleteCategory(id, name, count) {
         document.getElementById('deleteCategoryId').value = id;
-        const prompt = count > 0 
-            ? `Category "<strong>${name}</strong>" currently has <strong>${count}</strong> product(s) assigned. Deleting it will reassign them.`
-            : `Are you sure you want to delete the category "<strong>${name}</strong>"?`;
-        document.getElementById('deleteCategoryPromptText').innerHTML = prompt;
+        const promptEl = document.getElementById('deleteCategoryPromptText');
+        promptEl.textContent = '';
+        const strongName = document.createElement('strong');
+        strongName.textContent = name;
+        if (count > 0) {
+            promptEl.appendChild(document.createTextNode('Category "'));
+            promptEl.appendChild(strongName);
+            promptEl.appendChild(document.createTextNode('" currently has '));
+            const strongCnt = document.createElement('strong');
+            strongCnt.textContent = String(count);
+            promptEl.appendChild(strongCnt);
+            promptEl.appendChild(document.createTextNode(' product(s) assigned. Deleting it will reassign them.'));
+        } else {
+            promptEl.appendChild(document.createTextNode('Are you sure you want to delete the category "'));
+            promptEl.appendChild(strongName);
+            promptEl.appendChild(document.createTextNode('"?'));
+        }
 
         // Hide current category from reassign select
         const sel = document.getElementById('reassignCategorySelect');

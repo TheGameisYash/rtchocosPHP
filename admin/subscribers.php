@@ -18,10 +18,10 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     try {
         $stmt = $pdo->query("SELECT email, created_at FROM subscribers ORDER BY created_at DESC");
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            fputcsv($output, [$row['email'], $row['created_at']]);
+            fputcsv($output, [rt_csv_safe($row['email']), rt_csv_safe($row['created_at'])]);
         }
     } catch (Exception $e) {
-        fputcsv($output, ['Error exporting data: ' . $e->getMessage()]);
+        fputcsv($output, ['Error exporting subscribers list.']);
     }
     
     fclose($output);
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $success = 'Subscriber removed successfully.';
                 }
             } elseif ($action === 'bulk_delete') {
-                $ids = $_POST['subscriber_ids'] ?? [];
+                $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['subscriber_ids'] ?? [])), fn($id) => $id > 0)));
                 if (!empty($ids)) {
                     $placeholders = implode(',', array_fill(0, count($ids), '?'));
                     $stmt = $pdo->prepare("DELETE FROM subscribers WHERE id IN ($placeholders)");
@@ -54,37 +54,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             } elseif ($action === 'import_csv') {
                 if (isset($_FILES['csv_file']) && $_FILES['csv_file']['error'] === UPLOAD_ERR_OK) {
-                    $fileTmpPath = $_FILES['csv_file']['tmp_name'];
-                    $file = fopen($fileTmpPath, 'r');
-                    if ($file) {
-                        $header = fgetcsv($file); // skip header row
-                        $imported = 0;
-                        $skipped = 0;
-                        while (($row = fgetcsv($file)) !== false) {
-                            $emailCandidate = '';
-                            foreach ($row as $col) {
-                                $col = trim($col);
-                                if (filter_var($col, FILTER_VALIDATE_EMAIL)) {
-                                    $emailCandidate = $col;
-                                    break;
-                                }
-                            }
-                            if ($emailCandidate) {
-                                $stmt = $pdo->prepare("SELECT COUNT(*) FROM subscribers WHERE email = ?");
-                                $stmt->execute([$emailCandidate]);
-                                if ($stmt->fetchColumn() == 0) {
-                                    $stmt = $pdo->prepare("INSERT INTO subscribers (email) VALUES (?)");
-                                    $stmt->execute([$emailCandidate]);
-                                    $imported++;
-                                } else {
-                                    $skipped++;
-                                }
-                            }
-                        }
-                        fclose($file);
-                        $success = "CSV imported successfully. Imported: $imported, Skipped: $skipped.";
+                    $csvName = (string)($_FILES['csv_file']['name'] ?? '');
+                    $csvExt = strtolower(pathinfo($csvName, PATHINFO_EXTENSION));
+                    $csvSize = (int)($_FILES['csv_file']['size'] ?? 0);
+                    if ($csvExt !== 'csv' || $csvSize <= 0 || $csvSize > 2 * 1024 * 1024) {
+                        $error = 'Please upload a valid .csv file smaller than 2MB.';
                     } else {
-                        $error = 'Failed to open CSV file.';
+                        $fileTmpPath = $_FILES['csv_file']['tmp_name'];
+                        $file = fopen($fileTmpPath, 'r');
+                        if ($file) {
+                            $imported = 0;
+                            $skipped = 0;
+                            $rowNum = 0;
+                            while (($row = fgetcsv($file)) !== false) {
+                                $rowNum++;
+                                $emailCandidate = '';
+                                foreach ($row as $col) {
+                                    $col = trim((string)$col);
+                                    if (filter_var($col, FILTER_VALIDATE_EMAIL)) {
+                                        $emailCandidate = $col;
+                                        break;
+                                    }
+                                }
+                                if ($rowNum === 1 && $emailCandidate === '') {
+                                    continue; // Header row
+                                }
+                                if ($emailCandidate !== '') {
+                                    $stmt = $pdo->prepare("SELECT COUNT(*) FROM subscribers WHERE email = ?");
+                                    $stmt->execute([$emailCandidate]);
+                                    if ($stmt->fetchColumn() == 0) {
+                                        $stmt = $pdo->prepare("INSERT INTO subscribers (email) VALUES (?)");
+                                        $stmt->execute([$emailCandidate]);
+                                        $imported++;
+                                    } else {
+                                        $skipped++;
+                                    }
+                                }
+                            }
+                            fclose($file);
+                            $success = "CSV imported successfully. Imported: $imported, Skipped: $skipped.";
+                        } else {
+                            $error = 'Failed to open CSV file.';
+                        }
                     }
                 } else {
                     $error = 'Please select a valid CSV file to upload.';
@@ -150,8 +161,8 @@ try {
     $stmt = $pdo->query("SELECT DATE_FORMAT(created_at, '%b %Y') as month, COUNT(*) as count FROM subscribers GROUP BY month ORDER BY MIN(created_at) ASC LIMIT 6");
     $chartData = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Fetch BCC email list for "Email All"
-    $allEmails = $pdo->query("SELECT email FROM subscribers")->fetchAll(PDO::FETCH_COLUMN);
+    // Fetch BCC email list for "Email All" (capped at 50 for safe mailto URL length)
+    $allEmails = $pdo->query("SELECT email FROM subscribers ORDER BY created_at DESC LIMIT 50")->fetchAll(PDO::FETCH_COLUMN);
     $bccList = implode(',', $allEmails);
 
 } catch (Exception $e) {
@@ -221,7 +232,7 @@ render_admin_header("Newsletter Subscribers", "subscribers");
                                 <td><strong><?php echo htmlspecialchars($sub['email']); ?></strong></td>
                                 <td><?php echo date('M d, Y \a\t H:i', strtotime($sub['created_at'])); ?></td>
                                 <td style="text-align: right;">
-                                    <form action="subscribers.php" method="POST" onsubmit="return confirm('Remove subscriber: <?php echo htmlspecialchars($sub['email']); ?>?');" style="display:inline-block;">
+                                    <form action="subscribers.php" method="POST" onsubmit="return confirm(<?php echo htmlspecialchars(json_encode('Remove subscriber: ' . ($sub['email'] ?? '') . '?'), ENT_QUOTES, 'UTF-8'); ?>);" style="display:inline-block;">
                                         <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="subscriber_id" value="<?php echo $sub['id']; ?>">

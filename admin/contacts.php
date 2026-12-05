@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute([$msgId]);
                 $success = 'Message status updated.';
             } elseif ($action === 'bulk_delete') {
-                $ids = $_POST['message_ids'] ?? [];
+                $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['message_ids'] ?? [])), fn($id) => $id > 0)));
                 if (!empty($ids)) {
                     $placeholders = implode(',', array_fill(0, count($ids), '?'));
                     $stmt = $pdo->prepare("DELETE FROM contacts WHERE id IN ($placeholders)");
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $success = 'Selected messages deleted successfully.';
                 }
             } elseif ($action === 'bulk_read') {
-                $ids = $_POST['message_ids'] ?? [];
+                $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['message_ids'] ?? [])), fn($id) => $id > 0)));
                 if (!empty($ids)) {
                     $placeholders = implode(',', array_fill(0, count($ids), '?'));
                     $stmt = $pdo->prepare("UPDATE contacts SET is_read = 1 WHERE id IN ($placeholders)");
@@ -98,6 +98,7 @@ if (!empty($whereClauses)) {
     $whereSql = "WHERE " . implode(" AND ", $whereClauses);
 }
 
+$dbFailed = false;
 try {
     $stmt = $pdo->prepare("SELECT * FROM contacts $whereSql ORDER BY created_at DESC LIMIT 150");
     $stmt->execute($params);
@@ -120,11 +121,12 @@ try {
         $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $ex) {
         $messages = [];
+        $dbFailed = true;
     }
 }
 
-// Fallback CSV parser if database returns 0 messages
-if (empty($messages)) {
+// Fallback CSV parser ONLY when database table is unavailable (not when filters return empty)
+if ($dbFailed && empty($messages) && $search === '' && $filter === 'all') {
     $rootDir = dirname(__DIR__);
     $csvFile = $rootDir . '/data/contact_messages.csv';
     if (file_exists($csvFile)) {
@@ -300,7 +302,7 @@ render_admin_header("Contact Inbox", "contacts");
 
 <!-- Print database contacts array as JS JSON object -->
 <script>
-    const contactsData = <?php echo json_encode($messages); ?>;
+    const contactsData = <?php echo json_encode($messages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 </script>
 
 <script>
@@ -368,20 +370,20 @@ render_admin_header("Contact Inbox", "contacts");
             if (data.success) {
                 listItem.classList.remove('unread');
                 
-                // Dynamically decrement notification counts in header and sidebar if present
-                const sideMsgUnreadBadge = document.querySelector('nav.sidebar-nav a[href="contacts.php"] .status-badge');
+                // Dynamically decrement notification counts without removing badge nodes (preserves live pulse updates)
+                const sideMsgUnreadBadge = document.getElementById('sidebarMessagesBadge');
                 if (sideMsgUnreadBadge) {
-                    let count = parseInt(sideMsgUnreadBadge.innerText) - 1;
-                    if (count > 0) {
-                        sideMsgUnreadBadge.innerText = count;
-                    } else {
-                        sideMsgUnreadBadge.parentNode.removeChild(sideMsgUnreadBadge);
-                    }
+                    let count = Math.max(0, (parseInt(sideMsgUnreadBadge.textContent, 10) || 0) - 1);
+                    sideMsgUnreadBadge.textContent = count;
+                    sideMsgUnreadBadge.style.display = count > 0 ? '' : 'none';
                 }
                 
-                const bellBadge = document.querySelector('#notifBell .badge-dot');
-                if (bellBadge && !document.querySelector('nav.sidebar-nav a[href="contacts.php"] .status-badge')) {
-                    bellBadge.parentNode.removeChild(bellBadge);
+                const bellBadge = document.getElementById('notifBellDot');
+                const ordersBadge = document.getElementById('sidebarOrdersBadge');
+                const remainingMsgs = sideMsgUnreadBadge ? (parseInt(sideMsgUnreadBadge.textContent, 10) || 0) : 0;
+                const remainingOrders = ordersBadge ? (parseInt(ordersBadge.textContent, 10) || 0) : 0;
+                if (bellBadge && remainingMsgs === 0 && remainingOrders === 0) {
+                    bellBadge.style.display = 'none';
                 }
             }
         })

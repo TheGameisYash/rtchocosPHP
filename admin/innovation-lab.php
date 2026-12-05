@@ -41,22 +41,42 @@ function ensure_lab_columns($pdo) {
 }
 ensure_lab_columns($pdo);
 
-// Helper: Handle file upload if present
+// Helper: Handle file upload safely using shared image validator
 if (!function_exists('handle_lab_image_upload')) {
 function handle_lab_image_upload($fileKey) {
     if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === UPLOAD_ERR_OK) {
-        $tmp = $_FILES[$fileKey]['tmp_name'];
-        $name = $_FILES[$fileKey]['name'];
-        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-        if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
-            require_once dirname(__DIR__) . '/includes/storage/lab-uploads.php';
-            $destName = 'lab-' . time() . '-' . rand(100, 999) . '.' . $ext;
-            if (save_lab_upload($tmp, $destName)) {
-                return 'assets/images/' . $destName;
-            }
+        $val = rt_validate_image_upload($_FILES[$fileKey], 5 * 1024 * 1024);
+        if (!$val['ok']) {
+            return null;
+        }
+        require_once dirname(__DIR__) . '/includes/storage/lab-uploads.php';
+        $destName = 'lab-' . time() . '-' . rand(100, 999) . '.' . $val['ext'];
+        if (save_lab_upload($_FILES[$fileKey]['tmp_name'], $destName)) {
+            return 'assets/images/' . $destName;
         }
     }
     return null;
+}
+}
+
+if (!function_exists('rt_cleanup_unused_lab_image')) {
+function rt_cleanup_unused_lab_image(PDO $pdo, string $imgPath): void {
+    $imgPath = trim($imgPath);
+    if ($imgPath === '' || !preg_match('#^assets/images/(?:lab|exp|failed-batch|ingredient)-#', $imgPath)) {
+        return;
+    }
+    try {
+        $c1 = $pdo->prepare("SELECT COUNT(*) FROM lab_experiments WHERE image_path = ?");
+        $c1->execute([$imgPath]);
+        $c2 = $pdo->prepare("SELECT COUNT(*) FROM lab_failed_batches WHERE image_path = ?");
+        $c2->execute([$imgPath]);
+        $c3 = $pdo->prepare("SELECT COUNT(*) FROM lab_ingredient_categories WHERE image_path = ?");
+        $c3->execute([$imgPath]);
+        if ((int)$c1->fetchColumn() === 0 && (int)$c2->fetchColumn() === 0 && (int)$c3->fetchColumn() === 0) {
+            require_once dirname(__DIR__) . '/includes/storage/lab-uploads.php';
+            delete_lab_image_file($imgPath);
+        }
+    } catch (Exception $e) {}
 }
 }
 
@@ -198,8 +218,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $activeTab = 'experiments';
                 $id = (int)($_POST['experiment_id'] ?? 0);
                 if ($id > 0) {
+                    $imgStmt = $pdo->prepare("SELECT image_path FROM lab_experiments WHERE id = ?");
+                    $imgStmt->execute([$id]);
+                    $oldImg = (string)($imgStmt->fetchColumn() ?: '');
+
                     $stmt = $pdo->prepare("DELETE FROM lab_experiments WHERE id = ?");
                     $stmt->execute([$id]);
+                    if ($oldImg !== '') rt_cleanup_unused_lab_image($pdo, $oldImg);
                     $success = "Experiment removed successfully.";
                 }
             } elseif ($action === 'toggle_experiment') {
@@ -282,18 +307,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $activeTab = 'failed-batches';
                 $id = (int)($_POST['failed_id'] ?? 0);
                 if ($id > 0) {
+                    $imgStmt = $pdo->prepare("SELECT image_path FROM lab_failed_batches WHERE id = ?");
+                    $imgStmt->execute([$id]);
+                    $oldImg = (string)($imgStmt->fetchColumn() ?: '');
+
                     $stmt = $pdo->prepare("DELETE FROM lab_failed_batches WHERE id = ?");
                     $stmt->execute([$id]);
+                    if ($oldImg !== '') rt_cleanup_unused_lab_image($pdo, $oldImg);
                     $success = "Failed batch case study deleted.";
                 }
             } elseif ($action === 'set_featured_failed_batch') {
                 $activeTab = 'failed-batches';
                 $id = (int)($_POST['failed_id'] ?? 0);
                 if ($id > 0) {
-                    $pdo->exec("UPDATE lab_failed_batches SET is_featured = 0");
-                    $stmt = $pdo->prepare("UPDATE lab_failed_batches SET is_featured = 1 WHERE id = ?");
-                    $stmt->execute([$id]);
-                    $success = "Featured failed batch updated!";
+                    $pdo->beginTransaction();
+                    try {
+                        $pdo->exec("UPDATE lab_failed_batches SET is_featured = 0");
+                        $stmt = $pdo->prepare("UPDATE lab_failed_batches SET is_featured = 1 WHERE id = ?");
+                        $stmt->execute([$id]);
+                        $pdo->commit();
+                        $success = "Featured failed batch updated!";
+                    } catch (Exception $e) {
+                        if ($pdo->inTransaction()) $pdo->rollBack();
+                        throw $e;
+                    }
                 }
             }
 
@@ -384,8 +421,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $activeTab = 'ingredients';
                 $id = (int)($_POST['ing_id'] ?? 0);
                 if ($id > 0) {
+                    $imgStmt = $pdo->prepare("SELECT image_path FROM lab_ingredient_categories WHERE id = ?");
+                    $imgStmt->execute([$id]);
+                    $oldImg = (string)($imgStmt->fetchColumn() ?: '');
+
                     $stmt = $pdo->prepare("DELETE FROM lab_ingredient_categories WHERE id = ?");
                     $stmt->execute([$id]);
+                    if ($oldImg !== '') rt_cleanup_unused_lab_image($pdo, $oldImg);
                     $success = "Ingredient category deleted.";
                 }
             }

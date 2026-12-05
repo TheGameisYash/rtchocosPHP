@@ -154,11 +154,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         $imgRow = $pdo->prepare("SELECT image FROM workshops WHERE id = ?");
                         $imgRow->execute([$wsId]);
                         $imgPath = $imgRow->fetchColumn();
-                        if ($imgPath && strpos($imgPath, 'assets/workshops/') === 0) {
-                            delete_workshop_image_file($imgPath);
-                        }
+
+                        $pdo->beginTransaction();
                         $pdo->prepare("DELETE FROM workshop_bookings WHERE workshop_id = ? AND booking_type = 'waitlist'")->execute([$wsId]);
                         $pdo->prepare("DELETE FROM workshops WHERE id = ?")->execute([$wsId]);
+                        $pdo->commit();
+
+                        if ($imgPath && strpos($imgPath, 'assets/workshops/') === 0) {
+                            $refChk = $pdo->prepare("SELECT COUNT(*) FROM workshops WHERE image = ?");
+                            $refChk->execute([$imgPath]);
+                            if ((int)$refChk->fetchColumn() === 0) {
+                                delete_workshop_image_file($imgPath);
+                            }
+                        }
                         $success = 'Workshop deleted successfully.';
                     }
                 }

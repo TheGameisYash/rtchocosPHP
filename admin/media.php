@@ -17,20 +17,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             if ($action === 'upload_media') {
                 if (isset($_FILES['media_file']) && $_FILES['media_file']['error'] === UPLOAD_ERR_OK) {
-                    $fileTmpPath = $_FILES['media_file']['tmp_name'];
-                    $fileName = $_FILES['media_file']['name'];
-                    $fileSize = $_FILES['media_file']['size'];
-                    $fileType = get_file_mime_type($fileTmpPath, $fileName);
-                    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-
-                    $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
-                    $maxFileSize = 5 * 1024 * 1024; // 5MB
-
-                    if (!in_array($fileType, $allowedMimeTypes)) {
-                        $error = 'Only JPG, PNG, and WEBP images are allowed.';
-                    } elseif ($fileSize > $maxFileSize) {
-                        $error = 'File size must be less than 5MB.';
+                    $val = rt_validate_image_upload($_FILES['media_file'], 5 * 1024 * 1024);
+                    if (!$val['ok']) {
+                        $error = $val['error'];
                     } else {
+                        $fileTmpPath = $_FILES['media_file']['tmp_name'];
+                        $fileName = $_FILES['media_file']['name'];
+                        $fileSize = $val['size'];
+                        $fileType = $val['mime'];
+                        $fileExtension = $val['ext'];
+
                         $blogsDir = get_blog_uploads_dir();
                         if (!file_exists($blogsDir)) {
                             mkdir($blogsDir, 0755, true);
@@ -64,8 +60,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $path = $stmt->fetchColumn();
 
                     if ($path) {
-                        // Delete file
-                        delete_blog_image_file($path);
+                        if (strpos($path, 'assets/products/') === 0) {
+                            require_once dirname(__DIR__) . '/includes/storage/product-uploads.php';
+                            delete_product_image_file($path);
+                        } elseif (strpos($path, 'assets/workshops/') === 0) {
+                            require_once dirname(__DIR__) . '/includes/storage/workshop-uploads.php';
+                            delete_workshop_image_file($path);
+                        } elseif (strpos($path, 'assets/images/') === 0) {
+                            require_once dirname(__DIR__) . '/includes/storage/lab-uploads.php';
+                            delete_lab_image_file($path);
+                        } else {
+                            delete_blog_image_file($path);
+                        }
                         
                         // Delete DB entry
                         $stmt = $pdo->prepare("DELETE FROM media WHERE id = ?");

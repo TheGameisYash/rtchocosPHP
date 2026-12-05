@@ -116,20 +116,15 @@ if (!function_exists('rt_handle_lab_editor_ajax')) {
 
             require_once dirname(__DIR__, 2) . '/includes/storage/lab-uploads.php';
 
+            $val = rt_validate_image_upload($_FILES['inline_image'], 5 * 1024 * 1024);
+            if (!$val['ok']) {
+                echo json_encode(['success' => false, 'message' => $val['error']]);
+                exit;
+            }
             $fileTmpPath = $_FILES['inline_image']['tmp_name'];
-            $fileName = $_FILES['inline_image']['name'];
-            $fileSize = $_FILES['inline_image']['size'];
-            $fileType = get_file_mime_type($fileTmpPath, $fileName);
-            $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-
-            if (!in_array($fileType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-                echo json_encode(['success' => false, 'message' => 'Image must be JPG, PNG or WEBP.']);
-                exit;
-            }
-            if ($fileSize > 5 * 1024 * 1024) {
-                echo json_encode(['success' => false, 'message' => 'Image size must be less than 5MB.']);
-                exit;
-            }
+            $fileType = $val['mime'];
+            $fileSize = $val['size'];
+            $fileExtension = $val['ext'];
 
             $newFileName = $prefix . time() . '-' . rand(1000, 9999) . '.' . $fileExtension;
             if (save_lab_upload($fileTmpPath, $newFileName)) {

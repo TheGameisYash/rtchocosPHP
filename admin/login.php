@@ -17,13 +17,13 @@ if (isset($_GET['error']) && $_GET['error'] === 'lockdown') {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = $_POST['csrf_token'] ?? '';
+    $username = trim($_POST['username'] ?? '');
     if (!verify_csrf_token($token)) {
         $error = 'Invalid session request. Please refresh and try again.';
-    } elseif (is_login_locked()) {
-        $lockout_left = ceil(($_SESSION['login_locked_until'] - time()) / 60);
+    } elseif (is_login_locked($username)) {
+        $lockout_left = max(1, (int)ceil((($_SESSION['login_locked_until'] ?? time()) - time()) / 60));
         $error = "Too many failed login attempts. Locked out. Please try again in {$lockout_left} minutes.";
     } else {
-        $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
 
         if (empty($username) || empty($password)) {
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $error = 'Access Revoked: This administrator account has been suspended by Developer Master Control.';
                     } else {
                         // Success!
-                        reset_failed_logins();
+                        reset_failed_logins($username);
                         session_regenerate_id(true);
                         $_SESSION['admin_logged_in'] = true;
                         $_SESSION['admin_user'] = $admin['username'];
@@ -48,16 +48,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         
                         // Handle remember me cookie if checked (1 week duration)
                         if (isset($_POST['remember_me'])) {
-                            setcookie('admin_remember', $admin['username'], time() + (86400 * 7), '/');
+                            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                                || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+                            setcookie('admin_remember', $admin['username'], [
+                                'expires' => time() + (86400 * 7),
+                                'path' => '/',
+                                'secure' => $isHttps,
+                                'httponly' => true,
+                                'samesite' => 'Lax'
+                            ]);
                         }
                         
                         header('Location: /admin/dashboard.php');
                         exit;
                     }
                 } else {
-                    record_failed_login();
+                    record_failed_login($username);
                     $error = 'Invalid username or password.';
-                    if (is_login_locked()) {
+                    if (is_login_locked($username)) {
                         $error = 'Too many failed login attempts. You are now locked out for 15 minutes.';
                     }
                 }

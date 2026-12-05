@@ -27,24 +27,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'uploa
         mkdir($blogsDir, 0755, true);
     }
     
+    $val = rt_validate_image_upload($_FILES['inline_image'], 5 * 1024 * 1024);
+    if (!$val['ok']) {
+        echo json_encode(['success' => false, 'message' => $val['error']]);
+        exit;
+    }
+
     $fileTmpPath = $_FILES['inline_image']['tmp_name'];
-    $fileName = $_FILES['inline_image']['name'];
-    $fileSize = $_FILES['inline_image']['size'];
-    $fileType = get_file_mime_type($fileTmpPath, $fileName);
-    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-    
-    $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    $maxFileSize = 5 * 1024 * 1024; // 5MB
-    
-    if (!in_array($fileType, $allowedMimeTypes)) {
-        echo json_encode(['success' => false, 'message' => 'Image must be JPG, PNG or WEBP.']);
-        exit;
-    }
-    
-    if ($fileSize > $maxFileSize) {
-        echo json_encode(['success' => false, 'message' => 'Image size must be less than 5MB.']);
-        exit;
-    }
+    $fileSize = $val['size'];
+    $fileType = $val['mime'];
+    $fileExtension = $val['ext'];
     
     $newFileName = 'inline-' . time() . '-' . rand(1000, 9999) . '.' . $fileExtension;
     
@@ -233,33 +225,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $imagePath = $post['image_path'];
                 $thumbnailPath = $post['thumbnail_path'];
-
-                $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
-                $maxFileSize = 5 * 1024 * 1024; // 5MB
+                $oldPathsToCheck = [];
 
                 // Header Image Upload
                 if (isset($_FILES['header_image']) && $_FILES['header_image']['error'] === UPLOAD_ERR_OK) {
-                    $fileTmpPath = $_FILES['header_image']['tmp_name'];
-                    $fileName = $_FILES['header_image']['name'];
-                    $fileSize = $_FILES['header_image']['size'];
-                    $fileType = get_file_mime_type($fileTmpPath, $fileName);
-                    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-
-                    if (!in_array($fileType, $allowedMimeTypes)) {
-                        $error = 'Header Image must be JPG, PNG or WEBP.';
-                    } elseif ($fileSize > $maxFileSize) {
-                        $error = 'Header Image file size must be less than 5MB.';
+                    $val = rt_validate_image_upload($_FILES['header_image'], 5 * 1024 * 1024);
+                    if (!$val['ok']) {
+                        $error = 'Header Image error: ' . $val['error'];
                     } else {
-                        if (!empty($imagePath) && strpos($imagePath, 'assets/blogs/') === 0) {
-                            delete_blog_image_file($imagePath);
-                        }
-                        $newFileName = $slug . '-header-' . time() . '.' . $fileExtension;
+                        $fileTmpPath = $_FILES['header_image']['tmp_name'];
+                        $newFileName = $slug . '-header-' . time() . '.' . $val['ext'];
                         if (save_blog_upload($fileTmpPath, $newFileName)) {
+                            if (!empty($imagePath) && strpos($imagePath, 'assets/blogs/') === 0) {
+                                $oldPathsToCheck[] = $imagePath;
+                            }
                             $imagePath = 'assets/blogs/' . $newFileName;
                             
                             // Insert to media library
                             $stmt = $pdo->prepare("INSERT INTO media (filename, path, mime_type, size) VALUES (?, ?, ?, ?)");
-                            $stmt->execute([$newFileName, $imagePath, $fileType, $fileSize]);
+                            $stmt->execute([$newFileName, $imagePath, $val['mime'], $val['size']]);
                         } else {
                             $error = 'Failed to save Header Image.';
                         }
@@ -268,27 +252,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 // Thumbnail Image Upload
                 if (empty($error) && isset($_FILES['thumbnail_image']) && $_FILES['thumbnail_image']['error'] === UPLOAD_ERR_OK) {
-                    $fileTmpPath = $_FILES['thumbnail_image']['tmp_name'];
-                    $fileName = $_FILES['thumbnail_image']['name'];
-                    $fileSize = $_FILES['thumbnail_image']['size'];
-                    $fileType = get_file_mime_type($fileTmpPath, $fileName);
-                    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-
-                    if (!in_array($fileType, $allowedMimeTypes)) {
-                        $error = 'Thumbnail Image must be JPG, PNG or WEBP.';
-                    } elseif ($fileSize > $maxFileSize) {
-                        $error = 'Thumbnail Image file size must be less than 5MB.';
+                    $val = rt_validate_image_upload($_FILES['thumbnail_image'], 5 * 1024 * 1024);
+                    if (!$val['ok']) {
+                        $error = 'Thumbnail Image error: ' . $val['error'];
                     } else {
-                        if (!empty($thumbnailPath) && strpos($thumbnailPath, 'assets/blogs/') === 0) {
-                            delete_blog_image_file($thumbnailPath);
-                        }
-                        $newFileName = $slug . '-thumb-' . time() . '.' . $fileExtension;
+                        $fileTmpPath = $_FILES['thumbnail_image']['tmp_name'];
+                        $newFileName = $slug . '-thumb-' . time() . '.' . $val['ext'];
                         if (save_blog_upload($fileTmpPath, $newFileName, 'thumbnails')) {
+                            if (!empty($thumbnailPath) && strpos($thumbnailPath, 'assets/blogs/') === 0) {
+                                $oldPathsToCheck[] = $thumbnailPath;
+                            }
                             $thumbnailPath = 'assets/blogs/thumbnails/' . $newFileName;
                             
                             // Insert to media library
                             $stmt = $pdo->prepare("INSERT INTO media (filename, path, mime_type, size) VALUES (?, ?, ?, ?)");
-                            $stmt->execute([$newFileName, $thumbnailPath, $fileType, $fileSize]);
+                            $stmt->execute([$newFileName, $thumbnailPath, $val['mime'], $val['size']]);
                         } else {
                             $error = 'Failed to save Thumbnail Image.';
                         }
@@ -366,6 +344,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
 
                     $pdo->commit();
+
+                    // Safely remove replaced header/thumbnail files only if no post still references them
+                    foreach (array_unique($oldPathsToCheck) as $oldP) {
+                        if ($oldP === $imagePath || $oldP === $thumbnailPath) continue;
+                        $refStmt = $pdo->prepare("SELECT COUNT(*) FROM blogs WHERE image_path = ? OR thumbnail_path = ?");
+                        $refStmt->execute([$oldP, $oldP]);
+                        if ((int)$refStmt->fetchColumn() === 0) {
+                            delete_blog_image_file($oldP);
+                        }
+                    }
 
                     // Clear blog cache so frontend reflects changes instantly
                     clear_blog_cache($slug);

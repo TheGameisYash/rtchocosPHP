@@ -152,12 +152,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $delStmt->execute([$productId]);
                         clear_catalog_cache();
 
-                        // Clean up main image only if no other product shares it
-                        if (!empty($prod['image_main']) && strpos($prod['image_main'], 'assets/products/') === 0) {
-                            $checkImg = $pdo->prepare("SELECT COUNT(*) FROM products WHERE image_main = ?");
-                            $checkImg->execute([$prod['image_main']]);
-                            if ((int)$checkImg->fetchColumn() === 0) {
-                                delete_product_image_file($prod['image_main']);
+                        $pathsToCheck = [];
+                        if (!empty($prod['image_main'])) {
+                            $pathsToCheck[] = $prod['image_main'];
+                        }
+                        $gal = json_decode($prod['image_gallery'] ?? '[]', true);
+                        if (is_array($gal)) {
+                            foreach ($gal as $gp) {
+                                if (is_string($gp) && $gp !== '') $pathsToCheck[] = $gp;
+                            }
+                        }
+                        foreach (array_unique($pathsToCheck) as $imgRel) {
+                            if (strpos($imgRel, 'assets/products/') === 0) {
+                                $checkImg = $pdo->prepare("SELECT COUNT(*) FROM products WHERE image_main = ? OR image_gallery LIKE ?");
+                                $checkImg->execute([$imgRel, '%' . $imgRel . '%']);
+                                if ((int)$checkImg->fetchColumn() === 0) {
+                                    delete_product_image_file($imgRel);
+                                }
                             }
                         }
 
@@ -188,10 +199,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt->execute($sanitizedIds);
                         $success = count($sanitizedIds) . ' products deactivated.';
                     } elseif ($bulkType === 'bulk_delete') {
-                        // Delete products
-                        $stmt = $pdo->prepare("DELETE FROM products WHERE id IN ($placeholders)");
-                        $stmt->execute($sanitizedIds);
-                        $success = count($sanitizedIds) . ' products deleted.';
+                        $sanitizedIds = array_values(array_unique(array_filter($sanitizedIds, fn($id) => $id > 0)));
+                        if (!empty($sanitizedIds)) {
+                            $bPlaceholders = implode(',', array_fill(0, count($sanitizedIds), '?'));
+                            $fetchStmt = $pdo->prepare("SELECT image_main, image_gallery FROM products WHERE id IN ($bPlaceholders)");
+                            $fetchStmt->execute($sanitizedIds);
+                            $deletedProds = $fetchStmt->fetchAll(PDO::FETCH_ASSOC);
+
+                            $stmt = $pdo->prepare("DELETE FROM products WHERE id IN ($bPlaceholders)");
+                            $stmt->execute($sanitizedIds);
+
+                            $pathsToCheck = [];
+                            foreach ($deletedProds as $dp) {
+                                if (!empty($dp['image_main'])) $pathsToCheck[] = $dp['image_main'];
+                                $gal = json_decode($dp['image_gallery'] ?? '[]', true);
+                                if (is_array($gal)) {
+                                    foreach ($gal as $gp) {
+                                        if (is_string($gp) && $gp !== '') $pathsToCheck[] = $gp;
+                                    }
+                                }
+                            }
+                            foreach (array_unique($pathsToCheck) as $imgRel) {
+                                if (strpos($imgRel, 'assets/products/') === 0) {
+                                    $checkImg = $pdo->prepare("SELECT COUNT(*) FROM products WHERE image_main = ? OR image_gallery LIKE ?");
+                                    $checkImg->execute([$imgRel, '%' . $imgRel . '%']);
+                                    if ((int)$checkImg->fetchColumn() === 0) {
+                                        delete_product_image_file($imgRel);
+                                    }
+                                }
+                            }
+                            $success = count($sanitizedIds) . ' products deleted.';
+                        }
                     }
                     clear_catalog_cache();
                 }
@@ -1091,29 +1129,66 @@ render_admin_header("Product Catalog", "products");
 
     function renderModalCategoriesList(cats) {
         const list = document.getElementById('modalCategoriesList');
+        list.innerHTML = '';
         if (!cats || cats.length === 0) {
-            list.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-light);">No categories found. Add one above!</div>';
+            const empty = document.createElement('div');
+            empty.style.cssText = 'padding: 20px; text-align: center; color: var(--text-light);';
+            empty.textContent = 'No categories found. Add one above!';
+            list.appendChild(empty);
             return;
         }
 
-        let html = '<div style="display: flex; flex-direction: column; divide-y: 1px solid var(--border-color);">';
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display: flex; flex-direction: column;';
         cats.forEach(c => {
-            html += `
-                <div class="cat-modal-item" data-name="${(c.name || '').toLowerCase()}" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border-color); background: var(--bg-card);">
-                    <div>
-                        <span style="font-weight: 600; font-size: 13.5px; color: var(--text-main);">${escapeHtml(c.name)}</span>
-                        <span style="font-size: 11px; color: var(--text-light); margin-left: 6px; font-family: monospace;">/${escapeHtml(c.slug)}</span>
-                        <span class="status-badge" style="background: var(--bg-subtle); color: var(--gold-light); font-size: 10.5px; margin-left: 8px; padding: 2px 7px;">${c.product_count} items</span>
-                    </div>
-                    <div style="display: flex; gap: 6px;">
-                        <button type="button" class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: 11.5px;" onclick="promptRenameCategory(${c.id}, '${escapeHtml(c.name)}')">Rename</button>
-                        <button type="button" class="btn btn-danger btn-sm" style="padding: 3px 8px; font-size: 11.5px;" onclick="promptDeleteCategory(${c.id}, '${escapeHtml(c.name)}', ${c.product_count})">Delete</button>
-                    </div>
-                </div>
-            `;
+            const row = document.createElement('div');
+            row.className = 'cat-modal-item';
+            row.setAttribute('data-name', (c.name || '').toLowerCase());
+            row.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border-color); background: var(--bg-card);';
+
+            const left = document.createElement('div');
+            const nameSpan = document.createElement('span');
+            nameSpan.style.cssText = 'font-weight: 600; font-size: 13.5px; color: var(--text-main);';
+            nameSpan.textContent = c.name || '';
+
+            const slugSpan = document.createElement('span');
+            slugSpan.style.cssText = 'font-size: 11px; color: var(--text-light); margin-left: 6px; font-family: monospace;';
+            slugSpan.textContent = '/' + (c.slug || '');
+
+            const countSpan = document.createElement('span');
+            countSpan.className = 'status-badge';
+            countSpan.style.cssText = 'background: var(--bg-subtle); color: var(--gold-text); font-size: 10.5px; margin-left: 8px; padding: 2px 7px;';
+            countSpan.textContent = (c.product_count || 0) + ' items';
+
+            left.appendChild(nameSpan);
+            left.appendChild(slugSpan);
+            left.appendChild(countSpan);
+
+            const actions = document.createElement('div');
+            actions.style.cssText = 'display: flex; gap: 6px;';
+
+            const renameBtn = document.createElement('button');
+            renameBtn.type = 'button';
+            renameBtn.className = 'btn btn-outline btn-sm';
+            renameBtn.style.cssText = 'padding: 3px 8px; font-size: 11.5px;';
+            renameBtn.textContent = 'Rename';
+            renameBtn.addEventListener('click', () => promptRenameCategory(c.id, c.name || ''));
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'btn btn-danger btn-sm';
+            deleteBtn.style.cssText = 'padding: 3px 8px; font-size: 11.5px;';
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.addEventListener('click', () => promptDeleteCategory(c.id, c.name || '', c.product_count || 0));
+
+            actions.appendChild(renameBtn);
+            actions.appendChild(deleteBtn);
+
+            row.appendChild(left);
+            row.appendChild(actions);
+            wrap.appendChild(row);
         });
-        html += '</div>';
-        list.innerHTML = html;
+        list.appendChild(wrap);
     }
 
     function filterModalCategories(q) {

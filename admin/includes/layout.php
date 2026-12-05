@@ -201,10 +201,13 @@ function render_admin_header($title, $activePage = '') {
                     <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path></svg>
                     <span>Collapse Menu</span>
                 </button>
-                <a href="logout.php" class="btn btn-outline btn-sm" style="width: 100%; justify-content: center;">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                    <span>Sign Out</span>
-                </a>
+                <form action="logout.php" method="POST" style="margin: 0;">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(get_csrf_token()); ?>">
+                    <button type="submit" class="btn btn-outline btn-sm" style="width: 100%; justify-content: center;">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
             </div>
         </aside>
 
@@ -543,11 +546,16 @@ function render_admin_footer() {
                 closeTopbarDropdowns();
             });
 
+            const ADMIN_CSRF_TOKEN = <?php echo json_encode(get_csrf_token()); ?>;
+
             window.switchStoreModeFast = function(mode) {
                 fetch('api_switch_mode.php', {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ mode: mode })
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': ADMIN_CSRF_TOKEN
+                    },
+                    body: JSON.stringify({ mode: mode, csrf_token: ADMIN_CSRF_TOKEN })
                 })
                 .then(r => r.json())
                 .then(data => {
@@ -1005,13 +1013,23 @@ function render_admin_footer() {
                     iconSvg = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
                 }
 
-                toast.innerHTML = `
-                    <div class="toast-content">
-                        ${iconSvg}
-                        <span>${message}</span>
-                    </div>
-                    <button type="button" class="toast-close" aria-label="Dismiss notification" style="cursor:pointer; background:none; border:none; padding:4px; font-size:18px; min-width:24px; min-height:24px;">&times;</button>
-                `;
+                const toastContent = document.createElement('div');
+                toastContent.className = 'toast-content';
+                toastContent.innerHTML = iconSvg;
+
+                const msgSpan = document.createElement('span');
+                msgSpan.textContent = message != null ? String(message) : '';
+                toastContent.appendChild(msgSpan);
+
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.className = 'toast-close';
+                closeBtn.setAttribute('aria-label', 'Dismiss notification');
+                closeBtn.style.cssText = 'cursor:pointer; background:none; border:none; padding:4px; font-size:18px; min-width:24px; min-height:24px;';
+                closeBtn.textContent = '×';
+
+                toast.appendChild(toastContent);
+                toast.appendChild(closeBtn);
 
                 container.appendChild(toast);
 

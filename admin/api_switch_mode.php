@@ -15,6 +15,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // Support both JSON body and form-urlencoded POST
 $input = json_decode(file_get_contents('php://input'), true);
+if (!is_array($input)) {
+    $input = [];
+}
+
+$csrfToken = (string)($input['csrf_token'] ?? $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+if (!verify_csrf_token($csrfToken)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Invalid or expired security token.']);
+    exit;
+}
+
 $mode = trim($input['mode'] ?? $_POST['mode'] ?? '');
 
 $validModes = ['retail', 'bulk', 'hybrid'];
@@ -43,9 +54,10 @@ try {
         'message' => 'Store mode successfully switched to ' . ($labels[$mode] ?? $mode) . '!'
     ]);
 } catch (Exception $e) {
+    error_log('api_switch_mode error: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'message' => 'Failed to update store mode: ' . $e->getMessage()
+        'message' => 'Failed to update store mode due to a server error.'
     ]);
 }

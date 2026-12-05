@@ -79,15 +79,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $error = 'Invalid security token. Please try again.';
     } else {
         try {
-            // Run backup scripts
-            include_once $rootDir . '/scripts/maintenance/create_backup.php';
-            include_once $rootDir . '/scripts/maintenance/backup_all_content.php';
-            
-            // Re-compress if command line tool or powershell available
-            @exec('powershell -Command "Compress-Archive -Path backups\\products_and_categories_backup.sql, backups\\rtchocos_all_content_database_backup.sql, backups\\products_catalog_backup.json, backups\\PRODUCT_CATALOG_CONTENT_BACKUP.md, backups\\product_images -DestinationPath backups\\rtchocos_products_and_content_backup.zip -Force"');
-            
+            // Silence CLI script echoes during web request execution
+            ob_start();
+            try {
+                include $rootDir . '/scripts/maintenance/create_backup.php';
+                include $rootDir . '/scripts/maintenance/backup_all_content.php';
+            } finally {
+                ob_end_clean();
+            }
+
+            if (!class_exists('ZipArchive')) {
+                throw new Exception('PHP ZipArchive extension is not enabled on this server.');
+            }
+
+            $zipPath = $backupDir . '/rtchocos_products_and_content_backup.zip';
+            $zip = new ZipArchive();
+            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                throw new Exception('Unable to create ZIP archive in backups directory.');
+            }
+
+            $singleFiles = [
+                'products_and_categories_backup.sql',
+                'rtchocos_all_content_database_backup.sql',
+                'products_catalog_backup.json',
+                'PRODUCT_CATALOG_CONTENT_BACKUP.md',
+            ];
+            foreach ($singleFiles as $fname) {
+                $fpath = $backupDir . '/' . $fname;
+                if (is_file($fpath)) {
+                    $zip->addFile($fpath, $fname);
+                }
+            }
+
+            $imgDir = $backupDir . '/product_images';
+            if (is_dir($imgDir)) {
+                $it = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($imgDir, FilesystemIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::LEAVES_ONLY
+                );
+                foreach ($it as $fileInfo) {
+                    if ($fileInfo->isFile()) {
+                        $realPath = $fileInfo->getRealPath();
+                        $relPath = 'product_images/' . str_replace('\\', '/', substr($realPath, strlen(realpath($imgDir)) + 1));
+                        $zip->addFile($realPath, $relPath);
+                    }
+                }
+            }
+
+            $zip->close();
             $success = 'Fresh backup generated successfully with all written descriptions and images!';
         } catch (Exception $e) {
+            error_log('Export backup error: ' . $e->getMessage());
             $error = 'Backup failed: ' . $e->getMessage();
         }
     }
