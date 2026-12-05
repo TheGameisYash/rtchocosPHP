@@ -265,6 +265,182 @@
     }
   }, { capture: true, passive: true });
 
+  // --- Engagement, Time Spent, Scroll Depth, Cursor Zone Attention & Rage Clicks ---
+  var pageStartMs = Date.now();
+  var lastVisibleAt = document.visibilityState === 'visible' ? Date.now() : 0;
+  var visibleMs = 0;
+  var activeSeconds = 0;
+  var lastActivityAt = Date.now();
+  var maxScrollPct = 0;
+  var totalClicks = 0;
+  var firedMilestones = {};
+  var sectionHoverMs = {};
+  var sectionAttentionFired = {};
+  var currentHoverSection = '';
+  var lastPointerSampleAt = 0;
+  var lastHoverCheckAt = Date.now();
+  var recentClickTimestamps = [];
+  var lastClickKey = '';
+  var engagementFlushed = false;
+
+  function markActivity() {
+    lastActivityAt = Date.now();
+  }
+
+  // Track active seconds (counts only while tab is visible and user was active within 15s)
+  setInterval(function () {
+    if (document.visibilityState === 'visible' && (Date.now() - lastActivityAt) <= 15000) {
+      activeSeconds += 1;
+    }
+  }, 1000);
+
+  // Track scroll depth milestones (25%, 50%, 75%, 90%, 100%)
+  var scrollRafPending = false;
+  function checkScrollDepth() {
+    scrollRafPending = false;
+    var docEl = document.documentElement;
+    var body = document.body;
+    var scrollTop = window.pageYOffset || docEl.scrollTop || (body ? body.scrollTop : 0) || 0;
+    var scrollHeight = Math.max(docEl.scrollHeight || 0, body ? body.scrollHeight : 0);
+    var clientHeight = window.innerHeight || docEl.clientHeight || 0;
+    var scrollable = scrollHeight - clientHeight;
+    var pct = scrollable <= 0 ? 100 : Math.min(100, Math.round((scrollTop / scrollable) * 100));
+
+    if (pct > maxScrollPct) {
+      maxScrollPct = pct;
+    }
+    [25, 50, 75, 90, 100].forEach(function (milestone) {
+      if (pct >= milestone && !firedMilestones[milestone]) {
+        firedMilestones[milestone] = true;
+        pushEvent({
+          event: 'rt_scroll_depth',
+          scroll_percent: milestone,
+          active_time_sec: activeSeconds
+        });
+      }
+    });
+  }
+
+  window.addEventListener('scroll', function () {
+    markActivity();
+    if (!scrollRafPending) {
+      scrollRafPending = true;
+      window.requestAnimationFrame(checkScrollDepth);
+    }
+  }, { passive: true });
+
+  // Throttled cursor/pointer movement tracking: measures which sections receive cursor attention
+  document.addEventListener('pointermove', function (e) {
+    var now = Date.now();
+    markActivity();
+    if (now - lastPointerSampleAt < 250) return;
+    var delta = Math.min(now - lastHoverCheckAt, 2000);
+    lastPointerSampleAt = now;
+    lastHoverCheckAt = now;
+
+    if (currentHoverSection) {
+      sectionHoverMs[currentHoverSection] = (sectionHoverMs[currentHoverSection] || 0) + delta;
+      if (sectionHoverMs[currentHoverSection] >= 1500 && !sectionAttentionFired[currentHoverSection]) {
+        sectionAttentionFired[currentHoverSection] = true;
+        var vw = Math.max(window.innerWidth || 1, 1);
+        var vh = Math.max(window.innerHeight || 1, 1);
+        pushEvent({
+          event: 'rt_cursor_attention',
+          hover_section: currentHoverSection,
+          hover_ms: sectionHoverMs[currentHoverSection],
+          cursor_x_pct: typeof e.clientX === 'number' ? Math.round((e.clientX / vw) * 100) : null,
+          cursor_y_pct: typeof e.clientY === 'number' ? Math.round((e.clientY / vh) * 100) : null,
+          active_time_sec: activeSeconds
+        });
+      }
+    }
+
+    if (e.target && e.target.closest) {
+      currentHoverSection = detectSection(e.target);
+    }
+  }, { passive: true });
+
+  // Track total clicks + rage clicks (3+ rapid clicks within 1s on same element)
+  document.addEventListener('click', function (e) {
+    markActivity();
+    totalClicks += 1;
+    var now = Date.now();
+    var target = e.target && e.target.closest ? (e.target.closest(INTERACTIVE_SELECTOR) || e.target) : e.target;
+    var sel = target && target.tagName ? buildSelector(target) : 'page';
+    if (sel !== lastClickKey) {
+      recentClickTimestamps = [now];
+      lastClickKey = sel;
+      return;
+    }
+    recentClickTimestamps = recentClickTimestamps.filter(function (ts) { return (now - ts) <= 1000; });
+    recentClickTimestamps.push(now);
+    if (recentClickTimestamps.length === 3) {
+      pushEvent({
+        event: 'rt_rage_click',
+        click_section: target ? detectSection(target) : 'page_body',
+        click_text: target ? getClickLabel(target) : '',
+        click_selector: sel,
+        active_time_sec: activeSeconds
+      });
+    }
+  }, { capture: true, passive: true });
+
+  document.addEventListener('keydown', markActivity, { passive: true });
+  document.addEventListener('touchstart', markActivity, { passive: true });
+
+  function getTopHoverSection() {
+    var topName = '';
+    var topMs = 0;
+    var key;
+    for (key in sectionHoverMs) {
+      if (Object.prototype.hasOwnProperty.call(sectionHoverMs, key) && sectionHoverMs[key] > topMs) {
+        topMs = sectionHoverMs[key];
+        topName = key;
+      }
+    }
+    return { section: topName, seconds: Math.round(topMs / 100) / 10 };
+  }
+
+  function flushPageEngagement(reason) {
+    if (engagementFlushed) return;
+    engagementFlushed = true;
+    var now = Date.now();
+    if (lastVisibleAt > 0) {
+      visibleMs += (now - lastVisibleAt);
+      lastVisibleAt = 0;
+    }
+    var topHover = getTopHoverSection();
+    pushEvent({
+      event: 'rt_page_engagement',
+      exit_reason: reason || 'pagehide',
+      total_time_sec: Math.round((now - pageStartMs) / 1000),
+      visible_time_sec: Math.round(visibleMs / 1000),
+      active_time_sec: activeSeconds,
+      max_scroll_pct: maxScrollPct,
+      total_clicks: totalClicks,
+      top_hover_section: topHover.section,
+      top_hover_sec: topHover.seconds
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+      if (lastVisibleAt > 0) {
+        visibleMs += (Date.now() - lastVisibleAt);
+        lastVisibleAt = 0;
+      }
+      flushPageEngagement('tab_hidden');
+    } else {
+      lastVisibleAt = Date.now();
+      engagementFlushed = false;
+      markActivity();
+    }
+  });
+
+  window.addEventListener('pagehide', function () {
+    flushPageEngagement('pagehide');
+  });
+
   // Track form submissions cleanly without any personal field values (privacy-by-design)
   document.addEventListener('submit', function (e) {
     var form = e.target;
@@ -273,7 +449,8 @@
       event: 'lead_form_submit',
       form_id: form.id || '',
       form_name: form.getAttribute('name') || form.className || 'website_form',
-      click_section: detectSection(form)
+      click_section: detectSection(form),
+      active_time_sec: activeSeconds
     });
   }, { capture: true, passive: true });
 })();

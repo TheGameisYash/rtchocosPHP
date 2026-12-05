@@ -31,6 +31,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $settings['gtm_container_id'] = $gtmVal;
                     }
                 }
+                if ($error === '' && isset($settings['clarity_project_id'])) {
+                    $clarityVal = strtolower(trim((string)$settings['clarity_project_id']));
+                    if ($clarityVal !== '' && !preg_match('/^[a-z0-9]{6,20}$/', $clarityVal)) {
+                        $error = 'Invalid Microsoft Clarity Project ID. Paste the short alphanumeric Project ID (or leave blank to disable).';
+                    } else {
+                        $settings['clarity_project_id'] = $clarityVal;
+                    }
+                }
 
                 if ($error === '') {
                     $pdo->beginTransaction();
@@ -450,7 +458,7 @@ render_admin_header("Site Settings", "settings");
                 Connect your Google Tag Manager container to automatically see which page each visitor is on (<code>page_path</code>, <code>page_type</code>) and where they clicked (<code>click_section</code>, <code>click_text</code>, <code>click_url</code>).
             </p>
 
-            <div class="form-row" style="margin-bottom: 20px;">
+            <div class="form-row" style="margin-bottom: 16px;">
                 <div class="form-col form-group">
                     <label class="static-label" for="gtm_container_id">GTM Container ID</label>
                     <input type="text" id="gtm_container_id" name="settings[gtm_container_id]" value="<?php echo htmlspecialchars($settings['gtm_container_id'] ?? ($_ENV['GTM_CONTAINER_ID'] ?? '')); ?>" placeholder="GTM-XXXXXXX" style="text-transform: uppercase;">
@@ -463,6 +471,11 @@ render_admin_header("Site Settings", "settings");
                         <option value="1" <?php echo ($settings['gtm_replace_gtag'] ?? '0') === '1' ? 'selected' : ''; ?>>Disable direct GA4 (avoid duplicate hits when GA4 is inside GTM)</option>
                     </select>
                 </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label class="static-label" for="clarity_project_id">Microsoft Clarity Project ID <span style="font-weight: 400; color: var(--text-muted);">(Free Cursor Movement Replays, Click Heatmaps &amp; Time-Spent Recordings)</span></label>
+                <input type="text" id="clarity_project_id" name="settings[clarity_project_id]" value="<?php echo htmlspecialchars($settings['clarity_project_id'] ?? ($_ENV['CLARITY_PROJECT_ID'] ?? '')); ?>" placeholder="e.g. o9x8y7z6w5">
+                <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Get your free Project ID from <a href="https://clarity.microsoft.com/" target="_blank" rel="noopener">clarity.microsoft.com</a> (or deploy Clarity directly inside GTM). Shows exact cursor path replays, heatmaps, and time spent.</span>
             </div>
 
             <button type="submit" class="btn btn-primary" style="margin-top: 12px; padding: 12px 24px; min-width: 180px;">Save Settings</button>

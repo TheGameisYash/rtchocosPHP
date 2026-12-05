@@ -40,6 +40,10 @@ $adminSiteTheme = get_site_setting('default_site_theme', 'theme-cream-forest');
 $rawGtmId = trim((string)get_site_setting('gtm_container_id', $_ENV['GTM_CONTAINER_ID'] ?? ''));
 $gtmContainerId = preg_match('/^GTM-[A-Z0-9]{4,16}$/i', $rawGtmId) ? strtoupper($rawGtmId) : '';
 
+// Optional Microsoft Clarity Project ID for heatmaps, cursor movement & session recordings
+$rawClarityId = trim((string)get_site_setting('clarity_project_id', $_ENV['CLARITY_PROJECT_ID'] ?? ''));
+$clarityProjectId = preg_match('/^[a-z0-9]{6,20}$/i', $rawClarityId) ? strtolower($rawClarityId) : '';
+
 // Resolve semantic page_type for GTM dataLayer
 $gtmReqPath = strtolower(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 $gtmPageType = 'page';
@@ -101,6 +105,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer',<?php echo json_encode($gtmContainerId); ?>);</script>
 <!-- End Google Tag Manager -->
+<?php endif; ?>
+<?php if ($clarityProjectId !== ''): ?>
+<!-- Microsoft Clarity (Heatmaps, Cursor Movement & Session Replays) -->
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window,document,"clarity","script",<?php echo json_encode($clarityProjectId); ?>);</script>
 <?php endif; ?>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
