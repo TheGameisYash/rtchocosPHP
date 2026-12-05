@@ -98,7 +98,7 @@ function render_admin_header($title, $activePage = '') {
             <nav class="sidebar-nav">
                 <ul>
                     <!-- E-Commerce Group -->
-                    <div class="nav-group-label">Store Operations</div>
+                    <li class="nav-group-label" role="presentation">Store Operations</li>
                     <li class="<?php echo $activePage === 'dashboard' ? 'active' : ''; ?>">
                         <a href="dashboard.php" title="Dashboard (Shift+D)">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zm10-3a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z"></path></svg>
@@ -128,7 +128,7 @@ function render_admin_header($title, $activePage = '') {
                     </li>
 
                     <!-- Content & Media Group -->
-                    <div class="nav-group-label">Content & Media</div>
+                    <li class="nav-group-label" role="presentation">Content & Media</li>
                     <li class="<?php echo ($activePage === 'blogs' || $activePage === 'blog-editor') ? 'active' : ''; ?>">
                         <a href="blogs.php" title="Blogs (Shift+B)">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
@@ -161,7 +161,7 @@ function render_admin_header($title, $activePage = '') {
                     </li>
 
                     <!-- Audience & CRM Group -->
-                    <div class="nav-group-label">Audience & CRM</div>
+                    <li class="nav-group-label" role="presentation">Audience & CRM</li>
                     <li class="<?php echo $activePage === 'subscribers' ? 'active' : ''; ?>">
                         <a href="subscribers.php" title="Subscribers">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
@@ -179,7 +179,7 @@ function render_admin_header($title, $activePage = '') {
                     </li>
 
                     <!-- Administration Group -->
-                    <div class="nav-group-label">System</div>
+                    <li class="nav-group-label" role="presentation">System</li>
                     <li class="<?php echo $activePage === 'changelog' ? 'active' : ''; ?>">
                         <a href="changelog.php" title="Audit Changelog">
                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
@@ -213,7 +213,7 @@ function render_admin_header($title, $activePage = '') {
             <!-- Topbar Header -->
             <div class="admin-topbar">
                 <div class="topbar-left">
-                    <button class="menu-toggle" id="sidebarToggle" aria-label="Toggle Sidebar">
+                    <button type="button" class="menu-toggle" id="sidebarToggle" aria-label="Toggle Sidebar">
                         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
                     
@@ -277,7 +277,7 @@ function render_admin_header($title, $activePage = '') {
                 <div class="topbar-right">
                     <!-- Quick Action "+ New" Button Dropdown -->
                     <div style="position: relative;">
-                        <button class="btn btn-secondary btn-sm" id="quickActionBtn" style="padding: 6px 12px; gap: 6px; font-weight: 600;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="quickActionBtn" aria-haspopup="true" aria-expanded="false" style="padding: 6px 12px; gap: 6px; font-weight: 600;">
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>
                             <span>New</span>
                         </button>
@@ -306,26 +306,28 @@ function render_admin_header($title, $activePage = '') {
                     </div>
 
                     <!-- Keyboard Shortcuts Helper Button (?) -->
-                    <button class="topbar-btn" id="shortcutsModalBtn" title="Keyboard Shortcuts (?)">
+                    <button type="button" class="topbar-btn" id="shortcutsModalBtn" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (?)">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     </button>
 
                     <!-- Order Alert Audio Chime Toggle Button -->
-                    <button class="topbar-btn" id="audioChimeToggleBtn" title="Order Alert Sound: On">
+                    <button type="button" class="topbar-btn" id="audioChimeToggleBtn" aria-label="Toggle Order Alert Sound" title="Order Alert Sound: On">
                         <svg class="audio-on-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
                         <svg class="audio-off-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display: none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
                     </button>
 
                     <!-- Theme Toggle Switch -->
-                    <button class="topbar-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme (Shift+T)">
+                    <button type="button" class="topbar-btn" id="themeToggleBtn" aria-label="Toggle Light or Dark Theme" title="Toggle Light/Dark Theme (Shift+T)">
                         <svg class="sun-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none;"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 7a5 5 0 100 10 5 5 0 000-10z"></path></svg>
                         <svg class="moon-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                     </button>
 
                     <!-- Notifications Dropdown -->
-                    <button class="topbar-btn" id="notifBell" title="Notification Center">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                        <span class="badge-dot" id="notifBellDot" style="<?php echo ($unreadCount > 0 || $pendingOrdersCount > 0) ? '' : 'display: none;'; ?>"></span>
+                    <div class="notif-wrapper" style="position: relative;">
+                        <button type="button" class="topbar-btn" id="notifBell" aria-haspopup="true" aria-expanded="false" aria-label="Notification Center" title="Notification Center">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                            <span class="badge-dot" id="notifBellDot" style="<?php echo ($unreadCount > 0 || $pendingOrdersCount > 0) ? '' : 'display: none;'; ?>"></span>
+                        </button>
                         
                         <!-- Dropdown Content -->
                         <div class="notif-dropdown" id="notifDropdown">
@@ -368,7 +370,7 @@ function render_admin_header($title, $activePage = '') {
                                 <a href="contacts.php">View Inquiries</a>
                             </div>
                         </div>
-                    </button>
+                    </div>
                 </div>
             </div>
 
@@ -490,28 +492,56 @@ function render_admin_footer() {
             // 2. Quick Action Menu Toggle
             const quickActionBtn = document.getElementById('quickActionBtn');
             const quickActionDropdown = document.getElementById('quickActionDropdown');
+            const storeModeBtn = document.getElementById('storeModeToggleBtn');
+            const storeModeDropdown = document.getElementById('storeModeDropdown');
+            const notifBell = document.getElementById('notifBell');
+            const notifDropdown = document.getElementById('notifDropdown');
+
+            function closeTopbarDropdowns(except) {
+                if (quickActionDropdown && except !== quickActionDropdown) quickActionDropdown.style.display = 'none';
+                if (storeModeDropdown && except !== storeModeDropdown) storeModeDropdown.style.display = 'none';
+                if (notifDropdown && except !== notifDropdown) notifDropdown.classList.remove('show');
+                if (quickActionBtn && except !== quickActionDropdown) quickActionBtn.setAttribute('aria-expanded', 'false');
+                if (notifBell && except !== notifDropdown) notifBell.setAttribute('aria-expanded', 'false');
+            }
+
             if (quickActionBtn && quickActionDropdown) {
                 quickActionBtn.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    quickActionDropdown.style.display = quickActionDropdown.style.display === 'block' ? 'none' : 'block';
-                });
-                document.addEventListener('click', function() {
-                    quickActionDropdown.style.display = 'none';
+                    const isOpen = quickActionDropdown.style.display === 'block';
+                    closeTopbarDropdowns();
+                    quickActionDropdown.style.display = isOpen ? 'none' : 'block';
+                    quickActionBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
                 });
             }
 
             // 2.5 Store Business Focus Switcher Dropdown & AJAX Trigger
-            const storeModeBtn = document.getElementById('storeModeToggleBtn');
-            const storeModeDropdown = document.getElementById('storeModeDropdown');
             if (storeModeBtn && storeModeDropdown) {
                 storeModeBtn.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    storeModeDropdown.style.display = storeModeDropdown.style.display === 'block' ? 'none' : 'block';
-                });
-                document.addEventListener('click', function() {
-                    storeModeDropdown.style.display = 'none';
+                    const isOpen = storeModeDropdown.style.display === 'block';
+                    closeTopbarDropdowns();
+                    storeModeDropdown.style.display = isOpen ? 'none' : 'block';
                 });
             }
+
+            // 3. Notification Dropdown Toggle
+            if (notifBell && notifDropdown) {
+                notifBell.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const willShow = !notifDropdown.classList.contains('show');
+                    closeTopbarDropdowns(willShow ? notifDropdown : null);
+                    notifDropdown.classList.toggle('show', willShow);
+                    notifBell.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+                });
+                notifDropdown.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            }
+
+            document.addEventListener('click', function() {
+                closeTopbarDropdowns();
+            });
 
             window.switchStoreModeFast = function(mode) {
                 fetch('api_switch_mode.php', {
@@ -530,19 +560,6 @@ function render_admin_footer() {
                 })
                 .catch(() => showToast('Network error while switching store mode', 'danger'));
             };
-
-            // 3. Notification Dropdown Toggle
-            const notifBell = document.getElementById('notifBell');
-            const notifDropdown = document.getElementById('notifDropdown');
-            if (notifBell && notifDropdown) {
-                notifBell.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    notifDropdown.classList.toggle('show');
-                });
-                document.addEventListener('click', function() {
-                    notifDropdown.classList.remove('show');
-                });
-            }
 
             // 4. Light/Dark Theme Switcher
             const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -928,12 +945,16 @@ function render_admin_footer() {
                     return;
                 }
 
-                // Escape: Close active modals
+                // Escape: Close active modals and dropdowns
                 if (e.key === 'Escape') {
+                    closeTopbarDropdowns();
                     if (cmdBackdrop && cmdBackdrop.classList.contains('active')) closeCommandPalette();
                     if (shortcutsBackdrop && shortcutsBackdrop.classList.contains('active')) closeShortcutsModal();
                     const orderModal = document.getElementById('orderDetailsModal');
-                    if (orderModal && orderModal.classList.contains('active')) orderModal.classList.remove('active');
+                    if (orderModal && (orderModal.classList.contains('open') || orderModal.classList.contains('active'))) {
+                        orderModal.classList.remove('open', 'active');
+                    }
+                    document.querySelectorAll('.modal-overlay.show').forEach(modal => modal.classList.remove('show'));
                     return;
                 }
 
@@ -989,7 +1010,7 @@ function render_admin_footer() {
                         ${iconSvg}
                         <span>${message}</span>
                     </div>
-                    <button class="toast-close" style="cursor:pointer; background:none; border:none; padding:4px; font-size:18px;">&times;</button>
+                    <button type="button" class="toast-close" aria-label="Dismiss notification" style="cursor:pointer; background:none; border:none; padding:4px; font-size:18px; min-width:24px; min-height:24px;">&times;</button>
                 `;
 
                 container.appendChild(toast);

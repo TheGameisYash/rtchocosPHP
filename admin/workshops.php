@@ -345,13 +345,10 @@ render_admin_header('Workshops & Academy', 'workshops');
 }
 </style>
 
-<div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:22px;">
-    <div>
-        <h1 class="page-title" style="margin:0 0 4px;">Workshops &amp; Academy</h1>
-        <p style="margin:0; color:var(--text-muted); font-size:13.5px;">
-            Manage live masterclasses, toggle Open vs Coming Soon registration, track seat bookings, and view waitlist leads.
-        </p>
-    </div>
+<div class="action-bar" style="margin-bottom:22px;">
+    <p style="margin:0; color:var(--text-muted); font-size:13.5px; max-width:660px;">
+        Manage live masterclasses, toggle Open vs Coming Soon registration, track seat bookings, and view waitlist leads.
+    </p>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <a href="../workshops.php" target="_blank" class="btn btn-outline btn-sm">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
@@ -365,15 +362,15 @@ render_admin_header('Workshops & Academy', 'workshops');
 </div>
 
 <?php if ($success !== ''): ?>
-    <div style="background:#EBF8F2; border-left:4px solid #10B981; color:#065F46; padding:12px 18px; border-radius:8px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+    <div class="alert alert-success" style="display:flex; justify-content:space-between; align-items:center;">
         <span>✓ <?php echo htmlspecialchars($success); ?></span>
-        <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:16px;">&times;</button>
+        <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss message" style="background:none;border:none;color:inherit;cursor:pointer;font-size:16px;">&times;</button>
     </div>
 <?php endif; ?>
 <?php if ($error !== ''): ?>
-    <div style="background:#FEF2F2; border-left:4px solid #EF4444; color:#991B1B; padding:12px 18px; border-radius:8px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+    <div class="alert alert-danger" style="display:flex; justify-content:space-between; align-items:center;">
         <span>✕ <?php echo htmlspecialchars($error); ?></span>
-        <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:16px;">&times;</button>
+        <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss error" style="background:none;border:none;color:inherit;cursor:pointer;font-size:16px;">&times;</button>
     </div>
 <?php endif; ?>
 
@@ -400,7 +397,7 @@ render_admin_header('Workshops & Academy', 'workshops');
     <div class="metric-card">
         <div class="metric-info">
             <div class="metric-title">Workshop Revenue</div>
-            <div class="metric-value" style="color:var(--gold-light);">₹<?php echo number_format((float)($kpiRow['total_revenue'] ?? 0), 0); ?></div>
+            <div class="metric-value" style="color:var(--gold-text);">₹<?php echo number_format((float)($kpiRow['total_revenue'] ?? 0), 0); ?></div>
             <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">From confirmed &amp; pending seats</div>
         </div>
     </div>

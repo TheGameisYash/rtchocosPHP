@@ -165,7 +165,7 @@ render_admin_header("Product Categories", "categories");
     <div class="metric-card">
         <div class="metric-info">
             <div class="metric-title">ACTIVE LINES</div>
-            <div class="metric-value" style="color: var(--gold-light);"><?php echo number_format($activeLinesCount); ?></div>
+            <div class="metric-value" style="color: var(--gold-text);"><?php echo number_format($activeLinesCount); ?></div>
             <div class="metric-subtitle">Visible on storefront</div>
         </div>
         <div class="metric-icon-box">
@@ -175,7 +175,7 @@ render_admin_header("Product Categories", "categories");
     <div class="metric-card">
         <div class="metric-info">
             <div class="metric-title">UNCATEGORIZED</div>
-            <div class="metric-value" style="color: <?php echo $uncategorizedCount > 0 ? '#ef6c00' : 'var(--text-main)'; ?>;">
+            <div class="metric-value" style="color: <?php echo $uncategorizedCount > 0 ? 'var(--status-warning)' : 'var(--text-main)'; ?>;">
                 <?php echo number_format($uncategorizedCount); ?>
             </div>
             <div class="metric-subtitle">Unassigned products</div>
@@ -187,7 +187,7 @@ render_admin_header("Product Categories", "categories");
 </div>
 
 <!-- Two Column Layout: Quick Create + Category Table -->
-<div style="display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start;">
+<div class="admin-two-col-grid">
 
     <!-- Quick Create Card -->
     <div class="form-card" style="margin-bottom: 0;">
@@ -206,7 +206,7 @@ render_admin_header("Product Categories", "categories");
             <div class="form-group">
                 <label class="form-label">Auto-Generated URL Slug</label>
                 <div style="font-size: 12px; color: var(--text-light); background: var(--bg-subtle); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-family: monospace;">
-                    /shop?category=<span id="slugPreviewText" style="color: var(--gold-light);">category-slug</span>
+                    /shop?category=<span id="slugPreviewText" style="color: var(--gold-text);">category-slug</span>
                 </div>
             </div>
 

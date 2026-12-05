@@ -263,7 +263,7 @@ render_admin_header("Contact Inbox", "contacts");
                 <div class="contact-sender-info">
                     <div class="contact-sender-details">
                         <span class="sender-name" id="msgName">Name</span>
-                        <span class="sender-email" id="msgEmail">Email</span>
+                        <a class="sender-email" id="msgEmail" href="#" style="text-decoration:none; color: var(--gold-text);">Email</a>
                         <span class="sender-phone" id="msgPhone">Phone</span>
                         <span style="font-size: 11px; color: var(--text-light); margin-top:4px;" id="msgDate">Date</span>
                     </div>

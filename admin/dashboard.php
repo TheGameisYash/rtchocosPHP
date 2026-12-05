@@ -187,7 +187,7 @@ render_admin_header("Store Dashboard", "dashboard");
             <?php echo $greeting; ?>, <?php echo htmlspecialchars($adminUser); ?>!
         </h2>
         <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; max-width: 620px;">
-            You have <strong style="color: var(--gold-light); font-weight: 700;"><?php echo $pendingOrders; ?> pending order<?php echo $pendingOrders !== 1 ? 's' : ''; ?></strong> requiring packaging & dispatch, and <strong style="color: var(--text-main);"><?php echo $unreadMessages; ?></strong> unread customer inquiry. Press <kbd class="kbd-chip">Ctrl + K</kbd> to search or trigger quick actions.
+            You have <strong style="color: var(--gold-text); font-weight: 700;"><?php echo $pendingOrders; ?> pending order<?php echo $pendingOrders !== 1 ? 's' : ''; ?></strong> requiring packaging & dispatch, and <strong style="color: var(--text-main);"><?php echo $unreadMessages; ?></strong> unread customer inquiry. Press <kbd class="kbd-chip">Ctrl + K</kbd> to search or trigger quick actions.
         </p>
     </div>
     <div style="display: flex; gap: 12px; flex-wrap: wrap; z-index: 1;">
@@ -216,7 +216,7 @@ render_admin_header("Store Dashboard", "dashboard");
     <div class="metric-card">
         <div class="metric-info">
             <div class="metric-title">Store Revenue</div>
-            <div class="metric-value" style="color: var(--gold-light);">₹<?php echo number_format($totalRevenue, 2); ?></div>
+            <div class="metric-value" style="color: var(--gold-text);">₹<?php echo number_format($totalRevenue, 2); ?></div>
             <div style="font-size: 11.5px; margin-top: 8px; color: var(--text-light); font-weight: 500;">
                 Avg. Order: <strong style="color: var(--text-main);">₹<?php echo number_format($avgOrderValue, 2); ?></strong>
             </div>
@@ -231,7 +231,7 @@ render_admin_header("Store Dashboard", "dashboard");
         <div class="metric-info">
             <div class="metric-title">Customer Orders</div>
             <div class="metric-value count-up" data-target="<?php echo $totalOrders; ?>">0</div>
-            <div class="metric-trend <?php echo $pendingOrders > 0 ? 'up' : ''; ?>" style="<?php echo $pendingOrders > 0 ? 'color: #ef6c00;' : ''; ?>">
+            <div class="metric-trend <?php echo $pendingOrders > 0 ? 'up' : ''; ?>" style="<?php echo $pendingOrders > 0 ? 'color: var(--status-warning);' : ''; ?>">
                 <span><?php echo $pendingOrders; ?> awaiting fulfillment</span>
             </div>
         </div>
@@ -246,7 +246,7 @@ render_admin_header("Store Dashboard", "dashboard");
             <div class="metric-title">Product Catalog</div>
             <div class="metric-value count-up" data-target="<?php echo $totalProducts; ?>">0</div>
             <div style="font-size: 11.5px; margin-top: 8px; color: var(--text-light); font-weight: 500;">
-                <span style="color: #2e7d32;"><?php echo $activeProducts; ?> published</span> &bull; <?php echo ($totalProducts - $activeProducts); ?> drafts
+                <span style="color: var(--status-active);"><?php echo $activeProducts; ?> published</span> &bull; <?php echo ($totalProducts - $activeProducts); ?> drafts
             </div>
         </div>
         <div class="metric-icon-box">
@@ -408,8 +408,8 @@ render_admin_header("Store Dashboard", "dashboard");
                     <span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(199, 166, 106, 0.15); color: var(--gold); font-size: 14px;">✨</span>
                     <span>AI Ingredient Spotlight</span>
                 </div>
-                <span style="font-size: 10.5px; padding: 3px 8px; border-radius: 12px; background: rgba(46, 125, 50, 0.12); color: #2e7d32; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
-                    <span style="width: 6px; height: 6px; border-radius: 50%; background: #2e7d32;"></span> OpenRouter AI
+                <span style="font-size: 10.5px; padding: 3px 8px; border-radius: 12px; background: var(--status-active-bg); color: var(--status-active); font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                    <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--status-active);"></span> OpenRouter AI
                 </span>
             </div>
 

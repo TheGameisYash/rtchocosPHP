@@ -476,7 +476,7 @@ render_admin_header("Product Catalog", "products");
     <div class="metric-card">
         <div class="metric-info">
             <div class="metric-title">CATEGORIES</div>
-            <div class="metric-value" style="color: var(--gold-light);"><?php echo number_format($metrics['categories']); ?></div>
+            <div class="metric-value" style="color: var(--gold-text);"><?php echo number_format($metrics['categories']); ?></div>
             <div class="metric-subtitle">Active product lines</div>
         </div>
         <div class="metric-icon-box">
@@ -570,7 +570,7 @@ render_admin_header("Product Catalog", "products");
 <!-- Products Content Area -->
 <?php if (empty($products)): ?>
     <div class="card" style="text-align: center; padding: 60px 20px;">
-        <div style="font-size: 40px; margin-bottom: 12px; color: var(--gold-light);">🍫</div>
+        <div style="font-size: 40px; margin-bottom: 12px; color: var(--gold-text);">🍫</div>
         <h3 style="font-family:'Cormorant Garamond',serif; font-size: 22px; margin-bottom: 8px;">No Products Found</h3>
         <p style="color: var(--text-light); max-width: 400px; margin: 0 auto 20px;">No chocolate or shop products match your filter criteria. Try adjusting your search or add a new handcrafted confection.</p>
         <a href="product-editor.php" class="btn btn-primary">Add New Product</a>
@@ -620,7 +620,7 @@ render_admin_header("Product Catalog", "products");
 
                     <!-- Bulk select checkbox in card -->
                     <div style="position: absolute; top: 12px; right: 12px; z-index: 2;">
-                        <input type="checkbox" class="product-select-checkbox" value="<?php echo $p['id']; ?>" onchange="updateBulkBar()" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold-light);">
+                        <input type="checkbox" class="product-select-checkbox" value="<?php echo $p['id']; ?>" onchange="updateBulkBar()" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold);">
                     </div>
                 </div>
 
@@ -695,7 +695,7 @@ render_admin_header("Product Catalog", "products");
                 <thead>
                     <tr>
                         <th style="width: 40px; text-align: center;">
-                            <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()" style="cursor: pointer; accent-color: var(--gold-light);">
+                            <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()" style="cursor: pointer; accent-color: var(--gold);">
                         </th>
                         <th style="width: 60px;">Image</th>
                         <th>Product Name & Slug</th>
@@ -717,7 +717,7 @@ render_admin_header("Product Catalog", "products");
                         ?>
                         <tr id="product-row-<?php echo $p['id']; ?>">
                             <td style="text-align: center;">
-                                <input type="checkbox" class="product-select-checkbox" value="<?php echo $p['id']; ?>" onchange="updateBulkBar()" style="cursor: pointer; accent-color: var(--gold-light);">
+                                <input type="checkbox" class="product-select-checkbox" value="<?php echo $p['id']; ?>" onchange="updateBulkBar()" style="cursor: pointer; accent-color: var(--gold);">
                             </td>
                             <td>
                                 <div style="width: 46px; height: 46px; border-radius: 8px; overflow: hidden; background: var(--bg-subtle);">

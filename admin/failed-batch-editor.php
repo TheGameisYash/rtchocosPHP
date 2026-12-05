@@ -739,7 +739,7 @@ render_admin_header($isEdit ? "Edit Failed Batch — " . htmlspecialchars($fail[
     <div class="full-preview-container">
         <h1 id="previewFullTitle" style="font-family:'Playfair Display', serif; font-size:42px; font-weight:700; color:var(--text-main); text-align:center; margin-bottom:12px;"></h1>
         <div id="previewFullBadge" style="text-align:center; font-size:12px; font-weight:700; text-transform:uppercase; color:#b45309; letter-spacing:2px; margin-bottom:32px;"></div>
-        <div id="previewFullHeaderImg" style="border-radius:12px; overflow:hidden; border:1px solid var(--border-color); height:380px; margin-bottom:40px; background:var(--cream); display:none;">
+        <div id="previewFullHeaderImg" style="border-radius:12px; overflow:hidden; border:1px solid var(--border-color); height:380px; margin-bottom:40px; background:var(--bg-subtle); display:none;">
             <img src="" style="width:100%; height:100%; object-fit:cover;">
         </div>
         <div class="blog-article-section" id="previewFullContent"></div>

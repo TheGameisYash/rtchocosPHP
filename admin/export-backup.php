@@ -168,13 +168,13 @@ render_admin_header("Data & Product Backup Center", "products");
 
     <!-- Quick Download Options Grid -->
     <h3 style="font-family: var(--font-heading); font-size: 19px; color: var(--text-main); margin-bottom: 16px;">Individual Format Exports</h3>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 36px;">
+    <div class="export-cards-grid">
         
         <!-- JSON Card -->
         <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
             <div>
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">JSON</div>
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(59, 130, 246, 0.14); color: #2563EB; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">JSON</div>
                     <h4 style="margin: 0; font-size: 16px; color: var(--text-main);">Human-Readable JSON</h4>
                 </div>
                 <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px 0;">
@@ -190,7 +190,7 @@ render_admin_header("Data & Product Backup Center", "products");
         <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
             <div>
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(34, 197, 94, 0.15); color: #4ade80; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">SQL</div>
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(16, 185, 129, 0.14); color: var(--status-active); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">SQL</div>
                     <h4 style="margin: 0; font-size: 16px; color: var(--text-main);">Products &amp; Categories SQL</h4>
                 </div>
                 <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px 0;">
@@ -206,7 +206,7 @@ render_admin_header("Data & Product Backup Center", "products");
         <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
             <div>
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(168, 85, 247, 0.15); color: #c084fc; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">ALL</div>
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(168, 85, 247, 0.14); color: #9333EA; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">ALL</div>
                     <h4 style="margin: 0; font-size: 16px; color: var(--text-main);">Full Site Database SQL</h4>
                 </div>
                 <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px 0;">
@@ -222,7 +222,7 @@ render_admin_header("Data & Product Backup Center", "products");
         <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
             <div>
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(234, 179, 8, 0.15); color: #facc15; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">MD</div>
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(212, 175, 55, 0.16); color: var(--gold-text); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">MD</div>
                     <h4 style="margin: 0; font-size: 16px; color: var(--text-main);">Markdown Catalog Doc</h4>
                 </div>
                 <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0 0 16px 0;">
@@ -238,9 +238,10 @@ render_admin_header("Data & Product Backup Center", "products");
     <!-- Backed Up Products Catalog Preview -->
     <h3 style="font-family: var(--font-heading); font-size: 19px; color: var(--text-main); margin-bottom: 14px;">Products Backed Up (<?php echo $totalProducts; ?> items)</h3>
     <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden;">
+        <div class="table-responsive">
         <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px;">
             <thead>
-                <tr style="border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.2);">
+                <tr style="border-bottom: 1px solid var(--border-color); background: var(--bg-subtle);">
                     <th style="padding: 12px 16px; width: 60px;">Image</th>
                     <th style="padding: 12px 16px;">Product Name &amp; Slug</th>
                     <th style="padding: 12px 16px;">Category</th>
@@ -275,7 +276,7 @@ render_admin_header("Data & Product Backup Center", "products");
                             </div>
                         </td>
                         <td style="padding: 12px 16px; text-align: right;">
-                            <span style="color: <?php echo $p['is_active'] ? '#4ade80' : '#f87171'; ?>; font-weight: 600; font-size: 12px;">
+                            <span style="color: <?php echo $p['is_active'] ? 'var(--status-active)' : 'var(--status-danger)'; ?>; font-weight: 600; font-size: 12px;">
                                 <?php echo $p['is_active'] ? '● Active' : '○ Draft'; ?>
                             </span>
                         </td>
@@ -283,6 +284,7 @@ render_admin_header("Data & Product Backup Center", "products");
                 <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 

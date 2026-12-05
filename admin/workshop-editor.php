@@ -241,14 +241,11 @@ render_admin_header($isEdit ? 'Edit Workshop: ' . $workshop['title'] : 'Create W
 }
 </style>
 
-<div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
-    <div>
-        <h1 class="page-title" style="margin:0 0 4px;"><?php echo $isEdit ? 'Edit Workshop' : 'Create Workshop'; ?></h1>
-        <p style="margin:0; font-size:13.5px; color:var(--text-muted);">
-            Configure schedule, seat limit, pricing, curriculum outcomes, and open/coming-soon registration.
-        </p>
-    </div>
-    <div style="display:flex; gap:10px;">
+<div class="action-bar" style="margin-bottom:20px;">
+    <p style="margin:0; font-size:13.5px; color:var(--text-muted); max-width:640px;">
+        Configure schedule, seat limit, pricing, curriculum outcomes, and open/coming-soon registration for <strong><?php echo $isEdit ? 'this masterclass' : 'a new workshop'; ?></strong>.
+    </p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <a href="workshops.php" class="btn btn-outline btn-sm">&larr; Back to Workshops</a>
         <?php if ($isEdit): ?>
             <a href="workshops.php?tab=bookings&workshop_id=<?php echo $workshopId; ?>" class="btn btn-outline btn-sm">
@@ -259,10 +256,10 @@ render_admin_header($isEdit ? 'Edit Workshop: ' . $workshop['title'] : 'Create W
 </div>
 
 <?php if ($success !== ''): ?>
-    <div style="background:#EBF8F2; border-left:4px solid #10B981; color:#065F46; padding:12px 18px; border-radius:8px; margin-bottom:18px;">✓ <?php echo htmlspecialchars($success); ?></div>
+    <div class="alert alert-success">✓ <?php echo htmlspecialchars($success); ?></div>
 <?php endif; ?>
 <?php if ($error !== ''): ?>
-    <div style="background:#FEF2F2; border-left:4px solid #EF4444; color:#991B1B; padding:12px 18px; border-radius:8px; margin-bottom:18px;">✕ <?php echo htmlspecialchars($error); ?></div>
+    <div class="alert alert-danger">✕ <?php echo htmlspecialchars($error); ?></div>
 <?php endif; ?>
 
 <form method="POST" action="workshop-editor.php<?php echo $isEdit ? '?id=' . $workshopId : ''; ?>" enctype="multipart/form-data">

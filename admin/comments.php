@@ -108,10 +108,10 @@ render_admin_header("Blog Comments", "comments");
 <!-- Action Bar -->
 <div class="action-bar" style="margin-bottom: 24px;">
     <form action="comments.php" method="GET" class="search-box">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: rgba(59,42,34,0.4);"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--text-light);"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
         <input type="text" name="search" placeholder="Search comments by user name, slug, content..." value="<?php echo htmlspecialchars($search); ?>">
         <?php if ($search !== ''): ?>
-            <a href="comments.php" style="color: rgba(59,42,34,0.4); font-size: 13px;">Clear</a>
+            <a href="comments.php" style="color: var(--text-light); font-size: 13px;">Clear</a>
         <?php endif; ?>
     </form>
 </div>
@@ -119,7 +119,7 @@ render_admin_header("Blog Comments", "comments");
 <!-- Comments Table -->
 <div class="table-container">
     <?php if (empty($comments)): ?>
-        <div style="padding: 40px; text-align: center; color: rgba(59, 42, 34, 0.6);">
+        <div style="padding: 40px; text-align: center; color: var(--text-muted);">
             No comments found matching your search.
         </div>
     <?php else: ?>
@@ -137,9 +137,9 @@ render_admin_header("Blog Comments", "comments");
             <tbody>
                 <?php foreach ($comments as $comment): ?>
                     <tr>
-                        <td style="font-weight: 600; color: var(--sidebar-bg);"><?php echo htmlspecialchars($comment['name']); ?></td>
+                        <td style="font-weight: 600; color: var(--text-main);"><?php echo htmlspecialchars($comment['name']); ?></td>
                         <td>
-                            <a href="../blog/<?php echo htmlspecialchars($comment['blog_slug']); ?>" target="_blank" style="font-family: monospace; font-size: 12px; color: var(--gold); text-decoration: none;">
+                            <a href="../blog/<?php echo htmlspecialchars($comment['blog_slug']); ?>" target="_blank" style="font-family: monospace; font-size: 12px; color: var(--gold-text); text-decoration: none;">
                                 <?php echo htmlspecialchars($comment['blog_slug']); ?> &nearr;
                             </a>
                         </td>
@@ -149,7 +149,7 @@ render_admin_header("Blog Comments", "comments");
                             <?php if ($comment['is_approved']): ?>
                                 <span class="badge badge-success">Approved</span>
                             <?php else: ?>
-                                <span class="badge badge-danger" style="background: #e0e0e0; color: #616161;">Pending</span>
+                                <span class="badge badge-warning">Pending</span>
                             <?php endif; ?>
                         </td>
                         <td style="text-align: right;">

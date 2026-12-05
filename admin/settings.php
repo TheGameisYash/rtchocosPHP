@@ -181,7 +181,7 @@ render_admin_header("Site Settings", "settings");
 
             <div class="editor-title" style="margin-top: 32px; font-size: 18px; display: flex; align-items: center; justify-content: space-between;">
                 <span>Store Business Focus &amp; Order Strategy</span>
-                <span style="font-size: 12px; font-weight: 500; color: var(--gold-light); background: rgba(229,179,88,0.12); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(229,179,88,0.25);">
+                <span style="font-size: 12px; font-weight: 600; color: var(--gold-text); background: rgba(212,175,55,0.12); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(212,175,55,0.28);">
                     Core E-Commerce Strategy
                 </span>
             </div>
@@ -194,39 +194,39 @@ render_admin_header("Site Settings", "settings");
             ?>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px;">
                 <!-- 1. Retail Mode Card -->
-                <label style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $storeMode === 'retail' ? 'var(--gold-light)' : 'var(--border-color)'; ?>; background: <?php echo $storeMode === 'retail' ? 'rgba(229,179,88,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
+                <label style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $storeMode === 'retail' ? 'var(--gold)' : 'var(--border-color)'; ?>; background: <?php echo $storeMode === 'retail' ? 'rgba(212,175,55,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                         <span style="font-size: 26px;">🛒</span>
-                        <input type="radio" name="settings[store_mode]" value="retail" <?php echo $storeMode === 'retail' ? 'checked' : ''; ?> style="accent-color: var(--gold-light); width: 18px; height: 18px;">
+                        <input type="radio" name="settings[store_mode]" value="retail" <?php echo $storeMode === 'retail' ? 'checked' : ''; ?> style="accent-color: var(--gold); width: 18px; height: 18px;">
                     </div>
                     <div style="font-weight: 700; font-size: 15px; color: var(--text-main); margin-bottom: 4px;">Retail Mode (B2C)</div>
-                    <div style="font-size: 11px; font-weight: 600; color: #74E291; margin-bottom: 8px;">CONSUMER SHOPPING</div>
+                    <div style="font-size: 11px; font-weight: 600; color: var(--status-active); margin-bottom: 8px;">CONSUMER SHOPPING</div>
                     <p style="font-size: 12px; color: var(--text-muted); line-height: 1.45; margin: 0;">
                         Focuses the store on consumer purchases. Promotes fresh jar spreads, chocolate bars, prices, Add to Cart, Buy Now checkout, and chilled pan-India delivery.
                     </p>
                 </label>
 
                 <!-- 2. Bulk / B2B Mode Card -->
-                <label style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $storeMode === 'bulk' ? 'var(--gold-light)' : 'var(--border-color)'; ?>; background: <?php echo $storeMode === 'bulk' ? 'rgba(229,179,88,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
+                <label style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $storeMode === 'bulk' ? 'var(--gold)' : 'var(--border-color)'; ?>; background: <?php echo $storeMode === 'bulk' ? 'rgba(212,175,55,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                         <span style="font-size: 26px;">📦</span>
-                        <input type="radio" name="settings[store_mode]" value="bulk" <?php echo $storeMode === 'bulk' ? 'checked' : ''; ?> style="accent-color: var(--gold-light); width: 18px; height: 18px;">
+                        <input type="radio" name="settings[store_mode]" value="bulk" <?php echo $storeMode === 'bulk' ? 'checked' : ''; ?> style="accent-color: var(--gold); width: 18px; height: 18px;">
                     </div>
                     <div style="font-weight: 700; font-size: 15px; color: var(--text-main); margin-bottom: 4px;">Bulk &amp; B2B Mode</div>
-                    <div style="font-size: 11px; font-weight: 600; color: #70B4FF; margin-bottom: 8px;">WHOLESALE &amp; GIFTING</div>
+                    <div style="font-size: 11px; font-weight: 600; color: #2563EB; margin-bottom: 8px;">WHOLESALE &amp; GIFTING</div>
                     <p style="font-size: 12px; color: var(--text-muted); line-height: 1.45; margin: 0;">
                         Focuses the store on B2B clients, corporate gifting, custom jar branding, private label chocolate manufacturing, MOQs, and quotation enquiry forms.
                     </p>
                 </label>
 
                 <!-- 3. Hybrid Mode Card -->
-                <label style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $storeMode === 'hybrid' ? 'var(--gold-light)' : 'var(--border-color)'; ?>; background: <?php echo $storeMode === 'hybrid' ? 'rgba(229,179,88,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
+                <label style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $storeMode === 'hybrid' ? 'var(--gold)' : 'var(--border-color)'; ?>; background: <?php echo $storeMode === 'hybrid' ? 'rgba(212,175,55,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                         <span style="font-size: 26px;">🔄</span>
-                        <input type="radio" name="settings[store_mode]" value="hybrid" <?php echo $storeMode === 'hybrid' ? 'checked' : ''; ?> style="accent-color: var(--gold-light); width: 18px; height: 18px;">
+                        <input type="radio" name="settings[store_mode]" value="hybrid" <?php echo $storeMode === 'hybrid' ? 'checked' : ''; ?> style="accent-color: var(--gold); width: 18px; height: 18px;">
                     </div>
                     <div style="font-weight: 700; font-size: 15px; color: var(--text-main); margin-bottom: 4px;">Hybrid Mode (Dual)</div>
-                    <div style="font-size: 11px; font-weight: 600; color: var(--gold-light); margin-bottom: 8px;">RETAIL + BULK TOGGLE</div>
+                    <div style="font-size: 11px; font-weight: 600; color: var(--gold-text); margin-bottom: 8px;">RETAIL + BULK TOGGLE</div>
                     <p style="font-size: 12px; color: var(--text-muted); line-height: 1.45; margin: 0;">
                         Public storefront offers both! Displays an interactive switcher pill allowing visitors to toggle between consumer shopping and corporate bulk gifting on the fly.
                     </p>
@@ -337,7 +337,7 @@ render_admin_header("Site Settings", "settings");
 
             <div class="editor-title" style="margin-top: 32px; font-size: 18px; display: flex; align-items: center; justify-content: space-between;">
                 <span>Innovation Lab Page Status &amp; Visibility</span>
-                <span style="font-size: 12px; font-weight: 500; color: var(--gold-light); background: rgba(229,179,88,0.12); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(229,179,88,0.25);">
+                <span style="font-size: 12px; font-weight: 600; color: var(--gold-text); background: rgba(212,175,55,0.12); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(212,175,55,0.28);">
                     Public vs. Coming Soon
                 </span>
             </div>
@@ -350,26 +350,26 @@ render_admin_header("Site Settings", "settings");
             ?>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px;">
                 <!-- 1. Coming Soon Mode Card -->
-                <label id="labCardComingSoon" style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $labMode === 'coming_soon' ? 'var(--gold-light)' : 'var(--border-color)'; ?>; background: <?php echo $labMode === 'coming_soon' ? 'rgba(229,179,88,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
+                <label id="labCardComingSoon" style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $labMode === 'coming_soon' ? 'var(--gold)' : 'var(--border-color)'; ?>; background: <?php echo $labMode === 'coming_soon' ? 'rgba(212,175,55,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                         <span style="font-size: 26px;">⏳</span>
-                        <input type="radio" name="settings[innovation_lab_mode]" value="coming_soon" <?php echo $labMode === 'coming_soon' ? 'checked' : ''; ?> onchange="updateLabModeCards()" style="accent-color: var(--gold-light); width: 18px; height: 18px;">
+                        <input type="radio" name="settings[innovation_lab_mode]" value="coming_soon" <?php echo $labMode === 'coming_soon' ? 'checked' : ''; ?> onchange="updateLabModeCards()" style="accent-color: var(--gold); width: 18px; height: 18px;">
                     </div>
                     <div style="font-weight: 700; font-size: 15px; color: var(--text-main); margin-bottom: 4px;">Coming Soon (Preview Only)</div>
-                    <div style="font-size: 11px; font-weight: 600; color: #F59E0B; margin-bottom: 8px;">PUBLIC WAITLIST ACTIVE</div>
+                    <div style="font-size: 11px; font-weight: 600; color: var(--status-warning); margin-bottom: 8px;">PUBLIC WAITLIST ACTIVE</div>
                     <p style="font-size: 12px; color: var(--text-muted); line-height: 1.45; margin: 0;">
                         Public visitors see an on-brand luxury Coming Soon showcase with waitlist notification signup. Logged-in Admins &amp; Developers can view, test, and work on the live page without showing it to the public.
                     </p>
                 </label>
 
                 <!-- 2. Live on Frontend Card -->
-                <label id="labCardLive" style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $labMode === 'live' ? 'var(--gold-light)' : 'var(--border-color)'; ?>; background: <?php echo $labMode === 'live' ? 'rgba(229,179,88,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
+                <label id="labCardLive" style="position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 12px; border: 2px solid <?php echo $labMode === 'live' ? 'var(--gold)' : 'var(--border-color)'; ?>; background: <?php echo $labMode === 'live' ? 'rgba(212,175,55,0.06)' : 'var(--bg-app)'; ?>; cursor: pointer; transition: all 0.2s ease;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                         <span style="font-size: 26px;">🚀</span>
-                        <input type="radio" name="settings[innovation_lab_mode]" value="live" <?php echo $labMode === 'live' ? 'checked' : ''; ?> onchange="updateLabModeCards()" style="accent-color: var(--gold-light); width: 18px; height: 18px;">
+                        <input type="radio" name="settings[innovation_lab_mode]" value="live" <?php echo $labMode === 'live' ? 'checked' : ''; ?> onchange="updateLabModeCards()" style="accent-color: var(--gold); width: 18px; height: 18px;">
                     </div>
                     <div style="font-weight: 700; font-size: 15px; color: var(--text-main); margin-bottom: 4px;">Live on Frontend (Open to Public)</div>
-                    <div style="font-size: 11px; font-weight: 600; color: #74E291; margin-bottom: 8px;">FULLY ACCESSIBLE</div>
+                    <div style="font-size: 11px; font-weight: 600; color: var(--status-active); margin-bottom: 8px;">FULLY ACCESSIBLE</div>
                     <p style="font-size: 12px; color: var(--text-muted); line-height: 1.45; margin: 0;">
                         The full Innovation Lab is published and visible to all site visitors and search engines. All interactive reports, experiments, and failed batch stories are live.
                     </p>
@@ -399,13 +399,13 @@ render_admin_header("Site Settings", "settings");
                 const cardLive = document.getElementById('labCardLive');
                 if (cardSoon && cardLive) {
                     if (val === 'coming_soon') {
-                        cardSoon.style.borderColor = 'var(--gold-light)';
-                        cardSoon.style.background = 'rgba(229,179,88,0.06)';
+                        cardSoon.style.borderColor = 'var(--gold)';
+                        cardSoon.style.background = 'rgba(212,175,55,0.06)';
                         cardLive.style.borderColor = 'var(--border-color)';
                         cardLive.style.background = 'var(--bg-app)';
                     } else {
-                        cardLive.style.borderColor = 'var(--gold-light)';
-                        cardLive.style.background = 'rgba(229,179,88,0.06)';
+                        cardLive.style.borderColor = 'var(--gold)';
+                        cardLive.style.background = 'rgba(212,175,55,0.06)';
                         cardSoon.style.borderColor = 'var(--border-color)';
                         cardSoon.style.background = 'var(--bg-app)';
                     }

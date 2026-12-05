@@ -336,7 +336,7 @@ render_admin_header("Store Orders", "orders");
     <div class="metric-card">
         <div class="metric-info">
             <div class="metric-title">TOTAL REVENUE</div>
-            <div class="metric-value" style="color: var(--gold-light);">₹<?php echo number_format($kpis['total_revenue'], 2); ?></div>
+            <div class="metric-value" style="color: var(--gold-text);">₹<?php echo number_format($kpis['total_revenue'], 2); ?></div>
             <div class="metric-subtitle">Paid transactions</div>
         </div>
         <div class="metric-icon-box">
@@ -346,7 +346,7 @@ render_admin_header("Store Orders", "orders");
     <div class="metric-card">
         <div class="metric-info">
             <div class="metric-title">PENDING FULFILLMENT</div>
-            <div class="metric-value" style="color: <?php echo $kpis['pending_orders'] > 0 ? '#ef6c00' : 'var(--text-main)'; ?>;">
+            <div class="metric-value" style="color: <?php echo $kpis['pending_orders'] > 0 ? 'var(--status-warning)' : 'var(--text-main)'; ?>;">
                 <?php echo number_format($kpis['pending_orders']); ?>
             </div>
             <div class="metric-subtitle">Needs packaging & dispatch</div>
@@ -358,7 +358,7 @@ render_admin_header("Store Orders", "orders");
     <div class="metric-card">
         <div class="metric-info">
             <div class="metric-title">DELIVERED ORDERS</div>
-            <div class="metric-value" style="color: #2e7d32;"><?php echo number_format($kpis['delivered_orders']); ?></div>
+            <div class="metric-value" style="color: var(--status-active);"><?php echo number_format($kpis['delivered_orders']); ?></div>
             <div class="metric-subtitle">Successfully received</div>
         </div>
         <div class="metric-icon-box">
@@ -416,7 +416,7 @@ render_admin_header("Store Orders", "orders");
 <!-- Orders Table -->
 <?php if (empty($orders)): ?>
     <div class="card" style="text-align: center; padding: 60px 20px;">
-        <div style="font-size: 40px; margin-bottom: 12px; color: var(--gold-light);">📦</div>
+        <div style="font-size: 40px; margin-bottom: 12px; color: var(--gold-text);">📦</div>
         <h3 style="font-family:'Cormorant Garamond',serif; font-size: 22px; margin-bottom: 8px;">No Orders Found</h3>
         <p style="color: var(--text-light); max-width: 420px; margin: 0 auto 20px;">No store orders match your current filter settings or search query. Customer checkout purchases will appear here in real time.</p>
         <a href="orders.php" class="btn btn-outline btn-sm">Reset Filters</a>
@@ -428,7 +428,7 @@ render_admin_header("Store Orders", "orders");
                 <thead>
                     <tr>
                         <th style="width: 44px; text-align: center;">
-                            <input type="checkbox" id="selectAllOrders" onchange="toggleSelectAllOrders()" style="cursor: pointer; accent-color: var(--gold-light);">
+                            <input type="checkbox" id="selectAllOrders" onchange="toggleSelectAllOrders()" style="cursor: pointer; accent-color: var(--gold);">
                         </th>
                         <th>Order # & Date</th>
                         <th>Customer</th>
@@ -448,12 +448,12 @@ render_admin_header("Store Orders", "orders");
                         ?>
                         <tr id="order-row-<?php echo $o['id']; ?>">
                             <td style="text-align: center;">
-                                <input type="checkbox" class="order-select-checkbox" value="<?php echo $o['id']; ?>" onchange="updateBulkOrderBar()" style="cursor: pointer; accent-color: var(--gold-light);">
+                                <input type="checkbox" class="order-select-checkbox" value="<?php echo $o['id']; ?>" onchange="updateBulkOrderBar()" style="cursor: pointer; accent-color: var(--gold);">
                             </td>
                             <td>
-                                <a href="javascript:void(0)" onclick="openOrderModal(<?php echo $o['id']; ?>)" style="font-weight: 700; color: var(--gold-light); font-size: 13.5px; text-decoration: none;">
+                                <button type="button" onclick="openOrderModal(<?php echo $o['id']; ?>)" style="background: none; border: none; padding: 0; cursor: pointer; font-weight: 700; color: var(--gold-text); font-size: 13.5px; font-family: inherit;">
                                     <?php echo htmlspecialchars($o['order_number']); ?>
-                                </a>
+                                </button>
                                 <div style="font-size: 11.5px; color: var(--text-light); margin-top: 3px;">
                                     <?php echo date('M d, Y · h:i A', strtotime($o['created_at'])); ?>
                                 </div>
@@ -556,7 +556,7 @@ render_admin_header("Store Orders", "orders");
                     <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     Print
                 </button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="closeOrderModal()" style="padding: 4px 8px;">✕</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeOrderModal()" aria-label="Close order details modal" style="padding: 4px 8px; min-width: 28px; min-height: 28px;">✕</button>
             </div>
         </div>
 

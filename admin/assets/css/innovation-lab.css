@@ -164,7 +164,7 @@
     object-fit: cover;
     border-radius: 6px;
     border: 1px solid var(--border-color);
-    background: #140F0C;
+    background: var(--bg-card);
     flex-shrink: 0;
 }
 
