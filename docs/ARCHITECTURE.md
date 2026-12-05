@@ -91,13 +91,12 @@
 | `css/` & `css/pages/` | Base design tokens imported by `style.css`, plus extracted page stylesheets (`blog-article.css`, `lab-article.css`, `work-with-us.css`, `product.css`, `maintenance.css`). |
 | `js/` & `js/pages/` | Core frontend scripts + extracted page modules (`blog-article.js`, `lab-article.js`, `innovation-lab.js`, `innovation-lab-waitlist.js`, `work-with-us.js`, `product.js`, `maintenance.js`). |
 
-### `admin/` & `dev/` Portals
+### `admin/` Portal
 | Path | Role & Description |
 | :--- | :--- |
 | `admin/` | CMS portal pages (`dashboard.php`, `blogs.php`, `blog-editor.php`, `products.php`, `product-editor.php`, `innovation-lab.php`, `*-editor.php`, etc.). |
 | `admin/includes/` | Protected helpers (`auth.php`, `layout.php`, `lab-editor-helper.php`). |
 | `admin/assets/{css,js}/` | Portal stylesheets (`admin-style.css`, `editor-style.css`, `innovation-lab.css`) & scripts (`word-editor.js`, `admin-bulk.js`, `lab-editor-common.js`, `innovation-lab.js`). |
-| `dev/` | Master Developer Control Portal (`index.php`, `admins.php`, `urls.php`, `store-ops.php`, `maintenance.php`, etc.), internals in `dev/includes/`, styles in `dev/assets/css/dev-style.css`. |
 
 ---
 

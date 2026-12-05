@@ -68,9 +68,6 @@ DirectoryIndex index.php index.html
     RewriteRule ^admin$ /admin/ [R=301,L]
     RewriteRule ^login(\.php)?$ /admin/login.php [R=301,L]
 
-    # Handle /dev without trailing slash
-    RewriteRule ^dev$ /dev/ [R=301,L]
-
     # ------------------------------------------------------------------
     # | 1. Canonical Redirects: Hide .php Extensions (GET only)        |
     # ------------------------------------------------------------------
@@ -78,10 +75,10 @@ DirectoryIndex index.php index.html
     RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /(?:index\.php)+(\?[^\ ]*)?\ HTTP/ [NC]
     RewriteRule ^index\.php$ / [R=301,L]
 
-    # Canonical: 301 Redirect direct /page.php requests to /page (GET only, ignore admin/dev/api/scripts)
+    # Canonical: 301 Redirect direct /page.php requests to /page (GET only, ignore admin/api/includes)
     RewriteCond %{REQUEST_METHOD} =GET
     RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /([a-zA-Z0-9_\-]+)\.php(\?[^\ ]*)?\ HTTP/ [NC]
-    RewriteCond %{REQUEST_URI} !^/(admin|dev|api|includes)/ [NC]
+    RewriteCond %{REQUEST_URI} !^/(admin|api|includes)/ [NC]
     RewriteCond %{REQUEST_URI} !(^/api_|send_contact|subscribe|blog_image|product_image|test_blog|db_setup|router) [NC]
     RewriteRule ^([a-zA-Z0-9_\-]+)\.php$ /$1 [R=301,L]
 

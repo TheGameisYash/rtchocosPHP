@@ -219,7 +219,7 @@ $isDirectMp4 = (bool)preg_match('/\.mp4(\?.*)?$/i', $parsedVideo);
             <a href="https://youtube.com/rtchocos" target="_blank" rel="noopener">YouTube</a>
         </div>
 
-        <a href="/dev" class="dev-secret-link" title="Authorized Staff Access">Staff &bull; Dev Root &rarr;</a>
+        <a href="/admin/" class="dev-secret-link" title="Authorized Staff Access">Staff &bull; Admin Portal &rarr;</a>
     </footer>
 </body>
 </html>

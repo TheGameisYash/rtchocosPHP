@@ -24,7 +24,7 @@ try {
             session_start();
         }
         
-        $isAdmin = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['dev_logged_in']);
+        $isAdmin = !empty($_SESSION['admin_logged_in']);
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_write_close();
         }

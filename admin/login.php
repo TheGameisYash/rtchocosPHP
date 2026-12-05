@@ -12,7 +12,7 @@ if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true
 
 $error = '';
 if (isset($_GET['error']) && $_GET['error'] === 'lockdown') {
-    $error = 'Emergency Security Notice: All administrator sessions were terminated by Developer Master Control.';
+    $error = 'Security Notice: All administrator sessions were terminated.';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if ($admin && password_verify($password, $admin['password'])) {
                     if (isset($admin['is_active']) && (int)$admin['is_active'] === 0) {
-                        $error = 'Access Revoked: This administrator account has been suspended by Developer Master Control.';
+                        $error = 'Access Revoked: This administrator account has been suspended.';
                     } else {
                         // Success!
                         reset_failed_logins($username);

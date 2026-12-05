@@ -16,9 +16,8 @@ require_once dirname(__DIR__) . '/core/db.php';
 function get_innovation_lab_access() {
     $mode = get_site_setting('innovation_lab_mode', 'coming_soon');
 
-    // 1. Check logged-in Admin or Developer session
+    // 1. Check logged-in Admin session
     $isAdmin = (!empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true)
-            || (!empty($_SESSION['dev_logged_in']) && $_SESSION['dev_logged_in'] === true)
             || !empty($_SESSION['admin_user']);
 
     // 2. Check secret bypass or preview parameter
@@ -46,7 +45,7 @@ function get_innovation_lab_access() {
         'can_access_live'          => $canAccessLive,           // true if authorized to see live page
         'is_coming_soon'           => $isComingSoonForVisitor,  // true if visitor should see coming soon screen
         'is_preview_active'        => $isPreviewActive,         // true if viewing live page while in coming soon mode
-        'is_authorized'            => $isAuthorized,            // true if admin/dev/preview
+        'is_authorized'            => $isAuthorized,            // true if admin/preview
         'simulating_public'        => $forcePublicView && $isAuthorized
     ];
 }

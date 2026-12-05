@@ -420,9 +420,7 @@ height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Ma
 <?php if (get_site_setting('maintenance_mode', '0') === '1'): ?>
   <div style="background: linear-gradient(90deg, #dc2626, #b91c1c); color: #fff; text-align: center; padding: 10px 16px; font-size: 13px; font-weight: 600; position: sticky; top: 0; z-index: 999999; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
     <span>⚠️ <strong>MAINTENANCE MODE ACTIVE:</strong> Public visitors are currently seeing the 503 screen. You are viewing via authorized bypass.</span>
-    <?php if (!empty($_SESSION['dev_logged_in'])): ?>
-      <a href="/dev/maintenance.php" style="background: #fff; color: #991b1b; padding: 3px 10px; border-radius: 6px; text-decoration: none; font-size: 11.5px; font-weight: 700;">Dev Controls &rarr;</a>
-    <?php elseif (!empty($_SESSION['admin_logged_in'])): ?>
+    <?php if (!empty($_SESSION['admin_logged_in'])): ?>
       <a href="/admin/dashboard.php" style="background: #fff; color: #991b1b; padding: 3px 10px; border-radius: 6px; text-decoration: none; font-size: 11.5px; font-weight: 700;">Admin CMS &rarr;</a>
     <?php endif; ?>
   </div>
@@ -430,8 +428,8 @@ height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Ma
   <div id="beta-staging-banner" style="background: linear-gradient(90deg, #161009, #26170d); color: #fcf8f2; border-bottom: 1px solid rgba(212, 175, 55, 0.45); text-align: center; padding: 7px 16px; font-size: 12px; font-weight: 500; position: fixed; top: 0; left: 0; right: 0; z-index: 10001; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; height: 34px; box-sizing: border-box;">
     <span>🔒 <strong>BETA STAGING LOCKED:</strong> Public visitors cannot access this platform. You are viewing via authorized session.</span>
     <a href="?lock_beta=1" style="background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.6); color: #fca5a5; padding: 2px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600;" title="Lock this browser session again to view the lock screen">Lock Again</a>
-    <?php if (!empty($_SESSION['dev_logged_in'])): ?>
-      <a href="/dev/urls.php" style="background: #d4af37; color: #000; padding: 2px 9px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 700;">Beta Controls &rarr;</a>
+    <?php if (!empty($_SESSION['admin_logged_in'])): ?>
+      <a href="/admin/settings.php" style="background: #d4af37; color: #000; padding: 2px 9px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 700;">Admin Settings &rarr;</a>
     <?php endif; ?>
   </div>
   <style>

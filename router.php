@@ -4,8 +4,8 @@
 
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 
-// Block direct HTTP access to internal admin/dev include libraries
-if (preg_match('#^/(admin|dev)/includes(?:/|$)#i', $uri)) {
+// Block direct HTTP access to internal admin include libraries
+if (preg_match('#^/admin/includes(?:/|$)#i', $uri)) {
     http_response_code(403);
     exit('Forbidden');
 }
@@ -16,11 +16,7 @@ if ($uri === '/admin') {
     return true;
 }
 
-// Enforce trailing slash on /dev directory for correct relative path resolution
-if ($uri === '/dev') {
-    header('Location: /dev/');
-    return true;
-}
+// Enforce trailing slash rules
 
 // Route direct /login and /login.php navigation to admin login
 if ($uri === '/login' || $uri === '/login.php') {
@@ -57,7 +53,7 @@ if (isset($legacyEndpointAliases[$uriTrimmed])) {
     return true;
 }
 
-// Redirect direct .php GET requests to extensionless (except dev/admin/api/scripts)
+// Redirect direct .php GET requests to extensionless (except admin/api/scripts)
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('#^/([a-zA-Z0-9_\-]+)\.php$#', $uri, $m)) {
     if (!in_array($m[1], ['test_blog', 'router', 'db_setup']) && !str_starts_with($m[1], 'api_')) {
         $qs = !empty($_SERVER['QUERY_STRING']) ? ('?' . $_SERVER['QUERY_STRING']) : '';
@@ -110,14 +106,7 @@ if ($uri === '/maintenance' || $uri === '/maintenance/') {
     return true;
 }
 
-// Route clean URLs inside /dev (e.g. /dev/admins -> /dev/admins.php)
-if (preg_match('#^/dev/([^/]+)/?$#', $uri, $m)) {
-    $devFile = __DIR__ . '/dev/' . $m[1] . '.php';
-    if (file_exists($devFile)) {
-        include $devFile;
-        return true;
-    }
-}
+
 
 // Match the sitemap rewrite
 if ($uri === '/sitemap.xml') {
@@ -326,6 +315,13 @@ if (preg_match('#^/api/([a-zA-Z0-9_/\-]+?)(?:\.php)?$#', $uri, $m)) {
         include $apiFile;
         return true;
     }
+}
+
+// Return 404 for unknown non-file routes instead of falling back to index.php
+if ($uri !== '/' && !file_exists(__DIR__ . $uri)) {
+    http_response_code(404);
+    echo '404 Not Found';
+    return true;
 }
 
 // Default: serve the requested URI as-is via the built-in server

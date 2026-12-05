@@ -47,7 +47,6 @@ RTchocosReal/
 ├── .agents/                  # AI Agent workspace instructions & guidelines
 │   └── AGENTS.md
 ├── admin/                    # Admin Panel (CMS pages + includes/ + assets/)
-├── dev/                      # Developer Master Control Portal (+ includes/ + assets/)
 ├── api/                      # Backend JSON APIs, AI & Media Proxies
 │   ├── ai/                   # chat.php, class-fact.php, insight.php, spotlight.php
 │   ├── media/                # blog-image.php, product-image.php
@@ -57,7 +56,7 @@ RTchocosReal/
 │   ├── contact.php
 │   └── subscribe.php
 ├── scripts/                  # CLI tools organized by purpose
-│   ├── setup/                # db_setup.php, migrate_dev_system.php, setup_*.php
+│   ├── setup/                # db_setup.php, setup_*.php
 │   ├── migrations/           # add_performance_indexes.php, fix_order_items_fk.php
 │   ├── maintenance/          # create_symlink.php, backup & export scripts
 │   └── tests/                # test_blog.php automated suite

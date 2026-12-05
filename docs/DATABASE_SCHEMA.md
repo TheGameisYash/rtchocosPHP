@@ -37,29 +37,7 @@ CREATE TABLE admins (
 
 ---
 
-### **2. developers**
-Master control developer accounts
-
-```sql
-CREATE TABLE developers (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,              -- bcrypt hashed
-    email VARCHAR(150) NULL,
-    role VARCHAR(50) NOT NULL DEFAULT 'super_dev',
-    is_active TINYINT(1) NOT NULL DEFAULT 1,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    last_login TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
-
-**Default Credentials:**
-- Username: `dev`
-- Password: `Dev@rtchocosMaster1`
-
----
-
-### **3. blogs**
+### **2. blogs**
 Blog articles and content
 
 ```sql
@@ -509,11 +487,7 @@ CREATE TABLE blog_categories (
 ## 🔗 Relationships Diagram
 
 ```
-users (admins) ─┐
-                │
-developers ─────┤
-                │
-                ├──> Authentication Layer
+users (admins) ───> Authentication Layer
                 
 blogs ──┬──> blog_tags (via blog_tag_map)
         ├──> blog_categories

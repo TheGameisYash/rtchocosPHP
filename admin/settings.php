@@ -72,23 +72,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newPwd = $_POST['new_password'] ?? '';
                 $confirmPwd = $_POST['confirm_password'] ?? '';
                 
-                $isDevSso = !empty($_SESSION['dev_logged_in']) && !empty($_SESSION['dev_user']);
                 $username = $_SESSION['admin_user'] ?? 'admin';
-                $targetTable = 'admins';
-                $targetUsername = $username;
 
-                // Fetch hash from admins first; if Dev SSO master account isn't in admins, check developers
+                // Fetch hash from admins table
                 $stmt = $pdo->prepare("SELECT password FROM admins WHERE username = ?");
-                $stmt->execute([$targetUsername]);
+                $stmt->execute([$username]);
                 $hash = $stmt->fetchColumn();
-
-                if ($hash === false && $isDevSso) {
-                    $targetTable = 'developers';
-                    $targetUsername = (string)$_SESSION['dev_user'];
-                    $stmt = $pdo->prepare("SELECT password FROM developers WHERE username = ?");
-                    $stmt->execute([$targetUsername]);
-                    $hash = $stmt->fetchColumn();
-                }
                 
                 if (empty($currentPwd) || empty($newPwd) || empty($confirmPwd)) {
                     $error = 'Please fill out all password fields.';
@@ -100,31 +89,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = 'New password must be at least 8 characters long.';
                 } else {
                     $newHash = password_hash($newPwd, PASSWORD_BCRYPT);
-                    if ($targetTable === 'admins') {
-                        try {
-                            $stmt = $pdo->prepare("UPDATE admins SET password = ?, password_vault = NULL WHERE username = ?");
-                            $stmt->execute([$newHash, $targetUsername]);
-                        } catch (Exception $e) {
-                            $stmt = $pdo->prepare("UPDATE admins SET password = ? WHERE username = ?");
-                            $stmt->execute([$newHash, $targetUsername]);
-                        }
-                        try {
-                            $sync = $pdo->prepare("UPDATE developers SET password = ?, password_vault = NULL WHERE username = ?");
-                            $sync->execute([$newHash, $targetUsername]);
-                        } catch (Exception $e) {
-                            try {
-                                $sync = $pdo->prepare("UPDATE developers SET password = ? WHERE username = ?");
-                                $sync->execute([$newHash, $targetUsername]);
-                            } catch (Exception $e2) {}
-                        }
-                    } else {
-                        try {
-                            $stmt = $pdo->prepare("UPDATE developers SET password = ?, password_vault = NULL WHERE username = ?");
-                            $stmt->execute([$newHash, $targetUsername]);
-                        } catch (Exception $e) {
-                            $stmt = $pdo->prepare("UPDATE developers SET password = ? WHERE username = ?");
-                            $stmt->execute([$newHash, $targetUsername]);
-                        }
+                    try {
+                        $stmt = $pdo->prepare("UPDATE admins SET password = ?, password_vault = NULL WHERE username = ?");
+                        $stmt->execute([$newHash, $username]);
+                    } catch (Exception $e) {
+                        $stmt = $pdo->prepare("UPDATE admins SET password = ? WHERE username = ?");
+                        $stmt->execute([$newHash, $username]);
                     }
 
                     $success = 'Password changed successfully!';

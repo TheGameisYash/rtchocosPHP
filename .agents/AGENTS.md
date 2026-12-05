@@ -50,7 +50,6 @@ This file defines critical repository knowledge, architectural constraints, and 
 ## 6. Admin Panel & Security
 
 - Admin CMS lives in `admin/` with shared internals in `admin/includes/` (`auth.php`, `layout.php`, `lab-editor-helper.php`) and assets in `admin/assets/{css,js}/`.
-- Developer Master Control Portal lives in `dev/` with shared internals in `dev/includes/` and styles in `dev/assets/css/`.
 - All protected admin pages require `require_once __DIR__ . '/includes/layout.php';` (or `require_once __DIR__ . '/includes/auth.php';` for endpoints).
 - Passwords are hashed using `PASSWORD_BCRYPT`. Default credentials are env-configurable.
 

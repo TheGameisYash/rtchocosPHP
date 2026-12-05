@@ -17,15 +17,12 @@ $maintenanceActive = (get_site_setting('maintenance_mode', '0') === '1');
 if ($maintenanceActive) {
     $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
-    // 1. Never block /dev portal or /admin portal
-    if (strpos($requestUri, '/dev') === 0 || strpos($requestUri, '/admin') === 0) {
+    // 1. Never block /admin portal
+    if (strpos($requestUri, '/admin') === 0) {
         return;
     }
 
-    // 2. Never block logged-in Developers (Apex Tier) or Admins
-    if (!empty($_SESSION['dev_logged_in']) && $_SESSION['dev_logged_in'] === true) {
-        return;
-    }
+    // 2. Never block logged-in Admins
     if (!empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
         return;
     }

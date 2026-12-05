@@ -124,12 +124,7 @@ function get_beta_cookie_signature($secretKey) {
  * Checks whether the current visitor is authorized to access the Beta site.
  */
 function is_beta_authorized() {
-    // 1. Logged in Developers (Root Dev Portal)
-    if (!empty($_SESSION['dev_logged_in']) && $_SESSION['dev_logged_in'] === true) {
-        return true;
-    }
-
-    // 2. Logged in Administrators (Admin CMS)
+    // 1. Logged in Administrators (Admin CMS)
     if (!empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
         return true;
     }

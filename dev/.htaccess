@@ -1,5 +1,0 @@
-Options -Indexes
-<FilesMatch "^(auth|layout)\.php$">
-    Order allow,deny
-    Deny from all
-</FilesMatch>

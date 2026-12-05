@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
-Disallow: /dev/
 Disallow: /includes/
 Disallow: /api/
 Disallow: /data/

@@ -38,32 +38,6 @@ try {
         echo "Default admin account already exists.<br>";
     }
 
-    // 1b. Create developers table (Master Control)
-    echo "Creating 'developers' table... ";
-    $pdo->exec("CREATE TABLE IF NOT EXISTS developers (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        username VARCHAR(50) UNIQUE NOT NULL,
-        password VARCHAR(255) NOT NULL,
-        email VARCHAR(150) NULL,
-        role VARCHAR(50) NOT NULL DEFAULT 'super_dev',
-        is_active TINYINT(1) NOT NULL DEFAULT 1,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        last_login TIMESTAMP NULL DEFAULT NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
-    echo "OK<br>";
-
-    // Insert default developer if not exists
-    $devCheck = $pdo->query("SELECT COUNT(*) FROM developers");
-    if ($devCheck->fetchColumn() == 0) {
-        echo "Creating default developer account... ";
-        $devUser = 'dev';
-        $devPass = 'Dev@rtchocosMaster1';
-        $devHash = password_hash($devPass, PASSWORD_BCRYPT);
-        $stmt = $pdo->prepare("INSERT INTO developers (username, password, email, role, is_active) VALUES (?, ?, 'dev@rtchocos.com', 'super_dev', 1)");
-        $stmt->execute([$devUser, $devHash]);
-        echo "OK (Username: {$devUser}, Password: {$devPass})<br>";
-    }
-
     // 2. Create blogs table
     echo "Creating 'blogs' table... ";
     $pdo->exec("CREATE TABLE IF NOT EXISTS blogs (

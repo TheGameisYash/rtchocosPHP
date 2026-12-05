@@ -48,7 +48,6 @@ contact.php       → Contact form
 ├── 📁 assets/             # Images, videos, media
 ├── 📁 data/cache/         # Cache files
 ├── 📁 scripts/            # Database setup/migrations
-├── 📁 dev/                # Developer tools
 └── 📁 backups/            # Database backups
 ```
 
