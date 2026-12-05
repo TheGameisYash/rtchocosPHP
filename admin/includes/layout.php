@@ -1033,13 +1033,10 @@ function render_admin_footer() {
 
                 container.appendChild(toast);
 
-                const closeBtn = toast.querySelector('.toast-close');
-                if (closeBtn) {
-                    closeBtn.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        dismissToast(toast);
-                    });
-                }
+                closeBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dismissToast(toast);
+                });
 
                 // Auto-dismiss after 6 seconds
                 setTimeout(() => {
