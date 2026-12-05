@@ -23,16 +23,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!isset($settings['show_announcement_banner'])) {
                     $settings['show_announcement_banner'] = '0';
                 }
-                
-                $pdo->beginTransaction();
-                $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
-                foreach ($settings as $key => $val) {
-                    $stmt->execute([$key, trim($val), trim($val)]);
+                if (isset($settings['gtm_container_id'])) {
+                    $gtmVal = strtoupper(trim((string)$settings['gtm_container_id']));
+                    if ($gtmVal !== '' && !preg_match('/^GTM-[A-Z0-9]{4,16}$/', $gtmVal)) {
+                        $error = 'Invalid Google Tag Manager Container ID. Use format GTM-XXXXXXX (or leave blank to disable).';
+                    } else {
+                        $settings['gtm_container_id'] = $gtmVal;
+                    }
                 }
-                $pdo->commit();
-                clear_site_settings_cache();
-                
-                $success = 'Site settings updated successfully!';
+
+                if ($error === '') {
+                    $pdo->beginTransaction();
+                    $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+                    foreach ($settings as $key => $val) {
+                        $stmt->execute([$key, trim($val), trim($val)]);
+                    }
+                    $pdo->commit();
+                    clear_site_settings_cache();
+
+                    $success = 'Site settings updated successfully!';
+                }
             } elseif ($action === 'change_password') {
                 $currentPwd = $_POST['current_password'] ?? '';
                 $newPwd = $_POST['new_password'] ?? '';
@@ -426,6 +436,31 @@ render_admin_header("Site Settings", "settings");
                     <select id="show_theme_tester" name="settings[show_theme_tester]" style="padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); font-weight: 600; min-width: 150px; cursor: pointer;">
                         <option value="0" <?php echo ($settings['show_theme_tester'] ?? '0') === '0' ? 'selected' : ''; ?>>OFF (Disabled)</option>
                         <option value="1" <?php echo ($settings['show_theme_tester'] ?? '0') === '1' ? 'selected' : ''; ?>>ON (Enabled)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="editor-title" style="margin-top: 32px; font-size: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <span>Google Tag Manager &amp; Click Analytics</span>
+                <span style="font-size: 11.5px; font-weight: 600; color: #74E291; background: rgba(116,226,145,0.12); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(116,226,145,0.28);">
+                    Page + Click dataLayer Active
+                </span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: -6px; margin-bottom: 16px;">
+                Connect your Google Tag Manager container to automatically see which page each visitor is on (<code>page_path</code>, <code>page_type</code>) and where they clicked (<code>click_section</code>, <code>click_text</code>, <code>click_url</code>).
+            </p>
+
+            <div class="form-row" style="margin-bottom: 20px;">
+                <div class="form-col form-group">
+                    <label class="static-label" for="gtm_container_id">GTM Container ID</label>
+                    <input type="text" id="gtm_container_id" name="settings[gtm_container_id]" value="<?php echo htmlspecialchars($settings['gtm_container_id'] ?? ($_ENV['GTM_CONTAINER_ID'] ?? '')); ?>" placeholder="GTM-XXXXXXX" style="text-transform: uppercase;">
+                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Leave blank if not configured yet. Once saved, GTM automatically injects into <code>&lt;head&gt;</code> and <code>&lt;body&gt;</code>.</span>
+                </div>
+                <div class="form-col form-group">
+                    <label class="static-label" for="gtm_replace_gtag">Direct GA4 Script (G-6W5XE5DRJG)</label>
+                    <select id="gtm_replace_gtag" name="settings[gtm_replace_gtag]" style="width: 100%; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-app); color: var(--text-main); font-weight: 600; cursor: pointer;">
+                        <option value="0" <?php echo ($settings['gtm_replace_gtag'] ?? '0') === '0' ? 'selected' : ''; ?>>Keep direct GA4 tag active alongside GTM</option>
+                        <option value="1" <?php echo ($settings['gtm_replace_gtag'] ?? '0') === '1' ? 'selected' : ''; ?>>Disable direct GA4 (avoid duplicate hits when GA4 is inside GTM)</option>
                     </select>
                 </div>
             </div>

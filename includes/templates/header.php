@@ -35,11 +35,56 @@ $ogTitle = !empty($pageTitle) ? $pageTitle : "RT Chocos | India's Chocolate Blog
 $ogType = !empty($pageType) ? $pageType : "website";
 
 $adminSiteTheme = get_site_setting('default_site_theme', 'theme-cream-forest');
+
+// Resolve and validate Google Tag Manager container ID (supports Admin Settings or .env)
+$rawGtmId = trim((string)get_site_setting('gtm_container_id', $_ENV['GTM_CONTAINER_ID'] ?? ''));
+$gtmContainerId = preg_match('/^GTM-[A-Z0-9]{4,16}$/i', $rawGtmId) ? strtoupper($rawGtmId) : '';
+
+// Resolve semantic page_type for GTM dataLayer
+$gtmReqPath = strtolower(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+$gtmPageType = 'page';
+if (!empty($isHome)) {
+    $gtmPageType = 'home';
+} elseif (!empty($pageType) && $pageType === 'article') {
+    $gtmPageType = 'blog_article';
+} elseif (preg_match('#^/(?:blog|journal|the-cacao-journal|cacao-journal)(?:\.php|/|$)#', $gtmReqPath)) {
+    $gtmPageType = 'blog';
+} elseif (preg_match('#^/(?:shop|product)/[^/]+#', $gtmReqPath) || strpos($gtmReqPath, 'product.php') !== false) {
+    $gtmPageType = 'product';
+} elseif (preg_match('#^/(?:shop|products|all-products|corporate-gifting)(?:\.php|/|$)#', $gtmReqPath)) {
+    $gtmPageType = 'shop';
+} elseif (preg_match('#^/(?:workshops|academy|classes|masterclasses)(?:\.php|/|$)#', $gtmReqPath)) {
+    $gtmPageType = 'workshops';
+} elseif (preg_match('#^/(?:gallery|recipes|formulations)(?:\.php|/|$)#', $gtmReqPath)) {
+    $gtmPageType = 'gallery';
+} elseif (strpos($gtmReqPath, '/chocopedia') === 0) {
+    $gtmPageType = 'chocopedia';
+} elseif (preg_match('#^/(?:work-with-us|work-with-me|consulting)#', $gtmReqPath)) {
+    $gtmPageType = 'work_with_us';
+} elseif (strpos($gtmReqPath, '/contact') === 0) {
+    $gtmPageType = 'contact';
+} elseif (strpos($gtmReqPath, '/faq') === 0) {
+    $gtmPageType = 'faq';
+} elseif (preg_match('#^/(?:innovation-lab|lab|innovation|experiment|failed-batch|ingredient)#', $gtmReqPath)) {
+    $gtmPageType = 'innovation_lab';
+} elseif (strpos($gtmReqPath, '/about') === 0) {
+    $gtmPageType = 'about';
+}
+$gtmPageContext = [
+    'page_type' => $gtmPageType,
+    'page_path' => parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/',
+    'page_title' => (string)($pageTitle ?? 'RT Chocos'),
+    'store_mode' => get_site_setting('store_mode', 'retail'),
+    'environment' => (function_exists('is_beta_environment') && is_beta_environment()) ? 'beta' : 'production'
+];
 ?>
 <!DOCTYPE html>
 <html lang="en-IN" class="<?php echo htmlspecialchars($adminSiteTheme, ENT_QUOTES, 'UTF-8'); ?>">
 <head>
 <script>
+  window.dataLayer = window.dataLayer || [];
+  window.__RT_PAGE_CONTEXT = <?php echo json_encode($gtmPageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+  window.dataLayer.push(window.__RT_PAGE_CONTEXT);
   var pathPrefix = "<?php echo isset($pathPrefix) ? addslashes($pathPrefix) : ''; ?>";
   (function() {
     const savedTheme = localStorage.getItem('rtchocos-color-theme');
@@ -48,6 +93,15 @@ $adminSiteTheme = get_site_setting('default_site_theme', 'theme-cream-forest');
     }
   })();
 </script>
+<?php if ($gtmContainerId !== ''): ?>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer',<?php echo json_encode($gtmContainerId); ?>);</script>
+<!-- End Google Tag Manager -->
+<?php endif; ?>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
@@ -345,6 +399,12 @@ if (!empty(trim($customHeadScripts))) {
 <link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/mobile.css?v=<?php echo file_exists(dirname(__DIR__, 2) . '/css/mobile.css') ? filemtime(dirname(__DIR__, 2) . '/css/mobile.css') : time(); ?>">
 </head>
 <body<?php echo !empty($bodyClass) ? ' class="' . $bodyClass . '"' : ''; ?>>
+<?php if (!empty($gtmContainerId)): ?>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?php echo htmlspecialchars($gtmContainerId, ENT_QUOTES, 'UTF-8'); ?>"
+height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<?php endif; ?>
 
 <?php if (get_site_setting('maintenance_mode', '0') === '1'): ?>
   <div style="background: linear-gradient(90deg, #dc2626, #b91c1c); color: #fff; text-align: center; padding: 10px 16px; font-size: 13px; font-weight: 600; position: sticky; top: 0; z-index: 999999; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">

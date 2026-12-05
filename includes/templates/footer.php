@@ -317,6 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script src="<?php echo $pathPrefix; ?>js/anime.min.js"></script>
 <script src="<?php echo $pathPrefix; ?>script.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/script.js'); ?>"></script>
+<script defer src="<?php echo $pathPrefix; ?>js/gtm-datalayer.js?v=<?php echo file_exists(dirname(__DIR__, 2) . '/js/gtm-datalayer.js') ? filemtime(dirname(__DIR__, 2) . '/js/gtm-datalayer.js') : time(); ?>"></script>
 <?php
   // Workshop Notification & Booking Modal components
   if (file_exists(dirname(__DIR__) . '/components/workshop_notify_modal.php')) {
@@ -326,6 +327,10 @@ document.addEventListener('DOMContentLoaded', () => {
       include dirname(__DIR__) . '/components/workshop_booking_modal.php';
   }
 ?>
+<?php
+  $skipDirectGtag = (!empty($gtmContainerId) && get_site_setting('gtm_replace_gtag', '0') === '1');
+  if (!$skipDirectGtag):
+?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6W5XE5DRJG"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -333,6 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
   gtag('js', new Date());
   gtag('config', 'G-6W5XE5DRJG');
 </script>
+<?php endif; ?>
 <?php
 // Dynamic FAQPage schema output for any page utilizing includes/faq-block.php
 if (!empty($GLOBALS['faqSchemaItems'])) {
