@@ -474,7 +474,7 @@ render_admin_header("Site Settings", "settings");
             </div>
             <div class="form-group" style="margin-bottom: 20px;">
                 <label class="static-label" for="clarity_project_id">Microsoft Clarity Project ID <span style="font-weight: 400; color: var(--text-muted);">(Free Cursor Movement Replays, Click Heatmaps &amp; Time-Spent Recordings)</span></label>
-                <input type="text" id="clarity_project_id" name="settings[clarity_project_id]" value="<?php echo htmlspecialchars($settings['clarity_project_id'] ?? ($_ENV['CLARITY_PROJECT_ID'] ?? '')); ?>" placeholder="e.g. o9x8y7z6w5">
+                <input type="text" id="clarity_project_id" name="settings[clarity_project_id]" value="<?php echo htmlspecialchars($settings['clarity_project_id'] ?? ($_ENV['CLARITY_PROJECT_ID'] ?? 'zody5v2vf0')); ?>" placeholder="e.g. zody5v2vf0">
                 <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Get your free Project ID from <a href="https://clarity.microsoft.com/" target="_blank" rel="noopener">clarity.microsoft.com</a> (or deploy Clarity directly inside GTM). Shows exact cursor path replays, heatmaps, and time spent.</span>
             </div>
 

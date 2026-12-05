@@ -40,8 +40,8 @@ $adminSiteTheme = get_site_setting('default_site_theme', 'theme-cream-forest');
 $rawGtmId = trim((string)get_site_setting('gtm_container_id', $_ENV['GTM_CONTAINER_ID'] ?? ''));
 $gtmContainerId = preg_match('/^GTM-[A-Z0-9]{4,16}$/i', $rawGtmId) ? strtoupper($rawGtmId) : '';
 
-// Optional Microsoft Clarity Project ID for heatmaps, cursor movement & session recordings
-$rawClarityId = trim((string)get_site_setting('clarity_project_id', $_ENV['CLARITY_PROJECT_ID'] ?? ''));
+// Microsoft Clarity Project ID for heatmaps, cursor movement & session recordings
+$rawClarityId = trim((string)get_site_setting('clarity_project_id', $_ENV['CLARITY_PROJECT_ID'] ?? 'zody5v2vf0'));
 $clarityProjectId = preg_match('/^[a-z0-9]{6,20}$/i', $rawClarityId) ? strtolower($rawClarityId) : '';
 
 // Resolve semantic page_type for GTM dataLayer
