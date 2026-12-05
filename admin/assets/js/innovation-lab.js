@@ -528,7 +528,7 @@ function handleFilePreview(inputEl, thumbId, textInputId) {
             const thumb = document.getElementById(thumbId);
             if (thumb) thumb.src = e.target.result;
             const textInput = document.getElementById(textInputId);
-            if (textInput) textInput.value = 'File selected: ' + inputEl.files[0].name;
+            if (textInput) textInput.dataset.pendingFile = inputEl.files[0].name;
             updateLiveExpPreview();
         };
         reader.readAsDataURL(inputEl.files[0]);
@@ -548,8 +548,9 @@ function setTelemetryPreset(fieldId, val) {
    TABLE INSTANT FILTERING (OPERATE MODE)
    ========================================================================= */
 function filterExperimentsTable() {
+    const normalizeCat = (v) => String(v || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     const query = (document.getElementById('expSearchInput')?.value || '').toLowerCase().trim();
-    const cat = (document.getElementById('expCategoryFilter')?.value || '').toLowerCase().trim();
+    const cat = normalizeCat(document.getElementById('expCategoryFilter')?.value || '');
     const rows = document.querySelectorAll('#experimentsTable tbody .exp-row');
     let visible = 0;
 
@@ -557,7 +558,7 @@ function filterExperimentsTable() {
         const title = r.dataset.title || '';
         const desc = r.dataset.desc || '';
         const tags = r.dataset.tags || '';
-        const rCat = r.dataset.cat || '';
+        const rCat = normalizeCat(r.dataset.cat || '');
 
         const matchesQuery = !query || title.includes(query) || desc.includes(query) || tags.includes(query);
         const matchesCat = !cat || rCat === cat;
@@ -780,6 +781,8 @@ function openNewIngredientModal() {
     document.getElementById('ing_existing_image').value = 'assets/images/placeholder.jpg';
     document.getElementById('ing_img_text').value = '';
     document.getElementById('ing_link').value = '#currently-in-lab';
+    const kvNew = document.getElementById('ing_key_varietals');
+    if (kvNew) kvNew.value = '';
     document.getElementById('ing_order').value = (((window.ADMIN_LAB_COUNTS && window.ADMIN_LAB_COUNTS.ingredients) || 0) + 1);
     const activeEl = document.getElementById('ing_active');
     if (activeEl) activeEl.checked = true;
@@ -804,6 +807,8 @@ function editIngredient(ing) {
     document.getElementById('ing_existing_image').value = ing.image_path || '';
     document.getElementById('ing_img_text').value = ing.image_path || '';
     document.getElementById('ing_link').value = ing.link_url || '#currently-in-lab';
+    const kvEdit = document.getElementById('ing_key_varietals');
+    if (kvEdit) kvEdit.value = ing.key_varietals || '';
     document.getElementById('ing_order').value = ing.sort_order || 0;
     const activeEl = document.getElementById('ing_active');
     if (activeEl) activeEl.checked = (ing.is_active === undefined || Number(ing.is_active) === 1);

@@ -1,6 +1,94 @@
 <?php
 // admin/includes/lab-editor-helper.php - Shared AJAX media & toggle handlers for Admin Lab editors
 
+if (basename($_SERVER['PHP_SELF'] ?? '') === 'lab-editor-helper.php') {
+    header('HTTP/1.0 403 Forbidden');
+    exit('Forbidden');
+}
+
+if (!function_exists('rt_strip_editor_ui_artifacts')) {
+    /**
+     * Removes WYSIWYG editor UI chrome cleanly using DOMDocument instead of fragile regexes.
+     */
+    function rt_strip_editor_ui_artifacts($html) {
+        $html = trim((string)$html);
+        if ($html === '') {
+            return '';
+        }
+        if (!class_exists('DOMDocument')) {
+            return preg_replace('/\s*(?:contenteditable|data-controls-attached)=[\'"][^\'"]*[\'"]/i', '', $html);
+        }
+
+        $prevErrors = libxml_use_internal_errors(true);
+        $dom = new DOMDocument('1.0', 'UTF-8');
+        $wrapped = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body><div id="rt-clean-root">' . $html . '</div></body></html>';
+        $dom->loadHTML($wrapped, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        $xpath = new DOMXPath($dom);
+
+        $removeQueries = [
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' editor-table-topbar ')]",
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' editor-figure-topbar ')]",
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' editor-table-resize-handle ')]",
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' editor-resize-handle ')]",
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' editor-block-drag-handle ')]",
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' editor-drop-line ')]",
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' editor-col-guide ')]",
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' editor-size-badge ')]",
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' topbar-actions ')]",
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' topbar-sep ')]",
+            "//button[@data-action or contains(concat(' ', normalize-space(@class), ' '), ' topbar-btn ')]"
+        ];
+        foreach ($removeQueries as $q) {
+            $nodes = $xpath->query($q);
+            if ($nodes) {
+                $toRemove = [];
+                foreach ($nodes as $n) {
+                    $toRemove[] = $n;
+                }
+                foreach ($toRemove as $n) {
+                    if ($n->parentNode) {
+                        $n->parentNode->removeChild($n);
+                    }
+                }
+            }
+        }
+
+        $transientClasses = ['is-selected', 'is-dragging', 'is-resizing', 'just-moved', 'drag-over'];
+        $attrNodes = $xpath->query('//*[@contenteditable or @data-controls-attached or @class]');
+        if ($attrNodes) {
+            foreach ($attrNodes as $node) {
+                if (!($node instanceof DOMElement)) continue;
+                if ($node->hasAttribute('contenteditable')) {
+                    $node->removeAttribute('contenteditable');
+                }
+                if ($node->hasAttribute('data-controls-attached')) {
+                    $node->removeAttribute('data-controls-attached');
+                }
+                if ($node->hasAttribute('class')) {
+                    $classes = preg_split('/\s+/', trim($node->getAttribute('class')));
+                    $kept = array_values(array_diff($classes ?: [], $transientClasses));
+                    if (empty($kept)) {
+                        $node->removeAttribute('class');
+                    } else {
+                        $node->setAttribute('class', implode(' ', $kept));
+                    }
+                }
+            }
+        }
+
+        $root = $dom->getElementById('rt-clean-root');
+        $out = '';
+        if ($root) {
+            foreach ($root->childNodes as $child) {
+                $out .= $dom->saveHTML($child);
+            }
+        }
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevErrors);
+        return trim($out !== '' ? $out : $html);
+    }
+}
+
 if (!function_exists('rt_handle_lab_editor_ajax')) {
     /**
      * Handle inline image upload, media library listing, and active-status toggle for Lab editors.
@@ -65,10 +153,11 @@ if (!function_exists('rt_handle_lab_editor_ajax')) {
         if (($_GET['action'] ?? ($_POST['action'] ?? '')) === 'get_media_library') {
             header('Content-Type: application/json');
             try {
-                $stmt = $pdo->query("SELECT id, filename, path, path as url, size, created_at FROM media ORDER BY id DESC LIMIT 60");
+                $stmt = $pdo->query("SELECT id, filename, path, path as url, size, uploaded_at AS created_at FROM media ORDER BY id DESC LIMIT 60");
                 echo json_encode(['success' => true, 'media' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
             } catch (Exception $e) {
-                echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+                error_log('Lab media library error: ' . $e->getMessage());
+                echo json_encode(['success' => false, 'message' => 'Failed to load media library.']);
             }
             exit;
         }

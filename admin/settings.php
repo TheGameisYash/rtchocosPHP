@@ -545,3 +545,5 @@ render_admin_header("Site Settings", "settings");
         }
     }
 </script>
+
+<?php render_admin_footer(); ?>

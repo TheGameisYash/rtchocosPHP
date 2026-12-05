@@ -6,6 +6,7 @@
         const isEdit = Boolean(cfg.isEdit);
         const formId = cfg.formId;
         const endpoint = cfg.endpoint;
+        global.wordEditorEndpoint = endpoint;
         const idField = cfg.idField;
         const csrfToken = cfg.csrfToken;
         const defaultTitle = cfg.defaultTitle || 'Title';
@@ -155,6 +156,14 @@
             }
             const form = document.getElementById(formId);
             if (form) {
+                if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+                    const drawer = document.getElementById('settingsDrawer');
+                    if (drawer) {
+                        drawer.classList.remove('collapsed');
+                    }
+                    form.reportValidity();
+                    return;
+                }
                 if (actionType === 'exit') {
                     let exitInput = document.getElementById('saveAndExitInput');
                     if (!exitInput) {
@@ -165,6 +174,9 @@
                         exitInput.value = '1';
                         form.appendChild(exitInput);
                     }
+                }
+                if (typeof global.__isEditorDirty !== 'undefined') {
+                    global.__isEditorDirty = false;
                 }
                 form.submit();
             }
@@ -198,11 +210,14 @@
                 const badgeEl = badgeInputId ? document.getElementById(badgeInputId) : null;
                 badgeTarget.innerText = (badgeEl && badgeEl.value) ? badgeEl.value : defaultBadge;
             }
-            document.getElementById('previewFullContent').innerHTML = editorDoc ? editorDoc.innerHTML : '';
+            document.getElementById('previewFullContent').innerHTML = editorDoc
+                ? (global.cleanHtmlForSave ? global.cleanHtmlForSave(editorDoc.innerHTML) : editorDoc.innerHTML)
+                : '';
 
             const previewImg = document.querySelector('#header-preview img');
             const headerWrap = document.getElementById('previewFullHeaderImg');
-            if (previewImg && previewImg.src && previewImg.src !== window.location.href) {
+            const previewSrc = previewImg ? (previewImg.getAttribute('src') || '') : '';
+            if (previewImg && previewSrc && previewImg.src !== window.location.href) {
                 headerWrap.style.display = 'block';
                 headerWrap.querySelector('img').src = previewImg.src;
             } else {

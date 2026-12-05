@@ -1046,7 +1046,7 @@ render_admin_header("Product Catalog", "products");
     initAdminBulkActions({
         checkboxSelector: '.product-select-checkbox',
         inputName: 'selected_ids[]',
-        activeClass: 'active',
+        activeClass: 'show',
         actionFieldId: 'bulkActionType',
         requireNonEmptyOnSubmit: true,
         getConfirmMessage: function(type, count) {

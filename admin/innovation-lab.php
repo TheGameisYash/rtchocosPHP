@@ -729,7 +729,7 @@ render_admin_header('Innovation Lab', 'innovation-lab');
                                         <a href="experiment-editor.php?id=<?php echo (int)$exp['id']; ?>" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 12px;">Edit</a>
                                         <button type="button" class="btn btn-sm btn-outline" style="padding: 3px 8px; font-size: 12px; color: var(--gold, #C7A66A);" onclick='cloneExperiment(<?php echo json_encode($exp, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>)' title="Clone / Duplicate this experiment in 1 click">Clone</button>
                                         <a href="../experiment/<?php echo htmlspecialchars($exp['slug'] ?: $exp['id']); ?>" target="_blank" class="btn btn-sm btn-outline" style="padding: 3px 6px; font-size: 11px;" title="View on live page">↗</a>
-                                        <form method="POST" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure you want to delete experiment '<?php echo addslashes($exp['title']); ?>'?');">
+                                        <form method="POST" style="display: inline-block; margin: 0;" onsubmit="return confirm(<?php echo htmlspecialchars(json_encode("Are you sure you want to delete experiment '" . ($exp['title'] ?? '') . "'?"), ENT_QUOTES, 'UTF-8'); ?>);">
                                             <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                                             <input type="hidden" name="action" value="delete_experiment">
                                             <input type="hidden" name="experiment_id" value="<?php echo (int)$exp['id']; ?>">
@@ -1275,7 +1275,7 @@ render_admin_header('Innovation Lab', 'innovation-lab');
                                     <span style="font-size: 11px; color: var(--text-muted);">Quick Presets:</span>
                                     <button type="button" class="lab-chip" onclick="setImgPreset('exp_img_text', 'exp_preview_thumb', 'assets/images/lab-cbe.jpg')">CBE Fat</button>
                                     <button type="button" class="lab-chip" onclick="setImgPreset('exp_img_text', 'exp_preview_thumb', 'assets/images/lab-fruits.jpg')">Dried Fruits</button>
-                                    <button type="button" class="lab-chip" onclick="setImgPreset('exp_img_text', 'exp_preview_thumb', 'assets/images/lab-khandsari.jpg')">Sugar Trials</button>
+                                    <button type="button" class="lab-chip" onclick="setImgPreset('exp_img_text', 'exp_preview_thumb', 'assets/images/lab-sugar.jpg')">Sugar Trials</button>
                                     <button type="button" class="lab-chip" onclick="setImgPreset('exp_img_text', 'exp_preview_thumb', 'assets/images/lab-spread.jpg')">Spreads</button>
                                     <button type="button" class="lab-chip" onclick="setImgPreset('exp_img_text', 'exp_preview_thumb', 'assets/images/lab-failed-batch.jpg')">Failed Batch</button>
                                 </div>
@@ -1760,6 +1760,11 @@ render_admin_header('Innovation Lab', 'innovation-lab');
                     <div style="margin-bottom: 14px;">
                         <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">Link URL / Hash</label>
                         <input type="text" name="link_url" id="ing_link" value="#currently-in-lab" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-card); color: var(--text-main);">
+                    </div>
+
+                    <div style="margin-bottom: 14px;">
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">Key Varietals / Highlights (Comma-separated)</label>
+                        <input type="text" name="key_varietals" id="ing_key_varietals" placeholder="e.g. Khandsari, Alphonso Mango, Alphonso Nibs" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-card); color: var(--text-main);">
                     </div>
 
                     <div style="margin-bottom: 14px;">

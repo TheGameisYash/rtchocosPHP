@@ -819,22 +819,68 @@ render_admin_header($isEdit ? "Edit: " . ($productNameSafe ?: 'Product') : "Crea
     }
 
     // Gallery Management
+    let queuedGalleryFiles = [];
+
+    function syncQueuedGalleryInput() {
+        const input = document.getElementById('galleryFileInput');
+        if (!input || typeof DataTransfer === 'undefined') return;
+        const dt = new DataTransfer();
+        queuedGalleryFiles.forEach(entry => dt.items.add(entry.file));
+        input.files = dt.files;
+    }
+
     function renderGallery() {
         const container = document.getElementById('galleryContainer');
         const notice = document.getElementById('galleryEmptyNotice');
         container.innerHTML = '';
 
-        if (galleryList.length === 0) {
+        if (galleryList.length === 0 && queuedGalleryFiles.length === 0) {
             notice.style.display = 'block';
         } else {
             notice.style.display = 'none';
             galleryList.forEach((path, idx) => {
                 const item = document.createElement('div');
                 item.className = 'gallery-item';
-                item.innerHTML = `
-                    <img src="../${path}" alt="Gallery Image">
-                    <button type="button" class="gallery-remove-btn" onclick="removeGalleryItem(${idx})" title="Remove Photo">✕</button>
-                `;
+
+                const img = document.createElement('img');
+                img.src = '../' + String(path).replace(/^(\.\.\/|\/)+/, '');
+                img.alt = 'Gallery Image';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'gallery-remove-btn';
+                btn.title = 'Remove Photo';
+                btn.textContent = '✕';
+                btn.addEventListener('click', () => removeGalleryItem(idx));
+
+                item.appendChild(img);
+                item.appendChild(btn);
+                container.appendChild(item);
+            });
+
+            queuedGalleryFiles.forEach((entry, qIdx) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.style.position = 'relative';
+
+                const badge = document.createElement('span');
+                badge.className = 'gallery-queued-badge';
+                badge.textContent = 'QUEUED';
+
+                const img = document.createElement('img');
+                img.src = entry.dataUrl;
+                img.alt = 'New Upload Preview';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'gallery-remove-btn';
+                btn.title = 'Remove Queued Photo';
+                btn.textContent = '✕';
+                btn.addEventListener('click', () => removeQueuedGalleryFile(qIdx));
+
+                item.appendChild(badge);
+                item.appendChild(img);
+                item.appendChild(btn);
                 container.appendChild(item);
             });
         }
@@ -846,29 +892,58 @@ render_admin_header($isEdit ? "Edit: " . ($productNameSafe ?: 'Product') : "Crea
         renderGallery();
     }
 
+    function removeQueuedGalleryFile(qIdx) {
+        queuedGalleryFiles.splice(qIdx, 1);
+        syncQueuedGalleryInput();
+        renderGallery();
+    }
+
     // Instant Preview for Queued Gallery Uploads
     function previewGalleryUploads(input) {
-        if (input.files && input.files.length > 0) {
-            const container = document.getElementById('galleryContainer');
-            const notice = document.getElementById('galleryEmptyNotice');
-            notice.style.display = 'none';
+        if (!input.files || input.files.length === 0) return;
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        const maxBytes = 5 * 1024 * 1024;
+        const accepted = [];
+        let rejected = 0;
 
-            Array.from(input.files).forEach(file => {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const item = document.createElement('div');
-                    item.className = 'gallery-item';
-                    item.style.position = 'relative';
-                    item.innerHTML = `
-                        <span class="gallery-queued-badge">QUEUED</span>
-                        <img src="${e.target.result}" alt="New Upload Preview">
-                    `;
-                    container.appendChild(item);
-                };
-                reader.readAsDataURL(file);
-            });
-            showToast(input.files.length + ' gallery photo(s) selected and ready to upload on save.', 'success');
+        Array.from(input.files).forEach(file => {
+            if (!allowedTypes.includes(file.type) || file.size > maxBytes) {
+                rejected++;
+                return;
+            }
+            accepted.push(file);
+        });
+
+        if (rejected > 0) {
+            showToast(rejected + ' file(s) skipped. Only JPG, PNG, WEBP up to 5MB are allowed.', 'danger');
         }
+
+        if (accepted.length === 0) {
+            syncQueuedGalleryInput();
+            return;
+        }
+
+        let remaining = accepted.length;
+        accepted.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                queuedGalleryFiles.push({ file: file, dataUrl: e.target.result });
+                remaining--;
+                if (remaining === 0) {
+                    syncQueuedGalleryInput();
+                    renderGallery();
+                }
+            };
+            reader.onerror = function() {
+                remaining--;
+                if (remaining === 0) {
+                    syncQueuedGalleryInput();
+                    renderGallery();
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+        showToast(accepted.length + ' gallery photo(s) queued to upload on save.', 'success');
     }
 
     // Media Picker Modal
@@ -885,13 +960,35 @@ render_admin_header($isEdit ? "Edit: " . ($productNameSafe ?: 'Product') : "Crea
         if (currentPickerTarget === 'main') {
             document.getElementById('imageMainExisting').value = path;
             const box = document.getElementById('mainImagePreviewBox');
-            box.innerHTML = `
-                <img src="../${path}" id="mainImageImg" alt="Main Product Preview" style="max-height: 240px; border-radius: 8px; object-fit: contain; margin: 0 auto; display: block;">
-                <div style="position: absolute; bottom: 12px; right: 12px; display: flex; gap: 8px;">
-                    <button type="button" class="btn btn-sm btn-outline" style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.2);" onclick="event.stopPropagation(); triggerFileInput('mainImageFileInput')">Change</button>
-                    <button type="button" class="btn btn-sm btn-danger" style="border: none;" onclick="event.stopPropagation(); removeMainImage()">Remove</button>
-                </div>
-            `;
+            box.innerHTML = '';
+
+            const img = document.createElement('img');
+            img.src = '../' + String(path).replace(/^(\.\.\/|\/)+/, '');
+            img.id = 'mainImageImg';
+            img.alt = 'Main Product Preview';
+            img.style.cssText = 'max-height: 240px; border-radius: 8px; object-fit: contain; margin: 0 auto; display: block;';
+
+            const actions = document.createElement('div');
+            actions.style.cssText = 'position: absolute; bottom: 12px; right: 12px; display: flex; gap: 8px;';
+
+            const changeBtn = document.createElement('button');
+            changeBtn.type = 'button';
+            changeBtn.className = 'btn btn-sm btn-outline';
+            changeBtn.style.cssText = 'background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.2);';
+            changeBtn.textContent = 'Change';
+            changeBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerFileInput('mainImageFileInput'); });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-sm btn-danger';
+            removeBtn.style.border = 'none';
+            removeBtn.textContent = 'Remove';
+            removeBtn.addEventListener('click', (e) => { e.stopPropagation(); removeMainImage(); });
+
+            actions.appendChild(changeBtn);
+            actions.appendChild(removeBtn);
+            box.appendChild(img);
+            box.appendChild(actions);
             showToast('Primary product image updated.', 'success');
         } else if (currentPickerTarget === 'gallery') {
             if (!galleryList.includes(path)) {
@@ -916,14 +1013,14 @@ render_admin_header($isEdit ? "Edit: " . ($productNameSafe ?: 'Product') : "Crea
         return {
             name: document.getElementById('productName')?.value || '',
             slug: document.getElementById('productSlug')?.value || '',
-            category: document.getElementById('productCategory')?.value || '',
+            category: document.getElementById('categoryInput')?.value || '',
             price: document.getElementById('regularPrice')?.value || '',
             sale_price: document.getElementById('salePrice')?.value || '',
             stock_quantity: document.getElementById('stockQuantity')?.value || '',
             short_description: document.getElementById('shortDescription')?.value || '',
             long_description: document.getElementById('longDescription')?.value || '',
             meta_title: document.getElementById('metaTitle')?.value || '',
-            meta_description: document.getElementById('metaDescription')?.value || '',
+            meta_description: document.getElementById('metaDesc')?.value || '',
             meta_keywords: document.getElementById('metaKeywords')?.value || ''
         };
     }
@@ -973,20 +1070,27 @@ render_admin_header($isEdit ? "Edit: " . ($productNameSafe ?: 'Product') : "Crea
 
         try {
             const { data } = JSON.parse(raw);
-            if (data.name) document.getElementById('productName').value = data.name;
-            if (data.slug) document.getElementById('productSlug').value = data.slug;
-            if (data.category) document.getElementById('productCategory').value = data.category;
-            if (data.price) document.getElementById('regularPrice').value = data.price;
-            if (data.sale_price) document.getElementById('salePrice').value = data.sale_price;
-            if (data.stock_quantity) document.getElementById('stockQuantity').value = data.stock_quantity;
-            if (data.short_description) document.getElementById('shortDescription').value = data.short_description;
-            if (data.long_description) document.getElementById('longDescription').value = data.long_description;
-            if (data.meta_title) document.getElementById('metaTitle').value = data.meta_title;
-            if (data.meta_description) document.getElementById('metaDescription').value = data.meta_description;
-            if (data.meta_keywords) document.getElementById('metaKeywords').value = data.meta_keywords;
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined && val !== null && val !== '') {
+                    el.value = val;
+                }
+            };
+            setVal('productName', data.name);
+            setVal('productSlug', data.slug);
+            setVal('categoryInput', data.category);
+            setVal('regularPrice', data.price);
+            setVal('salePrice', data.sale_price);
+            setVal('stockQuantity', data.stock_quantity);
+            setVal('shortDescription', data.short_description);
+            setVal('longDescription', data.long_description);
+            setVal('metaTitle', data.meta_title);
+            setVal('metaDesc', data.meta_description);
+            setVal('metaKeywords', data.meta_keywords);
 
             calculateDiscount();
-            checkStockAlert(document.getElementById('stockQuantity').value);
+            const stockEl = document.getElementById('stockQuantity');
+            if (stockEl) checkStockAlert(stockEl.value);
             updateGoogleSnippet();
 
             document.getElementById('draftRecoveryBanner').style.display = 'none';

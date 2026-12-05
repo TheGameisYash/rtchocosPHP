@@ -887,7 +887,7 @@ render_admin_header("Store Orders", "orders");
         checkboxSelector: '.order-select-checkbox',
         selectAllId: 'selectAllOrders',
         inputName: 'selected_ids[]',
-        activeClass: 'active',
+        activeClass: 'show',
         actionFieldId: 'bulkStatusField',
         requireNonEmptyOnSubmit: true
     });

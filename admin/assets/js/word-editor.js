@@ -1493,18 +1493,22 @@
                 switch (e.key.toLowerCase()) {
                     case 'b':
                         e.preventDefault();
+                        e.stopPropagation();
                         execFormat('bold');
                         break;
                     case 'i':
                         e.preventDefault();
+                        e.stopPropagation();
                         execFormat('italic');
                         break;
                     case 'u':
                         e.preventDefault();
+                        e.stopPropagation();
                         execFormat('underline');
                         break;
                     case 'k':
                         e.preventDefault();
+                        e.stopPropagation();
                         openLinkModal();
                         break;
                     case 'z':
@@ -2233,7 +2237,7 @@
         if (bubbleLink) {
             bubbleLink.addEventListener('click', (e) => {
                 e.preventDefault();
-                handleInsertLink();
+                openLinkModal();
             });
         }
 
@@ -2481,12 +2485,34 @@
         }
     }
 
+    function getWordEditorEndpoint() {
+        if (typeof window.wordEditorEndpoint === 'string' && window.wordEditorEndpoint.trim()) {
+            return window.wordEditorEndpoint.trim();
+        }
+        const path = window.location && window.location.pathname ? window.location.pathname : 'blog-editor.php';
+        return path.split('/').pop() || 'blog-editor.php';
+    }
+
+    function getAutosaveKey() {
+        const explicitKey = document.getElementById('autosaveKey');
+        if (explicitKey && explicitKey.value) {
+            return 'rt_word_autosave_' + explicitKey.value;
+        }
+        const expId = document.querySelector('input[name="experiment_id"]');
+        if (expId) return 'rt_word_autosave_exp_' + (expId.value || '0');
+        const failId = document.querySelector('input[name="failed_id"]');
+        if (failId) return 'rt_word_autosave_fail_' + (failId.value || '0');
+        const ingId = document.querySelector('input[name="ing_id"]');
+        if (ingId) return 'rt_word_autosave_ing_' + (ingId.value || '0');
+        const blogId = document.getElementById('blogId') ? document.getElementById('blogId').value : '0';
+        return 'rt_blog_word_autosave_' + blogId;
+    }
+
     let autosaveTimer = null;
     function triggerAutosave(cleaned) {
         clearTimeout(autosaveTimer);
         autosaveTimer = setTimeout(() => {
-            const blogId = document.getElementById('blogId') ? document.getElementById('blogId').value : '0';
-            const saveKey = 'rt_blog_word_autosave_' + blogId;
+            const saveKey = getAutosaveKey();
             const data = {
                 content: cleaned || cleanHtmlForSave(editorDoc.innerHTML),
                 timestamp: Date.now()
@@ -2505,8 +2531,7 @@
     }
 
     function checkAutosaveRecovery() {
-        const blogId = document.getElementById('blogId') ? document.getElementById('blogId').value : '0';
-        const saveKey = 'rt_blog_word_autosave_' + blogId;
+        const saveKey = getAutosaveKey();
         const raw = localStorage.getItem(saveKey);
         if (!raw) return;
 
@@ -3173,7 +3198,7 @@
             autosaveIndicator.innerText = 'Uploading image...';
         }
 
-        fetch('blog-editor.php', {
+        fetch(getWordEditorEndpoint(), {
             method: 'POST',
             body: formData
         })
@@ -3229,9 +3254,129 @@
         }
     };
 
-    // Global exports for blog editor and previews
+    // Global exports for blog and lab editors and previews
     window.syncWordEditorContent = syncContent;
     window.cleanHtmlForSave = cleanHtmlForSave;
     window.restoreWordEditorSelection = restoreSavedCaret;
+
+    // Shared Image Modal Tabs & Media Library Helpers (used across Blog & Lab Word editors)
+    let loadedEditorMediaItems = [];
+
+    function renderSharedMediaLibrary(items) {
+        const grid = document.getElementById('modalMediaGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        if (!items || items.length === 0) {
+            const empty = document.createElement('div');
+            empty.style.cssText = 'padding:20px; text-align:center; color:var(--text-light); font-size:13px; grid-column:1/-1;';
+            empty.textContent = 'No matching media items found.';
+            grid.appendChild(empty);
+            return;
+        }
+        items.forEach(item => {
+            const itemUrl = item.url || item.path || '';
+            const itemName = item.filename || 'Image';
+            const displaySrc = itemUrl.startsWith('http') ? itemUrl : ('/' + itemUrl.replace(/^(\.\.\/|\/)/, ''));
+
+            const card = document.createElement('div');
+            card.className = 'modal-media-item';
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('role', 'button');
+            card.addEventListener('click', function () {
+                document.querySelectorAll('#modalMediaGrid .modal-media-item').forEach(el => el.classList.remove('selected'));
+                card.classList.add('selected');
+                window.updateSelectedPreview(itemUrl, itemName);
+            });
+            card.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Enter' || ev.key === ' ') {
+                    ev.preventDefault();
+                    card.click();
+                }
+            });
+
+            const img = document.createElement('img');
+            img.src = displaySrc;
+            img.alt = itemName;
+            img.loading = 'lazy';
+
+            const label = document.createElement('div');
+            label.className = 'modal-media-item-name';
+            label.title = itemName;
+            label.textContent = itemName;
+
+            card.appendChild(img);
+            card.appendChild(label);
+            grid.appendChild(card);
+        });
+    }
+
+    window.switchImageModalTab = function (tabId) {
+        const tabs = document.querySelectorAll('#wordEditorImageModal .modal-tab-btn');
+        const panes = document.querySelectorAll('#wordEditorImageModal .modal-tab-pane');
+        tabs.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId));
+        panes.forEach(pane => {
+            pane.style.display = pane.id === tabId ? 'block' : 'none';
+        });
+    };
+
+    window.loadEditorMediaLibrary = function () {
+        const grid = document.getElementById('modalMediaGrid');
+        if (!grid) return;
+        if (loadedEditorMediaItems.length > 0) {
+            renderSharedMediaLibrary(loadedEditorMediaItems);
+            return;
+        }
+        grid.innerHTML = '<div style="padding:30px; text-align:center; color:var(--text-light); font-size:13px; grid-column:1/-1;">Loading media items...</div>';
+        const ep = getWordEditorEndpoint();
+        const sep = ep.indexOf('?') === -1 ? '?' : '&';
+        fetch(ep + sep + 'action=get_media_library')
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.success && Array.isArray(data.media)) {
+                    loadedEditorMediaItems = data.media;
+                    renderSharedMediaLibrary(loadedEditorMediaItems);
+                } else {
+                    grid.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-light); font-size:13px; grid-column:1/-1;">No media items found.</div>';
+                }
+            })
+            .catch(() => {
+                grid.innerHTML = '<div style="padding:20px; text-align:center; color:#e06c75; font-size:13px; grid-column:1/-1;">Failed to load media library.</div>';
+            });
+    };
+
+    window.filterMediaLibrary = function (query) {
+        if (!query || !query.trim()) {
+            renderSharedMediaLibrary(loadedEditorMediaItems);
+            return;
+        }
+        const q = query.toLowerCase().trim();
+        renderSharedMediaLibrary(loadedEditorMediaItems.filter(item => (item.filename || '').toLowerCase().includes(q)));
+    };
+
+    window.selectMediaItem = function (url, name) {
+        window.updateSelectedPreview(url, name);
+    };
+
+    window.updateSelectedPreview = function (url, name) {
+        const previewBar = document.getElementById('selectedImagePreviewBar');
+        const imgThumb = document.getElementById('modalSelectedImgThumb');
+        const imgName = document.getElementById('modalSelectedImgName');
+        const imgUrl = document.getElementById('modalSelectedImgUrl');
+        const urlInput = document.getElementById('wordImageUrlInput');
+
+        if (!url || !url.trim()) {
+            if (previewBar) previewBar.style.display = 'none';
+            return;
+        }
+
+        const cleanUrl = url.trim();
+        const fullUrl = cleanUrl.startsWith('http') || cleanUrl.startsWith('/') ? cleanUrl : ('../' + cleanUrl);
+
+        if (imgThumb) imgThumb.src = fullUrl;
+        if (imgName) imgName.textContent = name || cleanUrl.split('/').pop() || 'Selected Image';
+        if (imgUrl) imgUrl.textContent = cleanUrl;
+        if (urlInput) urlInput.value = cleanUrl;
+        if (previewBar) previewBar.style.display = 'flex';
+    };
 
 })();

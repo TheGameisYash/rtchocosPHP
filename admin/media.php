@@ -327,3 +327,5 @@ render_admin_header("Media Library", "media");
             .catch(() => showToast('Failed to copy path', 'danger'));
     }
 </script>
+
+<?php render_admin_footer(); ?>

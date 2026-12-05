@@ -335,7 +335,7 @@ function render_admin_header($title, $activePage = '') {
                             </div>
                             <div class="notif-list" id="notifDropdownList">
                                 <?php if ($pendingOrdersCount > 0): ?>
-                                    <a href="orders.php?status=pending" class="notif-item" style="border-left: 3px solid var(--gold);">
+                                    <a href="orders.php?order_status=pending" class="notif-item" style="border-left: 3px solid var(--gold);">
                                         <div class="notif-icon" style="color: var(--gold);">
                                             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
                                         </div>
@@ -909,8 +909,8 @@ function render_admin_footer() {
                 const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
                 const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || (document.activeElement && document.activeElement.isContentEditable);
 
-                // Ctrl + K / Cmd + K : Open Spotlight Command Palette
-                if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+                // Ctrl + K / Cmd + K : Open Spotlight Command Palette (ignore while typing in rich text editor)
+                if (!isTyping && (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
                     e.preventDefault();
                     if (cmdBackdrop && cmdBackdrop.classList.contains('active')) {
                         closeCommandPalette();
@@ -920,8 +920,8 @@ function render_admin_footer() {
                     return;
                 }
 
-                // Ctrl + B : Toggle Sidebar Collapse
-                if ((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'B')) {
+                // Ctrl + B : Toggle Sidebar Collapse (ignore while typing in rich text editor)
+                if (!isTyping && (e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'B')) {
                     e.preventDefault();
                     document.body.classList.toggle('sidebar-collapsed');
                     localStorage.setItem('admin-sidebar-collapsed', document.body.classList.contains('sidebar-collapsed') ? 'true' : 'false');

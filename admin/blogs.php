@@ -4,8 +4,8 @@ require_once __DIR__ . '/includes/layout.php';
 require_once __DIR__ . '/../includes/storage/blog-cache.php';
 
 $pdo = get_db();
-$error = '';
-$success = '';
+$error = isset($_GET['error']) ? trim((string)$_GET['error']) : '';
+$success = isset($_GET['success']) ? trim((string)$_GET['success']) : '';
 $csrfToken = generate_csrf();
 
 // Handle status toggle, duplication, deletion, and bulk actions

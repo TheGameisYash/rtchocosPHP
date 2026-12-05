@@ -115,14 +115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
     $labNotes = trim($_POST['lab_notes'] ?? '');
     $fullContent = trim($_POST['full_content'] ?? ($_POST['content'] ?? ''));
 
-    // Server-side cleanup of any editor UI artifacts before saving
-    $fullContent = preg_replace('/<div class="editor-(?:table-topbar|figure-topbar|table-resize-handle|resize-handle|block-drag-handle|drop-line|col-guide|size-badge)"[^>]*>.*?<\/div>/is', '', $fullContent);
-    $fullContent = preg_replace('/<div class="topbar-actions"[^>]*>.*?<\/div>/is', '', $fullContent);
-    $fullContent = preg_replace('/<button\b[^>]*\b(?:data-action|topbar-btn)[^>]*>.*?<\/button>/is', '', $fullContent);
-    $fullContent = preg_replace('/<span class="topbar-sep"[^>]*>.*?<\/span>/is', '', $fullContent);
-    $fullContent = preg_replace('/\s*contenteditable=[\'"][^\'"]*[\'"]/i', '', $fullContent);
-    $fullContent = preg_replace('/\s*data-controls-attached=[\'"][^\'"]*[\'"]/i', '', $fullContent);
-    $fullContent = preg_replace('/\s*class=[\'"]([^\'"]*)\b(is-selected|is-dragging|is-resizing|just-moved|drag-over)\b([^\'"]*)[\'"]/i', 'class="$1 $3"', $fullContent);
+    // Server-side DOM cleanup of any editor UI artifacts before saving
+    $fullContent = rt_strip_editor_ui_artifacts($fullContent);
 
     $sortOrder = (int)($_POST['sort_order'] ?? 0);
     $isActive = (!empty($_POST['is_active']) && $_POST['is_active'] !== '0') ? 1 : 0;

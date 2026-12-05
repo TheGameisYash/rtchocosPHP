@@ -78,11 +78,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'uploa
 if (($_GET['action'] ?? ($_POST['action'] ?? '')) === 'get_media_library') {
     header('Content-Type: application/json');
     try {
-        $stmt = $pdo->query("SELECT id, filename, path, path as url, size, created_at FROM media ORDER BY id DESC LIMIT 60");
+        $stmt = $pdo->query("SELECT id, filename, path, path as url, size, uploaded_at AS created_at FROM media ORDER BY id DESC LIMIT 60");
         $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode(['success' => true, 'media' => $items]);
     } catch (Exception $e) {
-        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        error_log("Media library fetch error: " . $e->getMessage());
+        echo json_encode(['success' => false, 'message' => 'Unable to load media library.']);
     }
     exit;
 }
@@ -1294,7 +1295,7 @@ function parseMarkdown(markdown) {
             if (lines.length >= 2) {
                 let tableHtml = '<div class="table-responsive-wrapper"><table class="blog-custom-table blog-table-artisan">\n';
                 let hasHeader = false;
-                tableLines.forEach(line => {
+                lines.forEach(line => {
                     const trimmedLine = line.trim().replace(/^\||\|$/g, '');
                     if (!trimmedLine || /^[:\-\s|]+$/.test(trimmedLine)) {
                         return;
@@ -1447,6 +1448,7 @@ function parseMarkdown(markdown) {
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // 1. Initialize Word Document Editor Engine
+    window.wordEditorEndpoint = 'blog-editor.php';
     const initialContent = <?php echo json_encode($post['content']); ?>;
     initWordEditor(initialContent);
 
@@ -1591,8 +1593,8 @@ function saveArticleForm() {
     const drawer = document.getElementById('settingsDrawer');
 
     if (!titleInput.value.trim()) {
-        if (drawer && !drawer.classList.contains('open')) {
-            drawer.classList.add('open');
+        if (drawer) {
+            drawer.classList.remove('collapsed');
         }
         titleInput.focus();
         if (window.showToast) showToast('Please enter an article title in Cover & Settings', 'danger');
@@ -1600,8 +1602,8 @@ function saveArticleForm() {
     }
 
     if (!slugInput.value.trim()) {
-        if (drawer && !drawer.classList.contains('open')) {
-            drawer.classList.add('open');
+        if (drawer) {
+            drawer.classList.remove('collapsed');
         }
         slugInput.focus();
         if (window.showToast) showToast('Please enter a URL slug in Cover & Settings', 'danger');
@@ -1609,8 +1611,8 @@ function saveArticleForm() {
     }
 
     if (!excerptInput.value.trim()) {
-        if (drawer && !drawer.classList.contains('open')) {
-            drawer.classList.add('open');
+        if (drawer) {
+            drawer.classList.remove('collapsed');
         }
         excerptInput.focus();
         if (window.showToast) showToast('Please provide an excerpt summary in Cover & Settings', 'danger');
@@ -1626,104 +1628,6 @@ function saveArticleForm() {
 
     window.__isEditorDirty = false;
     form.submit();
-}
-
-// Image Modal Tabs
-function switchImageModalTab(tabId) {
-    const tabs = document.querySelectorAll('#wordEditorImageModal .modal-tab-btn');
-    const panes = document.querySelectorAll('#wordEditorImageModal .modal-tab-pane');
-    tabs.forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
-    });
-    panes.forEach(pane => {
-        pane.style.display = pane.id === tabId ? 'block' : 'none';
-    });
-}
-
-// Media Library Loading & Filtering
-let loadedMediaItems = [];
-
-function loadEditorMediaLibrary() {
-    const grid = document.getElementById('modalMediaGrid');
-    if (!grid) return;
-    if (loadedMediaItems.length > 0) {
-        renderMediaLibrary(loadedMediaItems);
-        return;
-    }
-    grid.innerHTML = '<div style="padding:30px; text-align:center; color:var(--text-light); font-size:13px; grid-column:1/-1;">Loading media items...</div>';
-    fetch('blog-editor.php?action=get_media_library')
-        .then(res => res.json())
-        .then(data => {
-            if (data.success && data.media) {
-                loadedMediaItems = data.media;
-                renderMediaLibrary(loadedMediaItems);
-            } else {
-                grid.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-light); font-size:13px; grid-column:1/-1;">No media items found.</div>';
-            }
-        })
-        .catch(err => {
-            grid.innerHTML = '<div style="padding:20px; text-align:center; color:#e06c75; font-size:13px; grid-column:1/-1;">Failed to load media library.</div>';
-        });
-}
-
-function renderMediaLibrary(items) {
-    const grid = document.getElementById('modalMediaGrid');
-    if (!grid) return;
-    if (!items || items.length === 0) {
-        grid.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-light); font-size:13px; grid-column:1/-1;">No matching media items found.</div>';
-        return;
-    }
-    grid.innerHTML = items.map(item => {
-        const itemUrl = item.url || item.path || '';
-        const itemName = item.filename || 'Image';
-        const displaySrc = itemUrl.startsWith('http') ? itemUrl : ('/' + itemUrl.replace(/^(\.\.\/|\/)/, ''));
-        return `
-        <div class="modal-media-item" onclick="selectMediaItem('${itemUrl}', '${escapeHtml(itemName)}')">
-            <img src="${displaySrc}" alt="${escapeHtml(itemName)}" loading="lazy">
-            <div class="modal-media-item-name" title="${escapeHtml(itemName)}">${escapeHtml(itemName)}</div>
-        </div>
-    `;
-    }).join('');
-}
-
-function filterMediaLibrary(query) {
-    if (!query || !query.trim()) {
-        renderMediaLibrary(loadedMediaItems);
-        return;
-    }
-    const q = query.toLowerCase().trim();
-    const filtered = loadedMediaItems.filter(item => item.filename.toLowerCase().includes(q));
-    renderMediaLibrary(filtered);
-}
-
-function selectMediaItem(url, name) {
-    document.querySelectorAll('.modal-media-item').forEach(el => el.classList.remove('selected'));
-    if (window.event && window.event.currentTarget) {
-        window.event.currentTarget.classList.add('selected');
-    }
-    updateSelectedPreview(url, name);
-}
-
-function updateSelectedPreview(url, name) {
-    const previewBar = document.getElementById('selectedImagePreviewBar');
-    const imgThumb = document.getElementById('modalSelectedImgThumb');
-    const imgName = document.getElementById('modalSelectedImgName');
-    const imgUrl = document.getElementById('modalSelectedImgUrl');
-    const urlInput = document.getElementById('wordImageUrlInput');
-
-    if (!url || !url.trim()) {
-        if (previewBar) previewBar.style.display = 'none';
-        return;
-    }
-
-    const cleanUrl = url.trim();
-    const fullUrl = cleanUrl.startsWith('http') || cleanUrl.startsWith('/') ? cleanUrl : ('../' + cleanUrl);
-    
-    if (imgThumb) imgThumb.src = fullUrl;
-    if (imgName) imgName.innerText = name || cleanUrl.split('/').pop() || 'Selected Image';
-    if (imgUrl) imgUrl.innerText = cleanUrl;
-    if (urlInput) urlInput.value = cleanUrl;
-    if (previewBar) previewBar.style.display = 'flex';
 }
 
 // Table Matrix Hover Grid Builder
@@ -1808,7 +1712,8 @@ function openFullPreview() {
     // Check if header preview is visible and has an image
     const headerImgPreview = document.querySelector('#header-preview img');
     const headerWrapper = document.getElementById('previewFullHeaderImg');
-    if (headerImgPreview && headerImgPreview.src) {
+    const headerImgSrcAttr = headerImgPreview ? (headerImgPreview.getAttribute('src') || '') : '';
+    if (headerImgPreview && headerImgSrcAttr && headerImgPreview.src !== window.location.href) {
         headerWrapper.style.display = 'block';
         headerWrapper.querySelector('img').src = headerImgPreview.src;
     } else {

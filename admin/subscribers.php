@@ -412,14 +412,20 @@ render_admin_header("Newsletter Subscribers", "subscribers");
         }
     }
 
-    // Bulk selection triggers (shared admin-bulk.js)
-    initAdminBulkActions({
-        checkboxSelector: '.subscriber-select-checkbox',
-        inputName: 'subscriber_ids[]',
-        activeClass: 'show',
-        actionFieldId: 'bulkActionField',
-        getConfirmMessage: function() {
-            return 'Are you sure you want to delete all selected subscribers? This is permanent!';
+    // Bulk selection triggers (shared admin-bulk.js loaded in footer)
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof initAdminBulkActions === 'function') {
+            initAdminBulkActions({
+                checkboxSelector: '.subscriber-select-checkbox',
+                inputName: 'subscriber_ids[]',
+                activeClass: 'show',
+                actionFieldId: 'bulkActionField',
+                getConfirmMessage: function() {
+                    return 'Are you sure you want to delete all selected subscribers? This is permanent!';
+                }
+            });
         }
     });
 </script>
+
+<?php render_admin_footer(); ?>
