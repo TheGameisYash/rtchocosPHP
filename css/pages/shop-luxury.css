@@ -123,7 +123,7 @@
       rgba(239, 218, 195, 0.15) 58%, 
       rgba(239, 218, 195, 0) 68%
     ),
-    url('../assets/products/shop_hero_luxury.jpg?v=20');
+    url('../../assets/products/shop_hero_luxury.jpg?v=20');
   background-position: right center;
   background-repeat: no-repeat;
   background-size: cover;
