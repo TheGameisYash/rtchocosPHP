@@ -5,8 +5,7 @@
    ========================================================================== */
 
 @media (max-width: 768px) {
-
-  /* --------------------------------------------------------------------------
+/* --------------------------------------------------------------------------
      1. GLOBAL MOBILE VIEWPORT, SAFE AREAS & GUTTER SYSTEM
      -------------------------------------------------------------------------- */
   html, body {
@@ -1729,21 +1728,7 @@
     fill: #D4AF37 !important;
   }
 
-  .footer-logo-rt {
-    color: #FFFFFF !important;
-    font-family: 'DM Serif Display', serif !important;
-    font-size: 26px !important;
-    letter-spacing: 0.5px !important;
-  }
-
-  .footer-logo-chocos {
-    color: #D4AF37 !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.28em !important;
-  }
-
-  .footer-brand-col p {
+.footer-brand-col p {
     color: #A3B8AD !important;
     font-size: 13px !important;
     line-height: 1.65 !important;
@@ -1753,20 +1738,8 @@
   }
 
   /* Refined Single Row Luxury Credential Pills - Hidden on Mobile */
-  .footer-trust-pills {
-    display: none !important;
-    visibility: hidden !important;
-  }
 
-  .footer-trust-pill {
-    display: none !important;
-  }
-
-  .footer-trust-pill:not(:last-child)::after {
-    display: none !important;
-  }
-
-  /* 2. Navigation & Explore: Airy Symmetrical 2-Column Grid (No heavy box) */
+/* 2. Navigation & Explore: Airy Symmetrical 2-Column Grid (No heavy box) */
   .footer-links-wrap {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
@@ -1942,12 +1915,8 @@
   }
 
   /* Footer Legal & Bottom Bar */
-  .footer-legal-links {
-    display: none !important;
-    visibility: hidden !important;
-  }
 
-  .footer-bottom {
+.footer-bottom {
     margin-top: 36px !important;
     padding-top: 22px !important;
     border-top: 1px solid rgba(212, 175, 55, 0.18) !important;

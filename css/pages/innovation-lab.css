@@ -179,7 +179,7 @@
 }
 
 @media (max-width: 1080px) {
-  .lab-subnav-strip {
+.lab-subnav-strip {
     top: 68px !important;
   }
   #currently-in-lab, #ingredient-innovation, #what-if, #failed-experiments, #future-ideas, #ideas-and-failures {
@@ -188,7 +188,7 @@
 }
 
 @media (max-width: 640px) {
-  .lab-subnav-strip {
+.lab-subnav-strip {
     top: 54px !important;
   }
   #currently-in-lab, #ingredient-innovation, #what-if, #failed-experiments, #future-ideas, #ideas-and-failures {
@@ -318,7 +318,7 @@
 }
 
 @media (max-width: 1024px) {
-  .lab-subnav-inner {
+.lab-subnav-inner {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
@@ -1133,27 +1133,6 @@ section.lab-ingredient-section:nth-of-type(even) {
   text-transform: uppercase;
 }
 
-.lab-floating-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: 'Inter', sans-serif;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #A3D9B1;
-  text-transform: uppercase;
-}
-
-.lab-pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22C55E;
-  box-shadow: 0 0 8px #22C55E;
-  animation: pulseGreen 1.8s infinite;
-}
-
 @keyframes pulseGreen {
   0% { transform: scale(0.9); opacity: 0.7; }
   50% { transform: scale(1.3); opacity: 1; }
@@ -1675,156 +1654,12 @@ section.lab-ingredient-section:nth-of-type(even) {
 }
 
 /* Hero Image Card inside Modal */
-.lab-modal-hero-frame {
-  position: relative;
-  border-radius: 8px;
-  overflow: hidden;
-  width: 100%;
-  height: clamp(180px, 20vw, 260px);
-  margin-bottom: 22px;
-  box-shadow: 0 8px 24px rgba(18, 34, 23, 0.08);
-  background: #233428;
-}
-
-.lab-modal-hero-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
-}
-
-.lab-modal-hero-badge {
-  position: absolute;
-  bottom: 12px;
-  left: 14px;
-  background: rgba(18, 34, 23, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #FAF7F2;
-  font-family: 'Inter', sans-serif;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  padding: 5px 12px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
 
 /* Inquiry / Lead Hypothesis Callout */
-.lab-inquiry-callout {
-  background: #F4EFE6;
-  border: 1px solid #E5DCCE;
-  border-left: 3.5px solid #166534;
-  border-radius: 6px;
-  padding: 16px 20px;
-  margin-bottom: 22px;
-  box-sizing: border-box;
-}
-
-.lab-inquiry-tag {
-  font-family: 'Inter', sans-serif;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #166534;
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.lab-inquiry-quote {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(13.5px, 1.15vw, 15px);
-  line-height: 1.5;
-  color: #122217;
-  font-style: italic;
-  margin: 0;
-}
 
 /* 4-Step Dossier Grid */
-.lab-dossier-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-bottom: 22px;
-}
-
-.lab-dossier-card {
-  background: #FFFFFF;
-  border: 1px solid #E6DED2;
-  border-radius: 8px;
-  padding: 18px 20px;
-  box-shadow: 0 2px 8px rgba(18, 34, 23, 0.03);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  position: relative;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.lab-dossier-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(18, 34, 23, 0.06);
-}
 
 /* Distinctive Top Accent Stripes */
-.lab-dossier-card.card-accent-green { border-top: 3px solid #166534; }
-.lab-dossier-card.card-accent-blue  { border-top: 3px solid #2563EB; }
-.lab-dossier-card.card-accent-amber { border-top: 3px solid #D97706; }
-.lab-dossier-card.card-accent-purple{ border-top: 3px solid #7C3AED; }
-.lab-dossier-card.card-accent-red   { border-top: 3px solid #DC2626; }
-
-.lab-dossier-step-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.lab-dossier-step-num {
-  font-family: 'Inter', sans-serif;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: #F3EFE7;
-  color: #14251B;
-}
-
-.lab-dossier-card.card-accent-green .lab-dossier-step-num { background: #EBF7EE; color: #166534; }
-.lab-dossier-card.card-accent-blue  .lab-dossier-step-num { background: #EFF6FF; color: #1D4ED8; }
-.lab-dossier-card.card-accent-amber .lab-dossier-step-num { background: #FEF3C7; color: #B45309; }
-.lab-dossier-card.card-accent-purple .lab-dossier-step-num { background: #F3E8FF; color: #6D28D9; }
-.lab-dossier-card.card-accent-red   .lab-dossier-step-num { background: #FEE2E2; color: #DC2626; }
-
-.lab-dossier-step-tag {
-  font-family: 'Inter', sans-serif;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #6C7E72;
-}
-
-.lab-dossier-card h4 {
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: #122217;
-  margin: 0 0 8px;
-  letter-spacing: 0.01em;
-}
-
-.lab-dossier-card p {
-  font-family: 'Inter', sans-serif;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: #384A3F;
-  margin: 0;
-}
 
 /* =================================================================
    EXPERIMENT & INGREDIENT FULLSCREEN WORKSPACE (Edge-to-Edge Professional UI)
@@ -2237,18 +2072,6 @@ section.lab-ingredient-section:nth-of-type(even) {
   letter-spacing: -0.02em;
 }
 
-.lab-quad-num.num-green {
-  color: #166534;
-}
-
-.lab-quad-num.num-bronze {
-  color: #9A6A38;
-}
-
-.lab-quad-num.num-terracotta {
-  color: #9C382A;
-}
-
 .lab-quad-dash {
   width: 24px;
   height: 2.5px;
@@ -2465,7 +2288,7 @@ section.lab-ingredient-section:nth-of-type(even) {
 }
 
 @media (max-width: 1280px) {
-  .lab-fullscreen-dossier {
+.lab-fullscreen-dossier {
     flex-direction: column;
     height: auto;
     overflow-y: auto;
@@ -2488,7 +2311,7 @@ section.lab-ingredient-section:nth-of-type(even) {
 }
 
 @media (max-width: 768px) {
-  #experimentModal .lab-modal-header {
+#experimentModal .lab-modal-header {
     padding: 0 16px;
     height: 60px;
   }
@@ -2509,424 +2332,23 @@ section.lab-ingredient-section:nth-of-type(even) {
   }
 }
 
-
-
 /* Detailed Notes & Full Content Card */
-.lab-full-notes-card {
-  background: #FFFFFF;
-  border: 1px solid #E6DED2;
-  border-radius: 8px;
-  padding: 22px 24px;
-  margin-top: 22px;
-  box-shadow: 0 2px 8px rgba(18, 34, 23, 0.03);
-  box-sizing: border-box;
-}
-
-.lab-full-notes-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid #EAE2D5;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  color: #14251B;
-}
-
-.lab-full-notes-header h4 {
-  font-family: 'Inter', sans-serif;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #14251B;
-  margin: 0;
-}
-
-.lab-full-notes-body {
-  font-size: 12.5px;
-  line-height: 1.65;
-  color: #384A3F;
-}
-
-.lab-full-notes-body h3 {
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #122217;
-  margin: 16px 0 6px;
-  letter-spacing: 0.01em;
-}
-
-.lab-full-notes-body h4 {
-  font-family: 'Inter', sans-serif;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #122217;
-  margin: 14px 0 4px;
-}
-
-.lab-full-notes-body p {
-  margin: 0 0 10px;
-  font-size: 12.5px;
-  line-height: 1.65;
-  color: #384A3F;
-}
-
-.lab-full-notes-body ul,
-.lab-full-notes-body ol {
-  padding-left: 20px;
-  margin: 0 0 12px;
-}
-
-.lab-full-notes-body li {
-  margin-bottom: 5px;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: #384A3F;
-}
 
 /* ==========================================
    EXTENDED DOSSIER TELEMETRY & DESIGN ASSETS
    ========================================== */
 
 /* Header Quick Tools */
-.lab-modal-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.lab-modal-tool-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  background: #FFFFFF;
-  border: 1px solid #D5C9B7;
-  border-radius: 999px;
-  color: #495B4E;
-  font-family: 'Inter', sans-serif;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 4px rgba(18, 34, 23, 0.04);
-}
-
-.lab-modal-tool-btn:hover {
-  background: #F4EFE6;
-  color: #122217;
-  border-color: #122217;
-}
 
 /* 6-Cell Scientific Telemetry & Specs Dashboard */
-.lab-specs-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-bottom: 24px;
-}
-
-.lab-spec-card {
-  background: #FFFFFF;
-  border: 1px solid #E5DCCE;
-  border-radius: 6px;
-  padding: 12px 14px;
-  box-shadow: 0 2px 6px rgba(18, 34, 23, 0.02);
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.lab-spec-card:hover {
-  border-color: #C0B29F;
-  transform: translateY(-1px);
-}
-
-.lab-spec-label {
-  font-family: 'Inter', sans-serif;
-  font-size: 8.5px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #6C7E72;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-bottom: 4px;
-}
-
-.lab-spec-value {
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: #122217;
-  line-height: 1.35;
-}
-
-.lab-spec-sub {
-  font-family: 'Inter', sans-serif;
-  font-size: 10.5px;
-  color: #7A8B7F;
-  margin-top: 3px;
-  line-height: 1.35;
-}
 
 /* Sensory Evaluation & Quality Breakdown */
-.lab-sensory-panel {
-  background: #FFFFFF;
-  border: 1px solid #E6DED2;
-  border-radius: 8px;
-  padding: 18px 22px;
-  margin-bottom: 22px;
-  box-shadow: 0 2px 8px rgba(18, 34, 23, 0.03);
-}
-
-.lab-sensory-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #EAE2D5;
-  padding-bottom: 10px;
-  margin-bottom: 14px;
-}
-
-.lab-sensory-title {
-  font-family: 'Inter', sans-serif;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #122217;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-}
-
-.lab-sensory-subtitle {
-  font-family: 'Inter', sans-serif;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #166534;
-  background: #EBF7EE;
-  padding: 2px 7px;
-  border-radius: 3px;
-}
-
-.lab-sensory-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-}
-
-.lab-sensory-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.lab-sensory-label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.lab-sensory-name {
-  color: #384A3F;
-}
-
-.lab-sensory-score {
-  color: #166534;
-  font-weight: 800;
-  font-size: 11px;
-}
-
-.lab-sensory-bar {
-  height: 5px;
-  background: #ECE5D9;
-  border-radius: 999px;
-  overflow: hidden;
-  position: relative;
-}
-
-.lab-sensory-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #166534, #22C55E);
-  border-radius: 999px;
-  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.lab-sensory-desc {
-  font-size: 11px;
-  color: #6C7E72;
-  line-height: 1.35;
-  margin-top: 2px;
-}
 
 /* Instrumentation & Apparatus Chips */
-.lab-apparatus-strip {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 24px;
-  padding: 14px 18px;
-  background: #F7F3EB;
-  border: 1px solid #E5DCCE;
-  border-radius: 8px;
-}
-
-.lab-apparatus-label {
-  font-family: 'Inter', sans-serif;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #495B4E;
-  margin-right: 4px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.lab-apparatus-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  background: #FFFFFF;
-  border: 1px solid #D8CFC1;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #14251B;
-  transition: all 0.2s ease;
-}
-
-.lab-apparatus-tag:hover {
-  border-color: #166534;
-  color: #166534;
-}
 
 /* Collaborative R&D & Sample Batch Box */
-.lab-collab-card {
-  background: linear-gradient(135deg, #14251B 0%, #1D3828 100%);
-  color: #FAF7F2;
-  border-radius: 8px;
-  padding: 20px 24px;
-  margin-top: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  box-shadow: 0 6px 20px rgba(20, 37, 27, 0.16);
-  box-sizing: border-box;
-}
-
-.lab-collab-text h4 {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 15px;
-  font-weight: 700;
-  color: #FAF7F2;
-  margin: 0 0 4px;
-}
-
-.lab-collab-text p {
-  font-family: 'Inter', sans-serif;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #D3E0D7;
-  margin: 0;
-}
-
-.lab-collab-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: #EBF7EE;
-  color: #14251B;
-  border: 1px solid #EBF7EE;
-  border-radius: 999px;
-  font-family: 'Inter', sans-serif;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-}
-
-.lab-collab-btn:hover {
-  background: #FFFFFF;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  color: #14251B;
-}
 
 /* Failed Batch Post-Mortem Corrective Checklist */
-.lab-corrective-card {
-  background: #FFFFFF;
-  border: 1px solid #E6DED2;
-  border-left: 4px solid #166534;
-  border-radius: 10px;
-  padding: 24px 28px;
-  margin-top: 24px;
-  box-shadow: 0 3px 12px rgba(18, 34, 23, 0.03);
-}
-
-.lab-corrective-title {
-  font-family: 'Inter', sans-serif;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #166534;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.lab-corrective-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.lab-corrective-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: #2F3E34;
-}
-
-.lab-corrective-check {
-  color: #166534;
-  font-weight: bold;
-  background: #EBF7EE;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
 
 /* Floating Toast Notification */
 .lab-toast {
@@ -2970,135 +2392,12 @@ section.lab-ingredient-section:nth-of-type(even) {
   gap: 16px;
 }
 
-.lab-modal-footer-nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.lab-modal-nav-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 18px;
-  background: #FFFFFF;
-  border: 1px solid #D5C9B7;
-  border-radius: 999px;
-  font-family: 'Inter', sans-serif;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #14251B;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.lab-modal-nav-btn:hover {
-  background: #14251B;
-  color: #FFFFFF;
-  border-color: #14251B;
-}
-
-.lab-modal-return-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 26px;
-  background: #14251B;
-  color: #FAF7F2;
-  border: 1px solid #14251B;
-  border-radius: 999px;
-  font-family: 'Inter', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 3px 10px rgba(20, 37, 27, 0.15);
-}
-
-.lab-modal-return-btn:hover {
-  background: #235436;
-  border-color: #235436;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(20, 37, 27, 0.25);
-}
-
-.lab-modal-return-btn .arrow {
-  transition: transform 0.2s ease;
-}
-
-.lab-modal-return-btn:hover .arrow {
-  transform: translateX(-3px);
-}
-
-.lab-modal-return-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 22px;
-  background: transparent;
-  color: #495B4E;
-  border: 1px solid #C8BCAC;
-  border-radius: 999px;
-  font-family: 'Inter', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.lab-modal-return-ghost:hover {
-  background: #F0EAE0;
-  color: #122217;
-  border-color: #122217;
-}
-
 @media (max-width: 900px) {
-  .lab-modal-header {
+.lab-modal-header {
     padding: 16px 20px;
   }
   .lab-modal-body {
     padding: 24px 18px 48px;
-  }
-  .lab-specs-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .lab-sensory-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-  .lab-collab-card {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 20px;
-  }
-  .lab-dossier-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .lab-modal-hero-frame {
-    height: 180px;
-  }
-}
-
-@media (max-width: 600px) {
-  .lab-specs-grid {
-    grid-template-columns: 1fr;
-  }
-  .lab-sensory-grid {
-    grid-template-columns: 1fr;
-  }
-  .lab-modal-header-actions .lab-modal-tool-btn span {
-    display: none;
-  }
-  .lab-modal-header-actions .lab-modal-tool-btn {
-    padding: 8px 10px;
   }
 }
 
@@ -3106,12 +2405,10 @@ section.lab-ingredient-section:nth-of-type(even) {
    RESPONSIVE BREAKPOINTS
    ========================================== */
 @media (max-width: 1120px) {
-  .lab-experiments-grid {
+.lab-experiments-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .lab-ingredients-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  
   .lab-future-grid {
     grid-template-columns: 1fr;
   }
@@ -3125,7 +2422,7 @@ section.lab-ingredient-section:nth-of-type(even) {
 }
 
 @media (max-width: 860px) {
-  .lab-hero {
+.lab-hero {
     grid-template-columns: 1fr;
     padding: 36px 20px;
   }
@@ -3169,7 +2466,7 @@ section.lab-ingredient-section:nth-of-type(even) {
 }
 
 @media (max-width: 600px) {
-  .lab-experiments-grid {
+.lab-experiments-grid {
     grid-template-columns: 1fr;
   }
   .lab-carousel-wrapper {
@@ -3199,7 +2496,6 @@ section.lab-ingredient-section:nth-of-type(even) {
     max-width: 170px;
   }
 }
-
 
 /* Rich Text & Bullet Point Enhancements for Lab Dossier */
 .lab-quad-text ul,
@@ -3252,49 +2548,6 @@ section.lab-ingredient-section:nth-of-type(even) {
   border-radius: 0 4px 4px 0;
   font-style: italic;
 }
-
-#experimentModal .lab-full-notes-card {
-  background: #FFFFFF;
-  border: 1px solid #E6DED2;
-  border-radius: 12px;
-  padding: clamp(18px, 1.8vw, 28px);
-  box-shadow: 0 4px 18px rgba(18, 34, 23, 0.04);
-  width: 100%;
-  box-sizing: border-box;
-  flex-shrink: 0;
-}
-#experimentModal .lab-full-notes-body {
-  font-size: 13.5px;
-  line-height: 1.7;
-  color: #2F3E34;
-}
-#experimentModal .lab-full-notes-body h3 {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: #122217;
-  margin: 20px 0 8px;
-}
-#experimentModal .lab-full-notes-body h4 {
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #122217;
-  margin: 16px 0 6px;
-}
-#experimentModal .lab-full-notes-body ul,
-#experimentModal .lab-full-notes-body ol {
-  padding-left: 22px;
-  margin: 10px 0 14px;
-}
-#experimentModal .lab-full-notes-body li {
-  margin-bottom: 6px;
-  line-height: 1.6;
-}
-#experimentModal .lab-full-notes-body li::marker {
-  color: #166534;
-}
-
 
 /* =================================================================
    FAILED BATCH CASE STUDY MODAL (#failedBatchModal) - LUXURY ELEVATION
@@ -3618,14 +2871,14 @@ section.lab-ingredient-section:nth-of-type(even) {
 }
 
 @media (max-width: 1180px) {
-  .lab-failed-postmortem-grid {
+.lab-failed-postmortem-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
   }
 }
 
 @media (max-width: 640px) {
-  .lab-failed-postmortem-grid {
+.lab-failed-postmortem-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
@@ -3642,7 +2895,7 @@ section.lab-ingredient-section:nth-of-type(even) {
 }
 
 @media (max-width: 1040px) {
-  .lab-failed-details-split {
+.lab-failed-details-split {
     grid-template-columns: 1fr;
     gap: 18px;
   }
@@ -4258,7 +3511,7 @@ section.lab-ingredient-section:nth-of-type(even) {
 
 /* Mobile & Tablet Refinements */
 @media (max-width: 768px) {
-  .lab-failed-postmortem-grid {
+.lab-failed-postmortem-grid {
     grid-template-columns: 1fr;
     gap: 14px;
   }
@@ -4271,13 +3524,12 @@ section.lab-ingredient-section:nth-of-type(even) {
   }
 }
 
-
 /* ==========================================================================
    INNOVATION LAB MOBILE REFINEMENTS: COMPACT LUXURY & SEAMLESS SECTION SPACING
    ========================================================================== */
 
 @media (max-width: 768px) {
-  /* 0. Sticky Lab Subnav Strip aligned directly beneath 54px mobile header */
+/* 0. Sticky Lab Subnav Strip aligned directly beneath 54px mobile header */
   .lab-subnav-strip {
     top: 54px !important;
     background: rgba(250, 247, 242, 0.98) !important;

@@ -1,10 +1,5 @@
 /* css/pages/work-with-us.css - Dedicated styles for Work With Us page */
 
-/* ======================================================================
-   WORK WITH US — PROFESSIONAL CHOCOLATE R&D KNOWLEDGE PLATFORM
-   All styles use !important to override global theme CSS variables
-   ====================================================================== */
-
 /* --- RESET ALL GLOBAL OVERRIDES FOR THIS PAGE --- */
 #page-wwu,
 #page-wwu * {
@@ -507,42 +502,12 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
 }
 
 @media (max-width: 1200px) {
-  #page-wwu .wwu-hero-annotations {
+#page-wwu .wwu-hero-annotations {
     display: none !important;
   }
 }
 
 /* Radar Badge on Visual */
-#page-wwu .wwu-radar-tag {
-  position: absolute !important;
-  top: 10px !important;
-  right: 10px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 7px !important;
-  padding: 5px 12px !important;
-  background: var(--bg-glass, rgba(250, 246, 239, 0.90)) !important;
-  backdrop-filter: blur(8px) !important;
-  border: 1px solid var(--border-subtle, rgba(212, 175, 55, 0.25)) !important;
-  border-radius: 20px !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 9px !important;
-  font-weight: 700 !important;
-  letter-spacing: 1.5px !important;
-  text-transform: uppercase !important;
-  color: var(--accent, #b8860b) !important;
-  z-index: 5 !important;
-  pointer-events: none !important;
-}
-
-#page-wwu .wwu-radar-tag .radar-beacon {
-  width: 6px !important;
-  height: 6px !important;
-  border-radius: 50% !important;
-  background: #2ecc71 !important;
-  box-shadow: 0 0 8px #2ecc71 !important;
-  animation: wwuBeaconPulse 2s infinite !important;
-}
 
 @keyframes wwuBeaconPulse {
   0% { transform: scale(0.9); opacity: 0.7; }
@@ -622,7 +587,7 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
 }
 
 @media (max-width: 991px) {
-  #page-wwu .wwu-hero {
+#page-wwu .wwu-hero {
     padding: 85px 24px 50px !important;
     min-height: auto !important;
     flex-direction: column !important;
@@ -638,255 +603,17 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
   }
 }
 
-
 /* ============================================================
    SECTION 2: HOW WE COLLABORATE & WHAT WE HELP WITH
    ============================================================ */
-#page-wwu .wwu-collab-section {
-  position: relative !important;
-  padding: 38px 40px 42px !important;
-  background: var(--bg-surface, #faf6ef) !important;
-  border-top: 1px solid var(--border-subtle, rgba(212, 175, 55, 0.22)) !important;
-  border-bottom: 1px solid var(--border-subtle, rgba(212, 175, 55, 0.16)) !important;
-  overflow: hidden !important;
-  transition: background 0.3s ease !important;
-}
-
-#page-wwu .wwu-collab-container {
-  max-width: 1360px !important;
-  margin: 0 auto !important;
-}
 
 /* TOP PART: Intro + 6-Step Journey Flow */
-#page-wwu .wwu-collab-top-row {
-  display: grid !important;
-  grid-template-columns: 280px 1fr !important;
-  gap: 36px !important;
-  align-items: center !important;
-  margin-bottom: 28px !important;
-}
-
-#page-wwu .wwu-collab-intro {
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-#page-wwu .wwu-collab-tag {
-  color: var(--accent, #8b6b23) !important;
-  font-family: 'Inter', sans-serif !important;
-  font-size: 10px !important;
-  font-weight: 800 !important;
-  letter-spacing: 2.2px !important;
-  text-transform: uppercase !important;
-  margin-bottom: 8px !important;
-}
-
-#page-wwu .wwu-collab-heading {
-  font-family: 'Playfair Display', serif !important;
-  font-size: clamp(23px, 2.3vw, 29px) !important;
-  line-height: 1.18 !important;
-  color: var(--text-heading, #1a1711) !important;
-  margin: 0 0 10px 0 !important;
-  font-weight: 700 !important;
-}
-
-#page-wwu .wwu-collab-gold-dash {
-  width: 32px !important;
-  height: 2px !important;
-  background: var(--accent, #c59b27) !important;
-  margin-bottom: 12px !important;
-}
-
-#page-wwu .wwu-collab-subtext {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 12.5px !important;
-  line-height: 1.55 !important;
-  color: var(--text-secondary, #4a453b) !important;
-  margin: 0 !important;
-  font-weight: 400 !important;
-}
 
 /* 6-Step Process Flow */
-#page-wwu .wwu-process-track-wrap {
-  position: relative !important;
-  width: 100% !important;
-}
-
-#page-wwu .wwu-process-line {
-  position: absolute !important;
-  top: 41px !important;
-  left: 6% !important;
-  right: 6% !important;
-  height: 1px !important;
-  background: rgba(184, 134, 11, 0.28) !important;
-  z-index: 1 !important;
-}
-
-#page-wwu .wwu-process-steps {
-  display: grid !important;
-  grid-template-columns: repeat(6, 1fr) !important;
-  gap: 10px !important;
-  position: relative !important;
-  z-index: 2 !important;
-}
-
-#page-wwu .wwu-step-node {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  text-align: center !important;
-  padding: 0 4px !important;
-}
-
-#page-wwu .wwu-step-num {
-  font-family: 'Playfair Display', serif !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  color: #b8860b !important;
-  margin-bottom: 6px !important;
-  line-height: 1 !important;
-}
-
-#page-wwu .wwu-step-badge {
-  width: 48px !important;
-  height: 48px !important;
-  border-radius: 50% !important;
-  background: #052014 !important;
-  border: 1.5px solid rgba(212, 175, 55, 0.5) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin-bottom: 10px !important;
-  box-shadow: 0 4px 14px rgba(4, 25, 15, 0.22) !important;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  cursor: default !important;
-}
-
-#page-wwu .wwu-step-node:hover .wwu-step-badge {
-  transform: translateY(-3px) scale(1.06) !important;
-  border-color: #d4af37 !important;
-  box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35) !important;
-  background: #072e1d !important;
-}
-
-#page-wwu .wwu-step-badge svg {
-  width: 20px !important;
-  height: 20px !important;
-  stroke: #e8e2d5 !important;
-}
-
-#page-wwu .wwu-step-title {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
-  letter-spacing: 1.2px !important;
-  color: #1a1711 !important;
-  text-transform: uppercase !important;
-  margin: 0 0 5px 0 !important;
-}
-
-#page-wwu .wwu-step-desc {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  line-height: 1.4 !important;
-  color: #554f43 !important;
-  margin: 0 !important;
-  font-weight: 400 !important;
-}
 
 /* MIDDLE DIVIDER: WHAT WE HELP WITH */
-#page-wwu .wwu-help-divider-wrap {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 20px !important;
-  margin: 24px 0 22px 0 !important;
-}
-
-#page-wwu .wwu-help-rule-line {
-  flex: 1 !important;
-  height: 1px !important;
-  background: rgba(184, 134, 11, 0.22) !important;
-}
-
-#page-wwu .wwu-help-tag {
-  font-family: 'Playfair Display', serif !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  letter-spacing: 2.5px !important;
-  color: #7d5f1c !important;
-  text-transform: uppercase !important;
-  white-space: nowrap !important;
-}
 
 /* BOTTOM PART: 6 CAPABILITY CARDS WITH SLEEK VERTICAL DIVIDERS */
-#page-wwu .wwu-help-grid {
-  display: grid !important;
-  grid-template-columns: repeat(6, 1fr) !important;
-  gap: 0 !important;
-}
-
-#page-wwu .wwu-help-col {
-  padding: 4px 14px !important;
-  border-right: 1px solid rgba(184, 134, 11, 0.18) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  text-align: center !important;
-  transition: all 0.3s ease !important;
-}
-
-#page-wwu .wwu-help-col:last-child {
-  border-right: none !important;
-}
-
-#page-wwu .wwu-help-icon {
-  width: 38px !important;
-  height: 38px !important;
-  margin-bottom: 10px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  color: #5c5242 !important;
-  transition: all 0.3s ease !important;
-}
-
-#page-wwu .wwu-help-icon svg {
-  width: 30px !important;
-  height: 30px !important;
-  stroke: #5c5242 !important;
-  transition: all 0.3s ease !important;
-}
-
-#page-wwu .wwu-help-col:hover .wwu-help-icon svg {
-  stroke: #b8860b !important;
-  transform: translateY(-2px) scale(1.05) !important;
-}
-
-#page-wwu .wwu-help-col h4 {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 10.5px !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.8px !important;
-  color: #1a1711 !important;
-  text-transform: uppercase !important;
-  margin: 0 0 6px 0 !important;
-  line-height: 1.3 !important;
-  min-height: 28px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-#page-wwu .wwu-help-col p {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
-  line-height: 1.45 !important;
-  color: #554f43 !important;
-  margin: 0 !important;
-  font-weight: 400 !important;
-}
-
 
 /* ============================================================
    SECTION 3: WHERE SHOULD WE BEGIN (cream)
@@ -1010,7 +737,6 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
   line-height: 1.3 !important;
 }
 
-
 /* ============================================================
    SECTION 4: COLLABORATION AREAS (Ultra-Premium Orbital Hub)
    ============================================================ */
@@ -1118,30 +844,6 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
 }
 
 /* Feature bullets */
-#page-wwu .wwu-areas-features {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  margin-bottom: 24px !important;
-  padding-left: 0 !important;
-  list-style: none !important;
-}
-
-#page-wwu .wwu-areas-features li {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  color: #2c271e !important;
-}
-
-#page-wwu .wwu-areas-features li svg {
-  width: 15px !important;
-  height: 15px !important;
-  flex-shrink: 0 !important;
-  fill: #b8941e !important;
-}
 
 /* Primary CTA Button */
 #page-wwu .wwu-btn-areas-cta {
@@ -1266,17 +968,6 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
 @keyframes wwuPulseCore {
   0% { transform: scale(0.96); opacity: 0.4; }
   100% { transform: scale(1.08); opacity: 0.9; }
-}
-
-#page-wwu .wwu-diagram-center .dc-the {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 7px !important;
-  font-weight: 800 !important;
-  letter-spacing: 1.8px !important;
-  text-transform: uppercase !important;
-  color: #8b5a2b !important;
-  margin-bottom: 2px !important;
-  transition: color 0.3s ease !important;
 }
 
 #page-wwu .wwu-diagram-center .dc-title {
@@ -1596,7 +1287,6 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
   text-transform: uppercase !important;
 }
 
-
 /* ============================================================
    SECTION 5: WE COLLABORATE ACROSS THE CHOCOLATE ECOSYSTEM
    ============================================================ */
@@ -1734,8 +1424,6 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
   font-weight: 400 !important;
   letter-spacing: 0.2px !important;
 }
-
-
 
 /* ============================================================
    CONSULTATION MODAL POPUP (Ultra-Luxury Dialog)
@@ -1940,12 +1628,11 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
   margin-bottom: 20px !important;
 }
 
-
 /* ============================================================
    RESPONSIVE
    ============================================================ */
 @media (max-width: 1024px) {
-  #page-wwu .wwu-hero-inner {
+#page-wwu .wwu-hero-inner {
     grid-template-columns: 1fr !important;
     text-align: center !important;
     gap: 45px !important;
@@ -1971,38 +1658,8 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
   #page-wwu .wwu-hero-actions {
     justify-content: center !important;
   }
-  #page-wwu .wwu-hero-spec-strip {
-    justify-content: center !important;
-  }
 
-  #page-wwu .wwu-collab-top-row {
-    grid-template-columns: 1fr !important;
-    gap: 28px !important;
-  }
-  #page-wwu .wwu-collab-intro {
-    text-align: center !important;
-    align-items: center !important;
-  }
-  #page-wwu .wwu-process-steps {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 18px 12px !important;
-  }
-  #page-wwu .wwu-process-line {
-    display: none !important;
-  }
-  #page-wwu .wwu-help-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 16px 0 !important;
-  }
-  #page-wwu .wwu-help-col:nth-child(3n) {
-    border-right: none !important;
-  }
-  #page-wwu .wwu-help-col:nth-child(-n+3) {
-    border-bottom: 1px solid rgba(184, 134, 11, 0.18) !important;
-    padding-bottom: 14px !important;
-  }
-
-  #page-wwu .wwu-begin-grid {
+#page-wwu .wwu-begin-grid {
     grid-template-columns: 1fr 1fr !important;
   }
   #page-wwu .wwu-areas-inner {
@@ -2018,7 +1675,7 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
 }
 
 @media (max-width: 880px) {
-  #page-wwu .wwu-diagram-stage {
+#page-wwu .wwu-diagram-stage {
     display: none !important;
   }
   #page-wwu .wwu-mobile-areas-flow {
@@ -2027,7 +1684,7 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
 }
 
 @media (max-width: 680px) {
-  #page-wwu .wwu-hero {
+#page-wwu .wwu-hero {
     padding: 100px 20px 60px !important;
     min-height: auto !important;
   }
@@ -2044,52 +1701,8 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
     width: 100% !important;
     justify-content: center !important;
   }
-  #page-wwu .wwu-hero-spec-strip {
-    flex-direction: column !important;
-    gap: 6px !important;
-    align-items: center !important;
-  }
-  #page-wwu .wwu-hero-spec-strip .spec-sep {
-    display: none !important;
-  }
-  #page-wwu .wwu-pod-constellation {
-    width: min(320px, 90vw) !important;
-    height: min(330px, 90vw) !important;
-    max-width: 100% !important;
-  }
-  #page-wwu .wwu-pod-artwork {
-    width: min(120px, 35vw) !important;
-  }
-  #page-wwu .wwu-satellite-pill {
-    font-size: 8px !important;
-    padding: 4px 8px !important;
-    letter-spacing: 1px !important;
-  }
-  #page-wwu .wwu-collab-section {
-    padding: 34px 18px 36px !important;
-  }
-  #page-wwu .wwu-process-steps {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 18px 10px !important;
-  }
-  #page-wwu .wwu-help-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 14px 0 !important;
-  }
-  #page-wwu .wwu-help-col {
-    padding: 6px 10px !important;
-  }
-  #page-wwu .wwu-help-col:nth-child(2n) {
-    border-right: none !important;
-  }
-  #page-wwu .wwu-help-col:nth-child(2n+1) {
-    border-right: 1px solid rgba(184, 134, 11, 0.18) !important;
-  }
-  #page-wwu .wwu-help-col:nth-child(-n+4) {
-    border-bottom: 1px solid rgba(184, 134, 11, 0.18) !important;
-    padding-bottom: 12px !important;
-  }
-  #page-wwu .wwu-heading-rule .rule-title {
+
+#page-wwu .wwu-heading-rule .rule-title {
     font-size: 18px !important;
   }
   #page-wwu .wwu-heading-rule {
@@ -2105,10 +1718,7 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
   #page-wwu .wwu-form-card {
     padding: 36px 24px !important;
   }
-  #page-wwu .wwu-ch-pillars {
-    grid-template-columns: 1fr !important;
-  }
-  #page-wwu .wwu-collab-section,
+  
   #page-wwu .wwu-ecosystem-section {
     padding: 34px 18px !important;
   }
@@ -2127,15 +1737,14 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
     display: none !important;
   }
   #page-wwu .wwu-begin,
-  #page-wwu .wwu-areas,
-  #page-wwu .wwu-form-sec {
+#page-wwu .wwu-areas {
     padding: 60px 20px !important;
   }
 }
 
 /* --- WORK WITH US MOBILE CONTRAST & ORDER POLISH --- */
 @media (max-width: 768px) {
-  #page-wwu .wwu-hero {
+#page-wwu .wwu-hero {
     padding: 40px 16px 30px !important;
     min-height: auto !important;
   }
@@ -2190,9 +1799,8 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
   }
 }
 
-
 @media (max-width: 768px) {
-  #page-wwu .hero-pillar-card {
+#page-wwu .hero-pillar-card {
     padding: 10px 8px !important;
   }
   #page-wwu .card-icon-tag {
@@ -2210,4 +1818,3 @@ html:not([class*="theme-"]) #page-wwu .wwu-hero-btn-gold {
     font-size: 11px !important;
   }
 }
-

@@ -160,10 +160,21 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <link rel="dns-prefetch" href="https://www.youtube.com" />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <?php
-  $cssFiles = [dirname(__DIR__, 2) . '/style.css', dirname(__DIR__, 2) . '/css/pages.css', dirname(__DIR__, 2) . '/css/mobile.css'];
-  $cssVersion = max(array_map('filemtime', array_filter($cssFiles, 'file_exists')));
+  $rootCssDir = dirname(__DIR__, 2) . '/css/';
+  $coreCssModules = [
+      'css/variables.css',
+      'css/base.css',
+      'css/header-footer.css',
+      'css/components.css',
+      'css/ai-assistant.css',
+      'css/pages.css',
+  ];
+  foreach ($coreCssModules as $cssRel):
+      $cssAbs = dirname(__DIR__, 2) . '/' . $cssRel;
+      $ver = file_exists($cssAbs) ? filemtime($cssAbs) : '1';
 ?>
-<link rel="stylesheet" href="<?php echo $pathPrefix; ?>style.css?v=<?php echo $cssVersion; ?>">
+<link rel="stylesheet" href="<?php echo $pathPrefix . $cssRel; ?>?v=<?php echo $ver; ?>">
+<?php endforeach; ?>
 <script src="<?php echo $pathPrefix; ?>js/anime.min.js"></script>
 
 <!-- JSON-LD Structured Data -->

@@ -152,7 +152,7 @@ if (preg_match('#^/ingredient/([^/]+)/?$#', $uri, $m)) {
 }
 
 // Serve static files requested from subpaths like /shop/style.css, /product/style.css, /blog/style.css, /experiment/assets/..., /failed-batch/css/...
-if (preg_match('#^/(?:shop|product|blog|experiment|lab|failed-batch|ingredient)/((?:style\.css|script\.js|favicon\.[a-z]+|(?:css|js|assets|data)/.+))$#', $uri, $m)) {
+if (preg_match('#^/(?:shop|product|blog|experiment|lab|failed-batch|ingredient)/((?:style\.css|favicon\.[a-z]+|(?:css|js|assets|data)/.+))$#', $uri, $m)) {
     $realStaticPath = __DIR__ . '/' . $m[1];
     if (file_exists($realStaticPath)) {
         $mimeTypes = [

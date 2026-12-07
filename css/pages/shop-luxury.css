@@ -315,7 +315,6 @@
   transform: scale(1.015);
 }
 
-
 /* === 2. CATALOG SECTION (EXPLORE OUR RANGE) === */
 .shop-catalog-lux {
   padding: 80px 24px 90px;
@@ -558,7 +557,7 @@
 }
 
 @media (max-width: 640px) {
-  .catalog-pagination-lux {
+.catalog-pagination-lux {
     margin: 32px auto 12px;
     gap: 12px;
   }
@@ -577,16 +576,6 @@
   .page-btn-nav {
     padding: 0 12px;
   }
-}
-
-.lux-prod-meta {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px;
-  margin-top: auto;
-  width: 100%;
 }
 
 .lux-card-badge {
@@ -671,7 +660,6 @@
   border-top: 1px solid rgba(17, 34, 23, 0.08);
 }
 
-
 /* Direct WhatsApp Order Button */
 .lux-btn-order-wa {
   flex: 1;
@@ -703,36 +691,6 @@
 
 .lux-btn-order-wa svg {
   flex-shrink: 0;
-}
-
-.lux-btn-add-cart {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: var(--lux-forest-800);
-  color: #FFFFFF;
-  border: 1px solid var(--lux-forest-800);
-  border-radius: 6px;
-  padding: 8px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px rgba(11, 28, 18, 0.15);
-  white-space: nowrap;
-}
-
-.lux-btn-add-cart:hover:not(:disabled) {
-  background: var(--lux-forest-700);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(11, 28, 18, 0.25);
-}
-
-.lux-btn-add-cart.btn-added {
-  background: #113A20 !important;
-  border-color: #2E7D32 !important;
 }
 
 .lux-view-details-link {
@@ -796,35 +754,7 @@
   to { transform: rotate(360deg); }
 }
 
-.spin-icon {
-  animation: spin 0.8s linear infinite;
-}
-
 /* Floating Luxury Toast Notification */
-.lux-cart-toast {
-  position: fixed;
-  bottom: 28px;
-  right: 28px;
-  background: #0C1E14;
-  color: #FFFFFF;
-  border: 1px solid rgba(232, 184, 92, 0.35);
-  border-radius: 12px;
-  padding: 14px 18px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), 0 0 20px rgba(229, 179, 88, 0.15);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  z-index: 99999;
-  opacity: 0;
-  transform: translateY(20px) scale(0.96);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  max-width: 440px;
-}
-
-.lux-cart-toast.show {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
 
 .toast-icon-wrap {
   width: 32px;
@@ -921,20 +851,11 @@
 }
 
 @media (max-width: 600px) {
-  .lux-cart-toast {
-    left: 16px;
-    right: 16px;
-    bottom: 20px;
-    max-width: none;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .toast-btns {
+.toast-btns {
     width: 100%;
     justify-content: flex-end;
   }
 }
-
 
 /* === 3. PROCESS / CUSTOMIZATION SECTION (Compact & Refined) === */
 .shop-custom-lux {
@@ -1110,7 +1031,6 @@
   height: 18px;
 }
 
-
 /* === 4. "MORE THAN A PRODUCT" B2B PARTNER SECTION (Compact & Refined) === */
 .shop-partner-lux {
   background: #FAF7F2;
@@ -1196,7 +1116,6 @@
   line-height: 1.4;
   color: var(--lux-text-muted);
 }
-
 
 /* === 5. "HAVE A REQUIREMENT?" BANNER === */
 .shop-cta-banner-lux {
@@ -1313,7 +1232,6 @@
   transform: translateY(-2px);
 }
 
-
 /* === 6. REQUIREMENT POPUP MODAL === */
 .enquiry-modal-backdrop {
   position: fixed;
@@ -1423,10 +1341,9 @@ textarea.modal-input {
   min-height: 85px;
 }
 
-
 /* === RESPONSIVE BREAKPOINTS === */
 @media (max-width: 1200px) {
-  .catalog-grid-lux {
+.catalog-grid-lux {
     grid-template-columns: repeat(3, 1fr);
   }
   .partner-cards-grid {
@@ -1435,7 +1352,7 @@ textarea.modal-input {
 }
 
 @media (max-width: 992px) {
-  .catalog-grid-lux {
+.catalog-grid-lux {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 22px;
   }
@@ -1522,15 +1439,13 @@ textarea.modal-input {
   }
 }
 
-
 /* ==========================================================================
    SHOP MOBILE LUXURY PRESENTATION (Strictly scoped to <= 768px)
    Zero impact on PC / Desktop screens (> 768px).
    ========================================================================== */
 
 @media (max-width: 768px) {
-
-  /* --- 1. HERO SECTION (Full-Bleed Uniform Presentation) --- */
+/* --- 1. HERO SECTION (Full-Bleed Uniform Presentation) --- */
   .shop-page-wrapper {
     padding-top: 0;
   }
@@ -2365,7 +2280,7 @@ textarea.modal-input {
    EXTRA-COMPACT MOBILE TWEAKS (<= 480px)
    ========================================================================== */
 @media (max-width: 480px) {
-  .catalog-grid-lux {
+.catalog-grid-lux {
     gap: 8px !important;
   }
 

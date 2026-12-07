@@ -59,10 +59,10 @@
   include $pathPrefix . 'includes/templates/header.php';
 ?>
 
-<!-- Luxury Landing Page Scoped Stylesheet -->
-<link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/landing-luxury.css?v=<?php echo file_exists(__DIR__ . '/css/landing-luxury.css') ? filemtime(__DIR__ . '/css/landing-luxury.css') : time(); ?>">
-<link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/landing-sections-upgrade.css?v=<?php echo file_exists(__DIR__ . '/css/landing-sections-upgrade.css') ? filemtime(__DIR__ . '/css/landing-sections-upgrade.css') : time(); ?>">
-<link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/bean-to-bar.css?v=<?php echo file_exists(__DIR__ . '/css/bean-to-bar.css') ? filemtime(__DIR__ . '/css/bean-to-bar.css') : time(); ?>">
+<!-- Luxury Landing Page Scoped Stylesheets -->
+<link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/pages/landing-luxury.css?v=<?php echo file_exists(__DIR__ . '/css/pages/landing-luxury.css') ? filemtime(__DIR__ . '/css/pages/landing-luxury.css') : time(); ?>">
+<link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/pages/landing-sections-upgrade.css?v=<?php echo file_exists(__DIR__ . '/css/pages/landing-sections-upgrade.css') ? filemtime(__DIR__ . '/css/pages/landing-sections-upgrade.css') : time(); ?>">
+<link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/pages/bean-to-bar.css?v=<?php echo file_exists(__DIR__ . '/css/pages/bean-to-bar.css') ? filemtime(__DIR__ . '/css/pages/bean-to-bar.css') : time(); ?>">
 
 <!-- --- HOME PAGE --- -->
 <div id="page-home" class="page active">

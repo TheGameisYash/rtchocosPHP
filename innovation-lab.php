@@ -21,7 +21,7 @@ if ($labAccess['is_coming_soon']) {
     $pageDescription = "RT Chocos Chocolate Innovation Lab is currently in research and development. Join our priority waitlist to receive our inaugural formulation dispatch.";
     include 'includes/templates/header.php';
     ?>
-    <link rel="stylesheet" href="css/innovation-lab-coming-soon.css?v=<?php echo filemtime(__DIR__ . '/css/innovation-lab-coming-soon.css'); ?>">
+    <link rel="stylesheet" href="css/pages/innovation-lab-coming-soon.css?v=<?php echo filemtime(__DIR__ . '/css/pages/innovation-lab-coming-soon.css'); ?>">
 
     <?php if ($labAccess['simulating_public']): ?>
     <div style="background: #11281A; border-bottom: 2px solid #E5B358; color: #FFFFFF; padding: 10px 20px; font-size: 13px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 14px; position: sticky; top: 0; z-index: 999999;">
@@ -187,9 +187,9 @@ try {
 
 include 'includes/templates/header.php';
 ?>
-<link rel="stylesheet" href="css/innovation-lab.css?v=<?php echo filemtime(__DIR__ . '/css/innovation-lab.css'); ?>">
+<link rel="stylesheet" href="css/pages/innovation-lab.css?v=<?php echo filemtime(__DIR__ . '/css/pages/innovation-lab.css'); ?>">
 <?php if ($labAccess['is_preview_active']): ?>
-<link rel="stylesheet" href="css/innovation-lab-coming-soon.css?v=<?php echo filemtime(__DIR__ . '/css/innovation-lab-coming-soon.css'); ?>">
+<link rel="stylesheet" href="css/pages/innovation-lab-coming-soon.css?v=<?php echo filemtime(__DIR__ . '/css/pages/innovation-lab-coming-soon.css'); ?>">
 <!-- Admin Floating Live Preview Mode Bar -->
 <div class="lab-admin-preview-bar">
   <div class="lab-preview-container">

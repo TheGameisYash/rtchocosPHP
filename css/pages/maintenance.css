@@ -396,11 +396,11 @@
         }
 
         @media (max-width: 768px) {
-            .media-grid-both {
+.media-grid-both {
                 grid-template-columns: 1fr;
             }
             .maint-footer {
                 justify-content: center;
                 text-align: center;
             }
-        }
+}

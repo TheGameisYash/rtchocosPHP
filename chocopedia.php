@@ -1005,6 +1005,7 @@ $activeLetters = array_keys($glossary);
 
 include 'includes/templates/header.php';
 ?>
+<link rel="stylesheet" href="css/pages/chocopedia.css?v=<?php echo file_exists(__DIR__ . '/css/pages/chocopedia.css') ? filemtime(__DIR__ . '/css/pages/chocopedia.css') : '1'; ?>">
 
 <!-- --- CHOCOPEDIA PAGE WRAPPER --- -->
 <div id="page-chocopedia" class="page active" style="padding-top: 100px;">

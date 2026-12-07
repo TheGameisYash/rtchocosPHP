@@ -470,7 +470,7 @@ p {
 
 /* 1. Mobile Small (iPhone SE, Galaxy Fold: <= 380px) */
 @media (max-width: 380px) {
-  .section {
+.section {
     padding: 45px 14px;
   }
   .btn-primary,
@@ -488,7 +488,7 @@ p {
 
 /* 2. Mobile Standard (iPhone 12/13/14/15, Android: <= 480px) */
 @media (max-width: 480px) {
-  .section {
+.section {
     padding: 50px 18px;
   }
   .section-label {
@@ -500,14 +500,14 @@ p {
 
 /* 3. Mobile Large / Phablet (481px - 767px) */
 @media (min-width: 481px) and (max-width: 767px) {
-  .section {
+.section {
     padding: 65px 24px;
   }
 }
 
 /* 4. Tablet Portrait / iPad (768px – 1024px) */
 @media (min-width: 768px) and (max-width: 1024px) {
-  .section {
+.section {
     padding: 75px 32px;
     max-width: 100%;
   }
@@ -515,7 +515,7 @@ p {
 
 /* 5. Desktop Standard & 1080p (1025px – 1920px) */
 @media (min-width: 1025px) and (max-width: 1920px) {
-  .section {
+.section {
     max-width: 1380px;
     padding: 95px 40px;
   }
@@ -523,7 +523,7 @@ p {
 
 /* 6. Desktop 2K (1921px – 2560px) */
 @media (min-width: 1921px) and (max-width: 2560px) {
-  .section {
+.section {
     max-width: 1720px;
     padding: 120px 48px;
   }
@@ -534,7 +534,7 @@ p {
 
 /* 7. Ultra HD 4K (2561px – 3840px+) */
 @media (min-width: 2561px) {
-  .section {
+.section {
     max-width: 2200px;
     padding: 150px 64px;
   }
@@ -547,30 +547,19 @@ p {
   }
 }
 
-
-
 /* Footer Desktop Wrapper Normalization */
 .footer-links-wrap {
   display: contents;
 }
-
-/* ==========================================================================
-   DESKTOP ISOLATION SYSTEM
-   Guarantees 100% separation between Desktop (PC) and Mobile presentation layers.
-   Mobile elements CANNOT render or affect Desktop screens (width >= 769px).
-   Desktop elements CANNOT disrupt Mobile layouts (width <= 768px).
-   ========================================================================== */
 
 /* --- 1. DEFAULT DESKTOP STATE (PC: min-width: 769px) --- */
 .mobile-only,
 .mobile-only-flex,
 .mobile-only-grid,
 .mobile-bottom-nav,
-.mobile-shelf-bar,
 .mobile-workbench-cards,
 .mobile-swipe-indicator,
 .mobile-menu-backdrop,
-.mobile-contact-hero-actions,
 #mobile-menu,
 #hamburger {
   display: none !important;
@@ -592,7 +581,7 @@ p {
    ========================================================================== */
 
 @media (max-width: 768px) {
-  /* Override double padding gaps on page containers */
+/* Override double padding gaps on page containers */
   #page-about,
   #page-gallery,
   #page-contact,
@@ -637,16 +626,5 @@ p {
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-  }
-
-  .mobile-scroll-x {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-  }
-  .mobile-scroll-x::-webkit-scrollbar {
-    display: none !important;
   }
 }

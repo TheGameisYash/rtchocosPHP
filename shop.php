@@ -109,7 +109,7 @@
 ?>
 
 <!-- Link Dedicated Luxury Shop Stylesheet -->
-<link rel="stylesheet" href="css/shop-luxury.css?v=<?php echo time(); ?>">
+<link rel="stylesheet" href="css/pages/shop-luxury.css?v=<?php echo file_exists(__DIR__ . '/css/pages/shop-luxury.css') ? filemtime(__DIR__ . '/css/pages/shop-luxury.css') : '1'; ?>">
 
 <main class="shop-page-wrapper">
 

@@ -1,10 +1,12 @@
 <?php
 // includes/templates/lab-article-layout.php - Shared luxury editorial layout for Experiment, Failed Batch, and Ingredient articles
 // Expects $labArticle config array plus $pathPrefix, $isAdmin, $isAdminPreview, $articleContent, $headings_list.
+$blogCssPath = dirname(__DIR__, 2) . '/css/pages/blog-article.css';
 $cssPath = dirname(__DIR__, 2) . '/css/pages/lab-article.css';
 $jsPath = dirname(__DIR__, 2) . '/js/pages/lab-article.js';
 $articleUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'rtchocos.com') . ($_SERVER['REQUEST_URI'] ?? '');
 ?>
+<link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/pages/blog-article.css?v=<?php echo file_exists($blogCssPath) ? filemtime($blogCssPath) : '1'; ?>">
 <link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/pages/lab-article.css?v=<?php echo file_exists($cssPath) ? filemtime($cssPath) : '1'; ?>">
 
 <?php if (!empty($isAdminPreview)): ?>

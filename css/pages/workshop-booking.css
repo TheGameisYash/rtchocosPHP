@@ -175,7 +175,7 @@ dialog.wb-dialog::backdrop {
 }
 
 @media (max-width: 560px) {
-  .wb-grid-2 {
+.wb-grid-2 {
     grid-template-columns: 1fr;
   }
 }

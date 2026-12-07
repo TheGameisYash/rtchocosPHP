@@ -32,7 +32,7 @@ Then open your browser and navigate to:
 
 - **Backend**: Native PHP (Modular procedural architecture, PDO prepared statements)
 - **Database**: MySQL (`u219698334_RTchocos` on Hostinger / Local MySQL)
-- **Frontend**: Vanilla HTML5, Modern CSS variables (`style.css`), Vanilla JavaScript (`script.js`)
+- **Frontend**: Vanilla HTML5, Modular CSS (`css/` core + `css/pages/` page-scoped sheets), Vanilla JavaScript (`js/core.js`, `js/components.js`, `js/ai-assistant.js`)
 - **Web Server Routing**:
   - Apache / Hostinger: `.htaccess` (mod_rewrite)
   - Local PHP Dev Server: `router.php`
@@ -68,22 +68,22 @@ RTchocosReal/
 │   └── blog_upload_guide.md
 ├── assets/                   # Static images, videos, media
 ├── content/blog_posts/       # Markdown blog post fallback sources
-├── css/                      # Base stylesheets + css/pages/ page stylesheets
-├── js/                       # Global scripts + js/pages/ page scripts
-├── data/cache/               # Runtime JSON cache files
+├── css/                      # Core global stylesheets (variables, base, header-footer, components, ai-assistant, pages, mobile) + css/pages/ (page-scoped CSS)
+├── js/                       # Core scripts (core, components, ai-assistant, gtm-datalayer) + js/pages/ (page scripts)
+├── data/cache/               # Runtime JSON cache & rate-limit files
 ├── includes/                 # Layered shared PHP modules
-│   ├── core/                 # db.php, env_loader.php, mailer.php, csrf.php, markdown.php, lab-markdown.php, ai-client.php, payment.php
-│   ├── security/             # beta_lock.php, maintenance_check.php, lab_gatekeeper.php
+│   ├── core/                 # db.php, env_loader.php, mailer.php, csrf.php, markdown.php, lab-markdown.php, ai-client.php
+│   ├── security/             # beta_lock.php, form_shield.php, maintenance_check.php, lab_gatekeeper.php
 │   ├── storage/              # blog-cache.php, media-storage.php, blog-uploads.php, product-uploads.php
 │   ├── data/                 # blog-data.php, catalog-fallback.php, workshops_data.php, ingredient-library.php
-│   ├── components/           # ai_drawer.php, preloader.php, workshop_notify_modal.php, faq-block.php, comments.php, ingredient_spotlight.php
+│   ├── components/           # ai_drawer.php, workshop_booking_modal.php, workshop_notify_modal.php, faq-block.php, comments.php, ingredient_spotlight.php
 │   └── templates/            # header.php, footer.php, lab-article-layout.php, beta-lock-screen.php
 ├── blog.php                  # Main blog list page
 ├── blog-article.php          # Full blog article renderer
 ├── index.php                 # Homepage
 ├── router.php                # Dev server URL router
 ├── start.bat                 # One-click dev server launcher script
-└── style.css                 # Main stylesheet import hub
+└── style.css                 # Legacy CSS import hub (kept in sync with core CSS modules)
 ```
 
 ---

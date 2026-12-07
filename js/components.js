@@ -776,3 +776,9 @@ async function initApp() {
   restoreRouteFromLocation();
 }
 
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => initApp());
+} else {
+  initApp();
+}
+

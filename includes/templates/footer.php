@@ -317,7 +317,9 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <script src="<?php echo $pathPrefix; ?>js/anime.min.js"></script>
-<script src="<?php echo $pathPrefix; ?>script.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/script.js'); ?>"></script>
+<script defer src="<?php echo $pathPrefix; ?>js/core.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/js/core.js'); ?>"></script>
+<script defer src="<?php echo $pathPrefix; ?>js/components.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/js/components.js'); ?>"></script>
+<script defer src="<?php echo $pathPrefix; ?>js/ai-assistant.js?v=<?php echo filemtime(dirname(__DIR__, 2) . '/js/ai-assistant.js'); ?>"></script>
 <script defer src="<?php echo $pathPrefix; ?>js/gtm-datalayer.js?v=<?php echo file_exists(dirname(__DIR__, 2) . '/js/gtm-datalayer.js') ? filemtime(dirname(__DIR__, 2) . '/js/gtm-datalayer.js') : time(); ?>"></script>
 <?php
   // Workshop Notification & Booking Modal components
