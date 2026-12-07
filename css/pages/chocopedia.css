@@ -495,9 +495,10 @@
   transform: translateY(-1px);
 }
 
+
 /* === CHOCOPEDIA MOBILE === */
 @media (max-width: 768px) {
-.chocopedia-hero {
+  .chocopedia-hero {
     padding: 30px 16px 24px !important;
   }
 
@@ -525,15 +526,41 @@
 }
 
 @media (max-width: 480px) {
-.chocopedia-categories {
+  .chocopedia-categories {
     grid-template-columns: 1fr;
   }
 }
 
+
 /* === CHOCOPEDIA UNIVERSAL RESPONSIVE EXTENSIONS === */
+.chocopedia-search-box {
+  width: min(94vw, 680px) !important;
+  margin: 0 auto 32px !important;
+}
+
+.chocopedia-matrix-wrap {
+  width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+  .wheel-grid-layout {
+    grid-template-columns: 1fr !important;
+    gap: 36px !important;
+  }
+  .wheel-svg-stage {
+    max-width: 360px !important;
+    margin: 0 auto !important;
+  }
+}
 
 @media (max-width: 640px) {
-.chocopedia-alpha-nav {
+  .chocopedia-item-card {
+    padding: 16px 14px !important;
+  }
+  .chocopedia-alpha-nav {
     overflow-x: auto !important;
     flex-wrap: nowrap !important;
     white-space: nowrap !important;
@@ -551,3 +578,5 @@
     flex-shrink: 0 !important;
   }
 }
+
+

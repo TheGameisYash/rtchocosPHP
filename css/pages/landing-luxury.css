@@ -1,3 +1,9 @@
+/* ==========================================================================
+   RT CHOCOS — ULTRA-LUXURY LANDING PAGE STYLES (landing-luxury.css)
+   Exclusively scoped to #page-home for maximum wow-factor, parallax depth &
+   state-of-the-art interactive aesthetics.
+   ========================================================================== */
+
 /* --------------------------------------------------------------------------
    1. FIXED SCROLL JOURNEY PROGRESS INDICATOR
    -------------------------------------------------------------------------- */
@@ -56,14 +62,14 @@
 }
 
 @media (pointer: fine) {
-#landing-cursor-glow.active {
+  #landing-cursor-glow.active {
     display: block !important;
     opacity: 0.6 !important;
   }
 }
 
 @media (pointer: coarse) {
-#landing-cursor-glow {
+  #landing-cursor-glow {
     display: none !important;
   }
 }
@@ -330,6 +336,25 @@
     inset 0 1px 0 rgba(255, 255, 255, 1) !important;
 }
 
+#page-home .spotlight-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(27, 77, 46, 0.1) !important;
+  border: 1px solid rgba(27, 77, 46, 0.25) !important;
+  color: #173d24 !important;
+  padding: 4px 10px !important;
+  border-radius: 20px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  transition: all 0.2s ease;
+}
+
+#page-home .spotlight-ai-badge:hover {
+  background: rgba(27, 77, 46, 0.18) !important;
+  border-color: rgba(27, 77, 46, 0.45) !important;
+}
+
 #page-home .spotlight-rotate-btn {
   background: rgba(212, 175, 55, 0.12);
   border: 1px solid rgba(212, 175, 55, 0.35);
@@ -351,6 +376,15 @@
   color: #FFFFFF;
   border-color: #14251B;
   transform: rotate(180deg) scale(1.08);
+}
+
+#page-home .spotlight-pulse {
+  width: 7px;
+  height: 7px;
+  background: #2ea44f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(46, 164, 79, 0.7);
+  animation: badge-radar-pulse 2s infinite;
 }
 
 @keyframes badge-radar-pulse {
@@ -560,7 +594,7 @@
 }
 
 @media (max-width: 900px) {
-#page-home .home-trust-strip-sec {
+  #page-home .home-trust-strip-sec {
     padding: 32px 16px 36px !important;
   }
   #page-home .trust-stat-title {
@@ -572,7 +606,7 @@
 }
 
 @media (max-width: 768px) {
-.parallax-leaf {
+  .parallax-leaf {
     display: none !important;
   }
   #page-home .trust-pillars-grid {
@@ -596,7 +630,7 @@
 }
 
 @media (max-width: 520px) {
-#page-home .home-trust-strip-sec {
+  #page-home .home-trust-strip-sec {
     padding: 24px 12px 28px !important;
   }
   #page-home .trust-pillars-grid {
@@ -1562,7 +1596,7 @@
 }
 
 @media (max-height: 700px) {
-#page-home #flavor-wheel-sec {
+  #page-home #flavor-wheel-sec {
     padding: 10px 0 !important;
   }
   #page-home #flavor-wheel-sec .section-head {
@@ -1574,7 +1608,7 @@
 }
 
 @media (max-width: 960px) {
-#page-home #flavor-wheel-sec .detail-panel:before {
+  #page-home #flavor-wheel-sec .detail-panel:before {
     display: none !important;
   }
   #page-home #flavor-wheel-sec .workspace {
@@ -1590,7 +1624,7 @@
 }
 
 @media (max-width: 520px) {
-#page-home #flavor-wheel-sec .wheel-label {
+  #page-home #flavor-wheel-sec .wheel-label {
     font-size: 9px;
   }
   #page-home #flavor-wheel-sec .section-head {
@@ -1836,14 +1870,14 @@
 }
 
 @media (max-width: 1080px) {
-#page-home #flavor-wheel-sec .steps {
+  #page-home #flavor-wheel-sec .steps {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
 /* Tasting Journey Steps Horizontal Touch Slider on Mobile */
 @media (max-width: 768px) {
-#page-home #flavor-wheel-sec .journey {
+  #page-home #flavor-wheel-sec .journey {
     overflow: hidden !important;
   }
   #page-home #flavor-wheel-sec .steps {
@@ -2255,14 +2289,14 @@
 
 /* Responsiveness for Tempering Lab */
 @media (max-width: 1024px) {
-.tempering-lab-main-grid {
+  .tempering-lab-main-grid {
     grid-template-columns: 1fr;
     gap: 28px;
   }
 }
 
 @media (max-width: 640px) {
-.tempering-lab-sec {
+  .tempering-lab-sec {
     padding: 32px 14px 36px;
   }
   .tempering-lab-card {
@@ -2292,13 +2326,16 @@
   padding: 48px 24px 34px !important;
 }
 
+
+
+
 /* ==========================================================================
    MOBILE LUXURY HORIZONTAL CARD SLIDERS & IMAGE OPTIMIZATIONS
    ========================================================================== */
 
 /* 1. Featured Workshops Side-by-Side Slider */
 @media (max-width: 768px) {
-#page-home #featured-workshops .section {
+  #page-home #featured-workshops .section {
     padding-left: 16px !important;
     padding-right: 16px !important;
     overflow: hidden !important;
@@ -2397,7 +2434,7 @@
 
 /* 2. Latest Cocoa Science Insights (Journal) Side-by-Side Slider */
 @media (max-width: 768px) {
-#page-home #home-journal-sec {
+  #page-home #home-journal-sec {
     padding: 34px 16px 38px !important;
     overflow: hidden !important;
   }
@@ -2455,7 +2492,7 @@
 
 /* 3. Trust Pillars Luxury Horizontal Swipe Runway */
 @media (max-width: 768px) {
-#page-home .home-trust-card {
+  #page-home .home-trust-card {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -2555,7 +2592,7 @@
 }
 
 @media (max-width: 768px) {
-.mobile-swipe-indicator {
+  .mobile-swipe-indicator {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2583,9 +2620,10 @@
   }
 }
 
+
 /* 5. Mobile AI Live Insights Ticker Polish */
 @media (max-width: 768px) {
-#page-home .ticker-wrap {
+  #page-home .ticker-wrap {
     flex-direction: column !important;
     align-items: stretch !important;
     padding: 10px 0 12px !important;
@@ -2626,12 +2664,13 @@
   }
 }
 
+
 /* ==========================================================================
    HOME / LANDING MOBILE POLISH: CLUTTER REMOVAL & ALIGNED GRIDS
    ========================================================================== */
 
 @media (max-width: 768px) {
-/* 1. Hide Disruptive Ingredient Spotlight Card on Mobile Hero */
+  /* 1. Hide Disruptive Ingredient Spotlight Card on Mobile Hero */
   #page-home .hero-ingredient-spotlight-card {
     display: none !important;
   }
@@ -2649,7 +2688,8 @@
     text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.9) !important;
   }
 
-/* 3. Fix Tasting Notebook Clipping & Wheel Tab Wraps */
+
+  /* 3. Fix Tasting Notebook Clipping & Wheel Tab Wraps */
   #page-home #flavor-wheel-sec .detail-top {
     flex-wrap: wrap !important;
     gap: 6px !important;
@@ -2683,7 +2723,7 @@
    the 3D cocoa pod wheel naturally adjacent to the left content.
    ========================================================================== */
 @media screen and (min-width: 901px) {
-#page-home #hero,
+  #page-home #hero,
   #hero {
     height: 100vh !important;
     min-height: calc(100vh - 40px) !important;
@@ -2836,7 +2876,7 @@
 
 /* Compact Vertical Viewports (Usable Height <= 700px, e.g. Small Laptops or Zoomed Windows) */
 @media screen and (min-width: 901px) and (max-height: 700px) {
-#page-home #hero,
+  #page-home #hero,
   #hero {
     padding: 56px 32px 12px !important;
   }
@@ -2874,6 +2914,10 @@
   }
 }
 
+
+/* ===================================================================
+   INTERACTIVE FLAVOR WHEEL SECTION (moved from chocopedia.css)
+   =================================================================== */
 /* === INTERACTIVE FLAVOR WHEEL SECTION === */
 #flavor-wheel-sec {
   background: radial-gradient(circle at center, #1A1012 0%, #0E0A08 100%);
@@ -2897,6 +2941,80 @@
   z-index: 1;
 }
 
+.wheel-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1.8fr 1.3fr;
+  gap: 40px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.wheel-title-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.wheel-title-col h2 {
+  font-size: clamp(38px, 4vw, 52px);
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: #f5ede6;
+  margin-bottom: 15px;
+}
+
+.wheel-title-col h2 span {
+  display: block;
+  font-size: 0.55em;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.wheel-title-col .gold-divider {
+  width: 80px;
+  height: 1px;
+  background: var(--accent);
+  margin: 15px 0 25px 0;
+  position: relative;
+}
+
+.wheel-title-col .gold-divider::after {
+  content: "\2666";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--dark-800);
+  padding: 0 8px;
+  color: var(--accent);
+  font-size: 10px;
+}
+
+.wheel-title-col p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(245, 237, 230, 0.6);
+  font-weight: 300;
+  margin-bottom: 25px;
+}
+
+.wheel-svg-col {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
 .wheel-svg-wrapper {
   position: relative;
   width: 100%;
@@ -2908,6 +3026,97 @@
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.5));
+}
+
+#rotating-group {
+  transform-origin: 250px 250px;
+  transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.wheel-sector {
+  cursor: pointer;
+  transition: opacity 0.4s ease, filter 0.4s ease, stroke-width 0.3s ease;
+}
+
+.wheel-sector:hover {
+  filter: brightness(1.15) saturate(1.1);
+}
+
+.wheel-main-sector {
+  stroke: rgba(14, 10, 8, 0.8);
+  stroke-width: 2.5px;
+}
+
+.wheel-sub-sector {
+  stroke: rgba(14, 10, 8, 0.5);
+  stroke-width: 1px;
+}
+
+.wheel-svg.has-focus .wheel-sector:not(.focused) {
+  opacity: 0.35;
+  filter: grayscale(0.4) brightness(0.7);
+}
+
+.wheel-svg.has-focus .wheel-sector.focused {
+  opacity: 1;
+  filter: brightness(1.05) drop-shadow(0 0 8px currentColor);
+}
+
+.wheel-center-hub {
+  cursor: pointer;
+  fill: var(--dark-900);
+  stroke: var(--accent);
+  stroke-width: 2px;
+  transition: all 0.3s ease;
+}
+
+.wheel-center-hub:hover {
+  fill: var(--dark-800);
+  stroke: var(--accent-light);
+  filter: drop-shadow(0 0 10px rgba(201, 149, 107, 0.5));
+}
+
+.wheel-center-hub-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  fill: var(--accent);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.wheel-center-hub-subtext {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 500;
+  fill: #f5ede6;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.wheel-label-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  pointer-events: none;
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+}
+
+.wheel-sub-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  fill: rgba(255, 255, 255, 0.98);
+  pointer-events: none;
+}
+
+.wheel-details-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .wheel-detail-card {
@@ -2970,6 +3179,49 @@
   background: #476b3c;
 }
 
+.card-header-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.card-icon-container {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(245, 237, 230, 0.05);
+  transition: all 0.3s ease;
+}
+
+.wheel-detail-card:hover .card-icon-container {
+  background: rgba(245, 237, 230, 0.1);
+}
+
+.card-title-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.3s ease;
+}
+
+.wheel-detail-card.active-flavor .card-title-text {
+  color: #ff5252;
+}
+
+.wheel-detail-card.active-process .card-title-text {
+  color: #f39c12;
+}
+
+.wheel-detail-card.active-taste .card-title-text {
+  color: #82c91e;
+}
+
 .wheel-detail-card p {
   font-size: 14px;
   line-height: 1.5;
@@ -2985,17 +3237,78 @@
   color: rgba(245, 237, 230, 0.9);
 }
 
+.wheel-cta-container {
+  grid-column: span 3;
+  text-align: center;
+  margin-top: 30px;
+}
+
+@media (max-width: 1024px) {
+  .wheel-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wheel-title-col {
+    grid-column: span 2;
+    text-align: center;
+    align-items: center;
+  }
+
+  .wheel-title-col .gold-divider {
+    margin: 15px auto 25px auto;
+  }
+
+  .wheel-title-col p {
+    max-width: 600px;
+  }
+
+  .wheel-cta-container {
+    grid-column: span 2;
+  }
+}
+
 @media (max-width: 768px) {
-#flavor-wheel-sec {
+  #flavor-wheel-sec {
     padding: 60px 0;
   }
 
-.wheel-svg-wrapper {
+  .wheel-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .wheel-title-col {
+    grid-column: span 1;
+  }
+
+  .wheel-svg-col {
+    grid-column: span 1;
+  }
+
+  .wheel-details-col {
+    grid-column: span 1;
+    gap: 15px;
+  }
+
+  .wheel-cta-container {
+    grid-column: span 1;
+    margin-top: 15px;
+  }
+
+  .wheel-svg-wrapper {
     max-width: 380px;
   }
 }
 
+
 /* === FLAVOR WHEEL LIGHT STYLING OVERRIDES === */
+.wheel-title-col h2 {
+  color: #ffffff !important;
+}
+
+.wheel-title-col p {
+  color: rgba(245, 237, 230, 0.85) !important;
+}
 
 .wheel-detail-card {
   background: rgba(14, 32, 22, 0.65) !important;
@@ -3027,6 +3340,20 @@
   background: rgba(14, 38, 22, 0.85) !important;
 }
 
+.card-icon-container {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.wheel-detail-card:hover .card-icon-container {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+.card-title-text {
+  color: #ffffff !important;
+}
+
 .wheel-detail-card p {
   color: rgba(245, 237, 230, 0.85) !important;
 }
@@ -3036,3 +3363,4 @@
 .wheel-detail-card.active-taste p {
   color: #ffffff !important;
 }
+

@@ -166,8 +166,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
       'css/base.css',
       'css/header-footer.css',
       'css/components.css',
-      'css/ai-assistant.css',
       'css/pages.css',
+      'css/ai-assistant.css',
   ];
   foreach ($coreCssModules as $cssRel):
       $cssAbs = dirname(__DIR__, 2) . '/' . $cssRel;

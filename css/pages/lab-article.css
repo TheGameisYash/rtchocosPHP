@@ -1,6 +1,9 @@
 /* css/pages/lab-article.css - Shared luxury styles for Lab articles (Experiment, Failed Batch, Ingredient) */
 
 /* =========================================================================
+   LUXURY EXPERIMENT EDITORIAL HERO STYLES
+   ========================================================================= */
+/* =========================================================================
    LUXURY EXPERIMENT EDITORIAL HERO STYLES (1140px Aligned Grid)
    ========================================================================= */
 .exp-hero-section {
@@ -261,7 +264,7 @@
 }
 
 @media (max-width: 768px) {
-.exp-hero-section {
+    .exp-hero-section {
         padding: 24px 16px 36px;
     }
     .exp-nav-bar {
@@ -524,6 +527,8 @@ table.blog-table-minimal td {
     z-index: 10;
 }
 
+
+
 /* Table of Contents */
 .toc-box {
     background: #FEFDFB;
@@ -708,7 +713,7 @@ table.blog-table-minimal td {
 }
 
 @media (max-width: 1024px) {
-.article-layout-wrapper {
+    .article-layout-wrapper {
         flex-direction: column !important;
         gap: 40px !important;
     }

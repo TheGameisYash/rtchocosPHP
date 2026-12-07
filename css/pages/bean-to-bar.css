@@ -1,3 +1,112 @@
+/* ==========================================================================
+   RT CHOCOS — BEAN TO BAR MASTER COMPONENT (bean-to-bar.css)
+   The Spine · Nine Stages of Chocolate Craftsmanship
+   Botanical Forest & Burnished Gold Aesthetic
+   ========================================================================== */
+
+/* --- SECTION CONTAINER --- */
+.bean-to-bar-band {
+  background: linear-gradient(180deg, #07170E 0%, #0A1E14 45%, #08170F 100%);
+  border-top: 1px solid rgba(44, 92, 65, 0.45);
+  border-bottom: 1px solid rgba(44, 92, 65, 0.45);
+  padding: clamp(64px, 8vw, 110px) 0;
+  position: relative;
+  z-index: 5;
+  color: #EFE7D6;
+  font-family: 'Inter', sans-serif;
+}
+
+.bean-to-bar-band .wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
+}
+
+/* --- SECTION HEADER --- */
+.bean-to-bar-band .sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: clamp(36px, 5vw, 64px);
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.bean-to-bar-band .sec-head .left {
+  max-width: 720px;
+}
+
+.bean-to-bar-band .eyebrow {
+  font-family: 'IBM Plex Mono', 'Inter', monospace;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #C6A24C;
+  font-weight: 600;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+.bean-to-bar-band .h-lg {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(32px, 4.4vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  margin-bottom: 14px;
+}
+
+.bean-to-bar-band .ital {
+  font-style: italic;
+  color: #C6A24C;
+}
+
+.bean-to-bar-band .lede {
+  font-size: clamp(15.5px, 1.4vw, 18px);
+  color: #C6BCA6;
+  max-width: 64ch;
+  font-weight: 300;
+  line-height: 1.65;
+}
+
+.bean-to-bar-band .right-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.bean-to-bar-band .mono-note {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #7C9C88;
+  text-transform: uppercase;
+  background: rgba(44, 92, 65, 0.25);
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(44, 92, 65, 0.45);
+}
+
+.bean-to-bar-band .b2b-workbench-link {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: #C6A24C;
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  padding: 4px 8px;
+}
+
+.bean-to-bar-band .b2b-workbench-link:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
 /* --- SCROLL REVEAL ANIMATION --- */
 .rv {
   opacity: 0;
@@ -551,7 +660,7 @@
 
 /* --- RESPONSIVE BREAKPOINTS --- */
 @media (max-width: 768px) {
-.spine-wrap, .stage {
+  .spine-wrap, .stage {
     grid-template-columns: 54px 1fr;
   }
   .spine-line, .spine-fill {
@@ -620,7 +729,9 @@
     gap: 10px;
   }
   .modal-b2b-btn-back,
-.modal-b2b-btn-workshop {
+  .modal-b2b-btn-workshop,
+  .modal-b2b-btn-scroll,
+  .modal-b2b-btn-close {
     width: 100%;
     justify-content: center;
     text-align: center;
@@ -629,7 +740,7 @@
 }
 
 @media (max-width: 480px) {
-.spine-wrap, .stage {
+  .spine-wrap, .stage {
     grid-template-columns: 44px 1fr;
   }
   .spine-line, .spine-fill {

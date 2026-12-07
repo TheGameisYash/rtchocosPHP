@@ -93,7 +93,7 @@
     flex-wrap: wrap;
   }
   @media (max-width: 900px) {
-.product-layout-grid {
+    .product-layout-grid {
       grid-template-columns: 1fr !important;
       gap: 32px !important;
     }
@@ -119,4 +119,4 @@
     .product-thumb-strip {
       flex-wrap: nowrap !important;
     }
-}
+  }
