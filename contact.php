@@ -60,6 +60,7 @@
       </div>
       <form class="contact-form" id="contact-form" novalidate>
         <h3>Send Us a Message</h3>
+        <?php require_once __DIR__ . '/includes/security/form_shield.php'; echo rt_form_shield_fields('contact'); ?>
         <div id="contact-form-feedback" class="form-feedback"></div>
         <div class="form-fields-wrapper">
           <div class="form-group"><label class="form-label">Name</label><input class="form-input" name="name" type="text" required placeholder="Your name" /></div>

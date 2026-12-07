@@ -255,7 +255,9 @@
           attendee_phone: (document.getElementById('wb-phone') || {}).value || '',
           seats: parseInt((document.getElementById('wb-seats') || {}).value || '1', 10),
           notes: (document.getElementById('wb-notes') || {}).value || '',
-          nickname: (form.querySelector('input[name="nickname"]') || {}).value || ''
+          nickname: (form.querySelector('input[name="nickname"]') || {}).value || '',
+          website_url_hp: (form.querySelector('input[name="website_url_hp"]') || {}).value || '',
+          rt_form_ts: (form.querySelector('input[name="rt_form_ts"]') || {}).value || ''
         };
 
         fetch(getPrefix() + 'api/workshops.php', {

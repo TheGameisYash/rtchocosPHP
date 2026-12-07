@@ -9,6 +9,7 @@ header('Pragma: no-cache');
 $rootDir = dirname(__DIR__);
 require_once $rootDir . '/includes/core/db.php';
 require_once $rootDir . '/includes/data/workshops_data.php';
+require_once $rootDir . '/includes/security/form_shield.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -42,14 +43,28 @@ if ($method === 'POST') {
     }
 
     // Honeypot bot guard
-    $honeypot = trim((string)($input['nickname'] ?? ''));
-    if ($honeypot !== '') {
+    if (rt_has_honeypot_trip($input)) {
         if (ob_get_length()) ob_clean();
         echo json_encode([
             'success' => true,
             'booking_ref' => 'RTW-' . date('Ymd') . '-0000',
             'message' => 'Reservation submitted.'
         ]);
+        exit;
+    }
+
+    $formTs = trim((string)($input['rt_form_ts'] ?? ''));
+    if (!rt_verify_form_timing($formTs, 'workshops', 2, 86400)) {
+        if (ob_get_length()) ob_clean();
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Booking session expired or submitted too quickly. Please refresh the page and try again.']);
+        exit;
+    }
+
+    if (!rt_check_ip_rate_limit('workshops', 10, 3600)) {
+        if (ob_get_length()) ob_clean();
+        http_response_code(429);
+        echo json_encode(['success' => false, 'message' => 'Too many reservation attempts. Please wait a little while and try again.']);
         exit;
     }
 
@@ -113,6 +128,17 @@ if ($method === 'POST') {
     }
     if (mb_strlen($notes) > 1000) {
         $notes = mb_substr($notes, 0, 1000);
+    }
+    if (($spamErr = rt_is_spam_payload([
+        'attendee_name' => $name,
+        'attendee_email' => $cleanEmail,
+        'attendee_phone' => $phone,
+        'notes' => $notes
+    ])) !== null) {
+        if (ob_get_length()) ob_clean();
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => $spamErr]);
+        exit;
     }
 
     try {

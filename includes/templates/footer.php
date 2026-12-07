@@ -32,6 +32,7 @@
       <div class="footer-heading">Newsletter</div>
       <p style="margin-bottom:14px; color:var(--text-secondary); font-size:13.5px; line-height:1.6; font-weight:400; max-width:280px;">Recipes, science &amp; exclusive workshop updates.</p>
       <form class="footer-newsletter-row" id="newsletter-footer-form" novalidate>
+        <?php require_once dirname(__DIR__) . '/security/form_shield.php'; echo rt_form_shield_fields('subscribe'); ?>
         <input class="footer-newsletter-input" type="email" placeholder="Email" required />
         <button class="footer-newsletter-btn" type="submit" aria-label="Subscribe"><span class="desktop-only">&rarr;</span><span class="mobile-only">Subscribe &rarr;</span></button>
       </form>

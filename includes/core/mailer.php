@@ -54,6 +54,14 @@ function get_notification_recipients() {
  * @return bool
  */
 function send_rt_email($recipients, $emailSubject, $bodyHtml, $replyToName = 'RT Chocos', $replyToEmail = '') {
+    $stripHeaders = function($val) {
+        return trim(str_replace(["\r", "\n", "\0"], ' ', (string)$val));
+    };
+
+    $emailSubject = $stripHeaders($emailSubject);
+    $replyToName  = $stripHeaders($replyToName) ?: 'RT Chocos';
+    $replyToEmail = $stripHeaders($replyToEmail);
+
     if (!is_array($recipients)) {
         $recipients = array_filter(array_map('trim', explode(',', $recipients)));
     }
@@ -69,7 +77,7 @@ function send_rt_email($recipients, $emailSubject, $bodyHtml, $replyToName = 'RT
     $rawSmtpEnabled = rt_get_env('SMTP_ENABLED');
     $smtpEnabled    = ($rawSmtpEnabled === null || $rawSmtpEnabled === '') ? true : filter_var($rawSmtpEnabled, FILTER_VALIDATE_BOOLEAN);
 
-    if (empty($replyToEmail)) {
+    if (empty($replyToEmail) || !filter_var($replyToEmail, FILTER_VALIDATE_EMAIL)) {
         $replyToEmail = $smtpUser;
     }
 

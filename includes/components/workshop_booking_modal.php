@@ -44,6 +44,7 @@ $wbJsVer = file_exists(dirname(__DIR__, 2) . '/js/pages/workshop-booking.js')
 
     <form id="workshop-booking-form" class="wb-form" method="post" action="<?php echo $wbPrefix; ?>api/workshops.php" novalidate>
       <input type="text" name="nickname" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <?php require_once dirname(__DIR__) . '/security/form_shield.php'; echo rt_form_shield_fields('workshops', false); ?>
       <input type="hidden" id="wb-workshop-id" name="workshop_id" value="" />
 
       <div class="wb-field">

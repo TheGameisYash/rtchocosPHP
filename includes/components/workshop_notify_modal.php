@@ -34,7 +34,7 @@
 
     <!-- Submission Form -->
     <form id="workshop-notify-form" class="wnm-form" novalidate>
-      <input type="text" name="nickname" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <?php require_once dirname(__DIR__) . '/security/form_shield.php'; echo rt_form_shield_fields('subscribe'); ?>
       <input type="hidden" id="wnm-hidden-id" name="workshop_id" value="" />
       <input type="hidden" id="wnm-hidden-title" name="workshop_title" value="Artisan Chocolate Truffles & Ganache" />
       
@@ -549,6 +549,8 @@ body.wnm-modal-open {
           body: JSON.stringify({
             email: email,
             nickname: honeypot ? honeypot.value : '',
+            website_url_hp: (form.querySelector('input[name="website_url_hp"]') || {}).value || '',
+            rt_form_ts: (form.querySelector('input[name="rt_form_ts"]') || {}).value || '',
             source: 'Workshop Waitlist: ' + workshopTitle,
             workshop_title: workshopTitle,
             workshop_id: workshopId

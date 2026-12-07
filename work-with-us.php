@@ -10,23 +10,42 @@
       ['name' => 'Work With Us', 'item' => $canonicalUrl]
   ];
 
+  require_once __DIR__ . '/includes/security/form_shield.php';
+
   $submissionSuccess = false;
   $submissionError = "";
 
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       require_once 'includes/core/db.php';
-      
-      $name = trim($_POST['name'] ?? '');
-      $email = trim($_POST['email'] ?? '');
-      $phone = trim($_POST['phone'] ?? '');
+
+      $name    = trim($_POST['name'] ?? '');
+      $email   = trim($_POST['email'] ?? '');
+      $phone   = trim($_POST['phone'] ?? '');
       $company = trim($_POST['company'] ?? '');
       $service = trim($_POST['service'] ?? '');
       $message = trim($_POST['message'] ?? '');
+      $formTs  = trim($_POST['rt_form_ts'] ?? '');
 
-      if (empty($name) || empty($email) || empty($message)) {
+      if (rt_has_honeypot_trip($_POST)) {
+          // Silently discard bot trap triggers without saving or notifying
+          $submissionSuccess = true;
+      } elseif (!rt_verify_form_timing($formTs, 'work_with_us', 2, 86400)) {
+          $submissionError = "Your form session expired or was submitted too quickly. Please wait a couple of seconds and submit again.";
+      } elseif (!rt_check_ip_rate_limit('work_with_us', 8, 3600)) {
+          $submissionError = "Too many inquiry attempts from your network. Please wait a little while or reach us on WhatsApp.";
+      } elseif (empty($name) || empty($email) || empty($message)) {
           $submissionError = "Please fill out all required fields (Name, Email, Message).";
       } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
           $submissionError = "Please enter a valid email address.";
+      } elseif (($spamErr = rt_is_spam_payload([
+          'name' => $name,
+          'email' => $email,
+          'phone' => $phone,
+          'company' => $company,
+          'service' => $service,
+          'message' => $message
+      ])) !== null) {
+          $submissionError = $spamErr;
       } else {
           try {
               $pdo = get_db();
@@ -709,6 +728,7 @@
         <?php endif; ?>
 
         <form method="POST" action="work-with-us.php" id="inquiry-form">
+          <?php echo rt_form_shield_fields('work_with_us'); ?>
           <div class="form-grid">
             <div class="form-row">
               <div>

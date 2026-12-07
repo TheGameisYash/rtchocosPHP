@@ -370,6 +370,7 @@ function submitBlogComment() {
   note.textContent = 'Posting comment...';
   note.style.color = 'var(--text-light)';
 
+  const commentContainer = document.querySelector('.blog-comments');
   fetch(getCorrectedPath('api/comments.php'), {
     method: 'POST',
     headers: {
@@ -378,13 +379,18 @@ function submitBlogComment() {
     body: JSON.stringify({
       slug: currentBlogArticleId,
       name: name,
-      comment: text
+      comment: text,
+      nickname: (commentContainer && commentContainer.querySelector('input[name="nickname"]') || {}).value || '',
+      website_url_hp: (commentContainer && commentContainer.querySelector('input[name="website_url_hp"]') || {}).value || '',
+      rt_form_ts: (commentContainer && commentContainer.querySelector('input[name="rt_form_ts"]') || {}).value || ''
     })
   })
     .then(res => {
       return res.json().then(data => {
         if (!res.ok) {
-          throw new Error(data.error || 'Server error posting comment.');
+          const err = new Error(data.error || 'Server error posting comment.');
+          err.isApiValidation = (res.status >= 400 && res.status < 500);
+          throw err;
         }
         return data;
       });
@@ -397,6 +403,11 @@ function submitBlogComment() {
       renderBlogComments();
     })
     .catch(err => {
+      if (err && err.isApiValidation) {
+        note.textContent = err.message;
+        note.style.color = '#ff5252';
+        return;
+      }
       // Fallback: save to LocalStorage if DB fails
       console.warn("API comment submission failed. Reverting to LocalStorage:", err.message);
       const comments = getBlogComments(currentBlogArticleId);
@@ -522,13 +533,22 @@ function initInteractiveForms() {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ email: email })
+        body: JSON.stringify({
+          email: email,
+          nickname: (form.querySelector('input[name="nickname"]') || {}).value || '',
+          website_url_hp: (form.querySelector('input[name="website_url_hp"]') || {}).value || '',
+          rt_form_ts: (form.querySelector('input[name="rt_form_ts"]') || {}).value || ''
+        })
       })
         .then(response => {
-          if (!response.ok) {
-            throw new Error('Server returned an error.');
-          }
-          return response.json();
+          return response.json().then(data => {
+            if (!response.ok) {
+              const err = new Error(data.message || 'Server returned an error.');
+              err.isApiValidation = (response.status >= 400 && response.status < 500);
+              throw err;
+            }
+            return data;
+          });
         })
         .then(data => {
           if (button) button.classList.remove("loading");
@@ -552,6 +572,13 @@ function initInteractiveForms() {
           }
         })
         .catch(error => {
+          if (error && error.isApiValidation) {
+            if (button) button.classList.remove("loading");
+            feedback.style.display = "block";
+            feedback.style.color = "#ff5252";
+            feedback.textContent = error.message;
+            return;
+          }
           // Fallback for static environments
           setTimeout(() => {
             if (button) button.classList.remove("loading");
@@ -646,14 +673,21 @@ function initInteractiveForms() {
           email: email,
           phone: phone,
           subject: subject,
-          message: message
+          message: message,
+          nickname: (contactForm.querySelector('input[name="nickname"]') || {}).value || '',
+          website_url_hp: (contactForm.querySelector('input[name="website_url_hp"]') || {}).value || '',
+          rt_form_ts: (contactForm.querySelector('input[name="rt_form_ts"]') || {}).value || ''
         })
       })
         .then(response => {
-          if (!response.ok) {
-            throw new Error('Server returned an error.');
-          }
-          return response.json();
+          return response.json().then(data => {
+            if (!response.ok) {
+              const err = new Error(data.message || 'Server returned an error.');
+              err.isApiValidation = (response.status >= 400 && response.status < 500);
+              throw err;
+            }
+            return data;
+          });
         })
         .then(data => {
           if (submitBtn) {
@@ -668,6 +702,17 @@ function initInteractiveForms() {
           feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         })
         .catch(error => {
+          if (error && error.isApiValidation) {
+            if (submitBtn) {
+              submitBtn.classList.remove("loading");
+              submitBtn.disabled = false;
+            }
+            feedback.style.display = "block";
+            feedback.className = "form-feedback error";
+            feedback.textContent = error.message;
+            feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+          }
           // Fallback for static environments
           setTimeout(() => {
             if (submitBtn) {

@@ -8,6 +8,7 @@ header('Pragma: no-cache');
 $rootDir = dirname(__DIR__);
 require_once $rootDir . '/includes/core/db.php';
 require_once $rootDir . '/includes/storage/blog-cache.php';
+require_once $rootDir . '/includes/security/form_shield.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -61,8 +62,33 @@ if ($method === 'POST') {
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
-    // 1. Rate Limiting check (max 3 comments per 1 minute)
-    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+
+    // Read input parameters
+    $input = json_decode(file_get_contents('php://input'), true);
+    if (!is_array($input)) {
+        $input = [];
+    }
+    $payload = array_merge($_POST, $input);
+
+    if (rt_has_honeypot_trip($payload)) {
+        echo json_encode(['success' => true, 'message' => 'Comment posted successfully.']);
+        exit;
+    }
+
+    $formTs = trim((string)($payload['rt_form_ts'] ?? ''));
+    if (!rt_verify_form_timing($formTs, 'comments', 2, 86400)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Comment session expired or submitted too quickly. Please refresh and try again.']);
+        exit;
+    }
+
+    // 1. IP + Session rate limiting
+    if (!rt_check_ip_rate_limit('comments', 5, 300)) {
+        http_response_code(429);
+        echo json_encode(['error' => 'Too many comments. Please wait a few minutes before posting again.']);
+        exit;
+    }
+
     $now = time();
     if (!isset($_SESSION['last_comment_times'])) {
         $_SESSION['last_comment_times'] = [];
@@ -79,16 +105,20 @@ if ($method === 'POST') {
         exit;
     }
     
-    // Read input parameters
-    $input = json_decode(file_get_contents('php://input'), true);
-    $slug = trim($input['slug'] ?? '');
-    $name = trim($input['name'] ?? '');
-    $comment = trim($input['comment'] ?? '');
+    $slug = trim((string)($payload['slug'] ?? ''));
+    $name = trim((string)($payload['name'] ?? ''));
+    $comment = trim((string)($payload['comment'] ?? ''));
     
     // Validate parameters
     if (empty($slug) || empty($name) || empty($comment)) {
         http_response_code(400);
         echo json_encode(['error' => 'All fields (name, comment, article slug) are required.']);
+        exit;
+    }
+
+    if (($spamErr = rt_is_spam_payload(['name' => $name, 'comment' => $comment])) !== null) {
+        http_response_code(400);
+        echo json_encode(['error' => $spamErr]);
         exit;
     }
     

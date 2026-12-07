@@ -9,6 +9,7 @@ header('Pragma: no-cache');
 
 $rootDir = dirname(__DIR__);
 require_once $rootDir . '/includes/core/env_loader.php';
+require_once $rootDir . '/includes/security/form_shield.php';
 
 // Prevent direct access via GET
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -23,18 +24,32 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Read JSON input or fallback to POST variables
 $input = json_decode(file_get_contents('php://input'), true);
-
-// Honeypot check
-$honeypot = isset($input['nickname']) ? trim($input['nickname']) : '';
-if (empty($honeypot)) {
-    $honeypot = isset($_POST['nickname']) ? trim($_POST['nickname']) : '';
+if (!is_array($input)) {
+    $input = [];
 }
-if (!empty($honeypot)) {
+$payload = array_merge($_POST, $input);
+
+// Honeypot check (nickname / website_url_hp)
+if (rt_has_honeypot_trip($payload)) {
     echo json_encode(["status" => "success", "message" => "Your message has been sent successfully. We'll be in touch soon!"]);
     exit;
 }
 
-// Session-based rate limiting (max 5 per hour)
+// Signed form timing verification
+$formTs = trim((string)($payload['rt_form_ts'] ?? ''));
+if (!rt_verify_form_timing($formTs, 'contact', 2, 86400)) {
+    http_response_code(400);
+    echo json_encode(["status" => "error", "message" => "Form session expired or submitted too quickly. Please refresh the page and try again."]);
+    exit;
+}
+
+// IP-based + session-based rate limiting
+if (!rt_check_ip_rate_limit('contact', 8, 3600)) {
+    http_response_code(429);
+    echo json_encode(["status" => "error", "message" => "Too many message attempts. Please try again in an hour."]);
+    exit;
+}
+
 $now = time();
 if (!isset($_SESSION['last_contact_times'])) {
     $_SESSION['last_contact_times'] = [];
@@ -49,19 +64,11 @@ if (count($_SESSION['last_contact_times']) >= 5) {
 }
 $_SESSION['last_contact_times'][] = $now;
 
-$name    = isset($input['name'])    ? trim($input['name'])    : '';
-$email   = isset($input['email'])   ? trim($input['email'])   : '';
-$phone   = isset($input['phone'])   ? trim($input['phone'])   : '';
-$subject = isset($input['subject']) ? trim($input['subject']) : '';
-$message = isset($input['message']) ? trim($input['message']) : '';
-
-if (empty($name) && empty($email)) {
-    $name    = isset($_POST['name'])    ? trim($_POST['name'])    : '';
-    $email   = isset($_POST['email'])   ? trim($_POST['email'])   : '';
-    $phone   = isset($_POST['phone'])   ? trim($_POST['phone'])   : '';
-    $subject = isset($_POST['subject']) ? trim($_POST['subject']) : '';
-    $message = isset($_POST['message']) ? trim($_POST['message']) : '';
-}
+$name    = trim((string)($payload['name'] ?? ''));
+$email   = trim((string)($payload['email'] ?? ''));
+$phone   = trim((string)($payload['phone'] ?? ''));
+$subject = trim((string)($payload['subject'] ?? ''));
+$message = trim((string)($payload['message'] ?? ''));
 
 // Validate inputs
 if (empty($name) || empty($email) || empty($subject) || empty($message)) {
@@ -73,6 +80,18 @@ if (empty($name) || empty($email) || empty($subject) || empty($message)) {
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400);
     echo json_encode(["status" => "error", "message" => "Please enter a valid email address."]);
+    exit;
+}
+
+if (($spamErr = rt_is_spam_payload([
+    'name' => $name,
+    'email' => $email,
+    'phone' => $phone,
+    'subject' => $subject,
+    'message' => $message
+])) !== null) {
+    http_response_code(400);
+    echo json_encode(["status" => "error", "message" => $spamErr]);
     exit;
 }
 

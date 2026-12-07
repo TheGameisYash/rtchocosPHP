@@ -832,7 +832,7 @@
 
     <form id="shopEnquiryForm" onsubmit="submitShopEnquiry(event)">
       <input type="hidden" name="subject" id="modalSubject" value="Shop Product Requirement">
-      <input type="text" name="nickname" style="display:none;" tabindex="-1" autocomplete="off">
+      <?php require_once __DIR__ . '/includes/security/form_shield.php'; echo rt_form_shield_fields('contact'); ?>
 
       <div class="modal-form-grid">
         <div>
@@ -1119,7 +1119,9 @@
       email: formData.get('email'),
       subject: formData.get('subject') + ' [' + formData.get('product_interest') + ']',
       message: 'Product Interest: ' + formData.get('product_interest') + '\n\n' + formData.get('message'),
-      nickname: formData.get('nickname')
+      nickname: formData.get('nickname'),
+      website_url_hp: formData.get('website_url_hp') || '',
+      rt_form_ts: formData.get('rt_form_ts') || ''
     };
 
     try {

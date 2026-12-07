@@ -1,4 +1,5 @@
 <div class="blog-comments" style="max-width:720px; margin: 0 auto;">
+  <?php require_once dirname(__DIR__) . '/security/form_shield.php'; echo rt_form_shield_fields('comments'); ?>
   <div class="section-label">Comments</div>
   <h3>Leave a comment</h3>
   <p class="blog-comments-intro">Share your thoughts, questions, or experience with this chocolate science topic.</p>

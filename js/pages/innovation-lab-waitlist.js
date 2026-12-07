@@ -22,7 +22,10 @@
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
               email: email,
-              source: 'Innovation Lab Waitlist'
+              source: 'Innovation Lab Waitlist',
+              nickname: (form.querySelector('input[name="nickname"]') || {}).value || '',
+              website_url_hp: (form.querySelector('input[name="website_url_hp"]') || {}).value || '',
+              rt_form_ts: (form.querySelector('input[name="rt_form_ts"]') || {}).value || ''
             })
           })
           .then(res => res.json())

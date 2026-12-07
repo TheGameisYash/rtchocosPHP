@@ -9,6 +9,7 @@ header('Pragma: no-cache');
 
 $rootDir = dirname(__DIR__);
 require_once $rootDir . '/includes/core/env_loader.php';
+require_once $rootDir . '/includes/security/form_shield.php';
 
 // Prevent direct access via GET
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -23,23 +24,37 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Read JSON input or fallback to POST variables
 $input = json_decode(file_get_contents('php://input'), true);
+if (!is_array($input)) {
+    $input = [];
+}
+$payload = array_merge($_POST, $input);
 
-$source = !empty($input['source']) ? trim($input['source']) : (!empty($_POST['source']) ? trim($_POST['source']) : 'Website Footer Newsletter');
-$workshopTitle = !empty($input['workshop_title']) ? trim($input['workshop_title']) : (!empty($_POST['workshop_title']) ? trim($_POST['workshop_title']) : '');
-$workshopIdInput = (int)($input['workshop_id'] ?? $_POST['workshop_id'] ?? 0);
+$source = !empty($payload['source']) ? trim((string)$payload['source']) : 'Website Footer Newsletter';
+$workshopTitle = !empty($payload['workshop_title']) ? trim((string)$payload['workshop_title']) : '';
+$workshopIdInput = (int)($payload['workshop_id'] ?? 0);
 
 // Honeypot check
-$honeypot = isset($input['nickname']) ? trim($input['nickname']) : '';
-if (empty($honeypot)) {
-    $honeypot = isset($_POST['nickname']) ? trim($_POST['nickname']) : '';
-}
-if (!empty($honeypot)) {
+if (rt_has_honeypot_trip($payload)) {
     // Silent discard/fail to fool bots
     echo json_encode(["status" => "success", "message" => "Thank you for subscribing! Your email has been registered."]);
     exit;
 }
 
-// Session-based rate limiting (max 5 per hour)
+// Signed timing verification
+$formTs = trim((string)($payload['rt_form_ts'] ?? ''));
+if (!rt_verify_form_timing($formTs, 'subscribe', 1, 86400)) {
+    http_response_code(400);
+    echo json_encode(["status" => "error", "message" => "Session expired or submitted too quickly. Please refresh the page and try again."]);
+    exit;
+}
+
+// IP-based + session-based rate limiting
+if (!rt_check_ip_rate_limit('subscribe', 10, 3600)) {
+    http_response_code(429);
+    echo json_encode(["status" => "error", "message" => "Too many subscription attempts. Please try again in an hour."]);
+    exit;
+}
+
 $now = time();
 if (!isset($_SESSION['last_sub_times'])) {
     $_SESSION['last_sub_times'] = [];
@@ -53,15 +68,17 @@ if (count($_SESSION['last_sub_times']) >= 5) {
     exit;
 }
 $_SESSION['last_sub_times'][] = $now;
-$email = isset($input['email']) ? trim($input['email']) : '';
-
-if (empty($email)) {
-    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-}
+$email = trim((string)($payload['email'] ?? ''));
 
 if (empty($email)) {
     http_response_code(400);
     echo json_encode(["status" => "error", "message" => "Email address is required."]);
+    exit;
+}
+
+if (($spamErr = rt_is_spam_payload(['email' => $email])) !== null) {
+    http_response_code(400);
+    echo json_encode(["status" => "error", "message" => $spamErr]);
     exit;
 }
 

@@ -55,6 +55,7 @@ if ($labAccess['is_coming_soon']) {
           </div>
 
           <form id="labWaitlistForm" class="lab-cs-form" method="POST" action="api/subscribe.php">
+            <?php require_once __DIR__ . '/includes/security/form_shield.php'; echo rt_form_shield_fields('subscribe'); ?>
             <input type="email" name="email" id="waitlistEmail" placeholder="Enter your email address..." required class="lab-cs-input" autocomplete="email" />
             <input type="hidden" name="source" value="Innovation Lab Waitlist" />
             <button type="submit" id="waitlistBtn" class="lab-cs-btn">
