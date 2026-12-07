@@ -62,10 +62,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('#^/([a-zA-Z0-9_\-]+)\.ph
     }
 }
 
-// Redirect trailing slash on clean section URLs (e.g. /blog/ -> /blog)
-if (preg_match('#^/(blog|shop|about|workshops|chocopedia|gallery|contact|innovation-lab|work-with-us)/+$#', $uri, $m)) {
+// Redirect trailing slash on clean single-segment URLs & aliases (e.g. /blog/, /products/, /academy/ -> /blog, /products, /academy)
+if (preg_match('#^/(blog|shop|about|workshops|chocopedia|gallery|contact|innovation-lab|work-with-us|faq|indian-chocolate-brands|products|all-products|academy|classes|masterclasses|journal|the-cacao-journal|cacao-journal|recipes|formulations|work-with-me|consulting|lab|innovation|maintenance)/+$#', $uri, $m)) {
     $qs = !empty($_SERVER['QUERY_STRING']) ? ('?' . $_SERVER['QUERY_STRING']) : '';
     header('Location: /' . $m[1] . $qs, true, 301);
+    return true;
+}
+
+// Redirect trailing slash on clean detail URLs (e.g. /blog/slug/ -> /blog/slug)
+if (preg_match('#^/(blog|shop|product|experiment|lab|failed-batch|case-study|ingredient)/([^/]+)/+$#', $uri, $m)) {
+    $qs = !empty($_SERVER['QUERY_STRING']) ? ('?' . $_SERVER['QUERY_STRING']) : '';
+    header('Location: /' . $m[1] . '/' . $m[2] . $qs, true, 301);
     return true;
 }
 
@@ -152,7 +159,7 @@ if (preg_match('#^/ingredient/([^/]+)/?$#', $uri, $m)) {
 }
 
 // Serve static files requested from subpaths like /shop/style.css, /product/style.css, /blog/style.css, /experiment/assets/..., /failed-batch/css/...
-if (preg_match('#^/(?:shop|product|blog|experiment|lab|failed-batch|ingredient)/((?:style\.css|favicon\.[a-z]+|(?:css|js|assets|data)/.+))$#', $uri, $m)) {
+if (preg_match('#^/(?:shop|product|blog|experiment|lab|failed-batch|case-study|ingredient)/((?:style\.css|favicon\.[a-z]+|(?:css|js|assets|data)/.+))$#', $uri, $m)) {
     $realStaticPath = __DIR__ . '/' . $m[1];
     if (file_exists($realStaticPath)) {
         $mimeTypes = [

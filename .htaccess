@@ -82,6 +82,13 @@ DirectoryIndex index.php index.html
     RewriteCond %{REQUEST_URI} !(^/api_|send_contact|subscribe|blog_image|product_image|test_blog|db_setup|router) [NC]
     RewriteRule ^([a-zA-Z0-9_\-]+)\.php$ /$1 [R=301,L]
 
+    # Canonical: Strip trailing slash from clean top-level URLs, aliases, and detail URLs BEFORE alias rewrites
+    RewriteCond %{REQUEST_METHOD} =GET
+    RewriteRule ^(blog|shop|about|workshops|chocopedia|gallery|contact|innovation-lab|work-with-us|faq|indian-chocolate-brands|products|all-products|academy|classes|masterclasses|journal|the-cacao-journal|cacao-journal|recipes|formulations|work-with-me|consulting|lab|innovation|maintenance)/+$ /$1 [R=301,L]
+
+    RewriteCond %{REQUEST_METHOD} =GET
+    RewriteRule ^(blog|shop|product|experiment|lab|failed-batch|case-study|ingredient)/([^/]+)/+$ /$1/$2 [R=301,L]
+
     # ------------------------------------------------------------------
     # | 2. Semantic URL Aliases (Missing URLs)                          |
     # ------------------------------------------------------------------
@@ -121,15 +128,8 @@ DirectoryIndex index.php index.html
     RewriteRule ^product_image\.php$ /api/media/product-image.php [L,QSA]
 
     # ------------------------------------------------------------------
-    # | 3. Clean URL Trailing-Slash Normalization & Article Routing       |
+    # | 3. Clean URL Article & Detail Routing                           |
     # ------------------------------------------------------------------
-    # Canonical: Strip trailing slash from clean top-level and detail URLs
-    RewriteCond %{REQUEST_METHOD} =GET
-    RewriteRule ^(blog|shop|about|workshops|chocopedia|gallery|contact|innovation-lab|work-with-us|faq|corporate-gifting|indian-chocolate-brands)/+$ /$1 [R=301,L]
-
-    RewriteCond %{REQUEST_METHOD} =GET
-    RewriteRule ^(blog|shop|product|experiment|failed-batch|ingredient)/([^/]+)/+$ /$1/$2 [R=301,L]
-
     # Handle /blog requests
     RewriteRule ^blog/?$ /blog.php [L]
 
