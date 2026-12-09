@@ -213,12 +213,14 @@
 #page-home #hero h1 em {
   font-style: italic;
   font-weight: 700;
-  background: linear-gradient(135deg, #1b4d2e 0%, #a27b22 50%, #1b4d2e 100%);
+  background: linear-gradient(135deg, #144226 0%, #24613b 50%, #144226 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
+  color: #16482a;
   animation: gold-text-sheen 6s ease-in-out infinite;
-  display: inline-block;
+  display: inline;
   padding-right: 4px;
 }
 
@@ -2725,10 +2727,10 @@
 @media screen and (min-width: 901px) {
   #page-home #hero,
   #hero {
-    height: 100vh !important;
-    min-height: calc(100vh - 40px) !important;
-    max-height: 100vh !important;
-    padding: clamp(60px, 7vh, 88px) clamp(28px, 3.8vw, 56px) clamp(16px, 2.2vh, 26px) !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    max-height: none !important;
+    padding: clamp(106px, 12.5vh, 132px) clamp(28px, 4vw, 60px) clamp(22px, 3vh, 34px) !important;
     box-sizing: border-box !important;
     align-items: center !important;
     display: flex !important;
@@ -2738,9 +2740,9 @@
 
   #hero .split-hero-container {
     display: grid !important;
-    grid-template-columns: minmax(460px, 565px) 1fr !important;
-    gap: clamp(24px, 3.2vw, 52px) !important;
-    max-width: 1440px !important;
+    grid-template-columns: minmax(430px, 540px) 1fr !important;
+    gap: clamp(24px, 3vw, 48px) !important;
+    max-width: 1400px !important;
     margin: 0 auto !important;
     width: 100% !important;
     align-items: center !important;
@@ -2750,38 +2752,38 @@
   }
 
   #hero .split-hero-content {
-    max-width: 555px !important;
+    max-width: 540px !important;
     width: 100% !important;
     align-items: flex-start !important;
     text-align: left !important;
   }
 
   #hero .hero-tag {
-    font-size: 11.5px !important;
+    font-size: clamp(10px, 0.78vw, 11.5px) !important;
     padding: 6px 15px !important;
-    margin-bottom: 9px !important;
+    margin-bottom: 12px !important;
     letter-spacing: 1.2px !important;
   }
 
   #page-home #hero h1,
   #hero h1 {
-    font-size: clamp(30px, 2.55vw, 42px) !important;
-    line-height: 1.12 !important;
-    margin-bottom: 11px !important;
+    font-size: clamp(27px, 2.25vw, 39px) !important;
+    line-height: 1.14 !important;
+    margin-bottom: 12px !important;
     letter-spacing: -0.015em !important;
   }
 
   #hero .split-hero-content p {
-    font-size: clamp(13.5px, 1.02vw, 15px) !important;
+    font-size: clamp(13px, 0.98vw, 14.8px) !important;
     line-height: 1.58 !important;
-    margin-bottom: 14px !important;
-    max-width: 480px !important;
+    margin-bottom: 18px !important;
+    max-width: 495px !important;
     color: #46352b !important;
   }
 
   #hero .hero-btns {
     gap: 12px !important;
-    margin-bottom: 14px !important;
+    margin-bottom: 0 !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
@@ -2789,11 +2791,11 @@
 
   #hero .btn-hero-primary,
   #hero .btn-hero-outline {
-    height: clamp(38px, 4.3vh, 44px) !important;
+    height: clamp(38px, 4.4vh, 43px) !important;
     padding: 8px 20px !important;
-    font-size: 12.5px !important;
+    font-size: clamp(11.5px, 0.85vw, 12.5px) !important;
     border-radius: 28px !important;
-    letter-spacing: 0.3px !important;
+    letter-spacing: 0.35px !important;
     white-space: nowrap !important;
   }
 
@@ -2804,12 +2806,12 @@
 
   #hero .hero-video-bg {
     position: absolute !important;
-    top: 50% !important;
+    top: calc(50% + 44px) !important;
     transform: translateY(-50%) !important;
-    right: clamp(-36px, -2vw, 0px) !important;
-    width: auto !important;
-    height: clamp(440px, 78vh, 680px) !important;
-    max-height: 680px !important;
+    right: clamp(-12px, 0.4vw, 24px) !important;
+    width: min(50vw, calc((100vh - 150px) * 1.5208), 960px) !important;
+    height: auto !important;
+    max-height: none !important;
     max-width: none !important;
     aspect-ratio: 1168 / 768 !important;
     object-fit: contain !important;
@@ -2817,11 +2819,11 @@
     pointer-events: none !important;
     z-index: 1 !important;
     -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.05) 2%, rgba(0, 0, 0, 0.7) 7%, black 12%, black 86.5%, transparent 92%),
+      linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.08) 3%, rgba(0, 0, 0, 0.75) 8%, black 13%, black 86.5%, transparent 92%),
       linear-gradient(to bottom, transparent 0%, black 2.5%, black 95%, transparent 100%) !important;
     -webkit-mask-composite: source-in !important;
     mask-image:
-      linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.05) 2%, rgba(0, 0, 0, 0.7) 7%, black 12%, black 86.5%, transparent 92%),
+      linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.08) 3%, rgba(0, 0, 0, 0.75) 8%, black 13%, black 86.5%, transparent 92%),
       linear-gradient(to bottom, transparent 0%, black 2.5%, black 95%, transparent 100%) !important;
     mask-composite: intersect !important;
   }
@@ -2829,10 +2831,10 @@
   /* Refined Hero Ingredient Spotlight Card for Desktop */
   #hero .hero-ingredient-spotlight-card,
   #page-home .hero-ingredient-spotlight-card {
-    max-width: 490px !important;
+    max-width: 495px !important;
     width: 100% !important;
-    padding: clamp(10px, 1.5vh, 16px) clamp(16px, 1.6vw, 22px) clamp(9px, 1.3vh, 13px) !important;
-    margin-top: clamp(46px, 6.2vh, 76px) !important;
+    padding: clamp(11px, 1.5vh, 16px) clamp(16px, 1.5vw, 22px) clamp(10px, 1.3vh, 14px) !important;
+    margin-top: clamp(16px, 2.4vh, 26px) !important;
     border-radius: 16px !important;
   }
 
@@ -2846,13 +2848,13 @@
   }
 
   #hero .spotlight-title {
-    font-size: clamp(14px, 1.15vw, 16.5px) !important;
+    font-size: clamp(14px, 1.12vw, 16.5px) !important;
     margin-bottom: 3px !important;
     line-height: 1.2 !important;
   }
 
   #hero .spotlight-desc {
-    font-size: clamp(11.5px, 0.92vw, 12.8px) !important;
+    font-size: clamp(11.5px, 0.9vw, 12.8px) !important;
     line-height: 1.45 !important;
     margin-bottom: 6px !important;
     display: -webkit-box !important;
@@ -2880,26 +2882,26 @@
   }
 }
 
-/* Compact Vertical Viewports (Usable Height <= 700px, e.g. Small Laptops or Zoomed Windows) */
-@media screen and (min-width: 901px) and (max-height: 700px) {
+/* Compact Vertical Viewports (Usable Height <= 720px, e.g. 1366x768 or 125% Laptop Windows) */
+@media screen and (min-width: 901px) and (max-height: 720px) {
   #page-home #hero,
   #hero {
-    padding: 56px 32px 12px !important;
+    padding: 102px clamp(24px, 3vw, 48px) 16px !important;
+  }
+
+  #hero .hero-tag {
+    margin-bottom: 8px !important;
   }
 
   #hero .split-hero-content h1 {
-    font-size: clamp(26px, 2.4vw, 34px) !important;
+    font-size: clamp(26px, 2.15vw, 34px) !important;
     margin-bottom: 8px !important;
   }
 
   #hero .split-hero-content p {
-    font-size: 12.5px !important;
-    line-height: 1.45 !important;
-    margin-bottom: 10px !important;
-  }
-
-  #hero .hero-btns {
-    margin-bottom: 10px !important;
+    font-size: 12.8px !important;
+    line-height: 1.48 !important;
+    margin-bottom: 12px !important;
   }
 
   #hero .btn-hero-primary,
@@ -2911,12 +2913,8 @@
 
   #hero .hero-ingredient-spotlight-card,
   #page-home .hero-ingredient-spotlight-card {
-    padding: 8px 14px 7px !important;
-    margin-top: 18px !important;
-  }
-
-  #hero .hero-video-bg {
-    height: clamp(420px, 78vh, 540px) !important;
+    padding: 9px 15px 8px !important;
+    margin-top: 14px !important;
   }
 }
 
