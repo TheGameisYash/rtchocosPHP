@@ -91,18 +91,26 @@
     <div class="deco-radial"></div>
     <div class="split-hero-container">
       <div class="split-hero-content">
-        <span class="hero-tag fade-up">✨ Premier Chocolate Academy &amp; Lab</span>
-        <h1 class="fade-up-d1">Unlocking Cacao's <em>Science &amp; Art</em></h1>
-        <p class="fade-up-d2">An independent Indian chocolate learning academy covering bean-to-bar craftsmanship, cacao formulation science, and professional masterclasses.</p>
+        <span class="hero-tag fade-up">✨ India’s First Chocolate Blog &amp; Learning Platform</span>
+        <h1 class="fade-up-d1">Rethinking Chocolate<br>Through <em>Science &amp; Innovation.</em></h1>
+        <p class="fade-up-d2">An independent platform for deeper chocolate exploration — covering ingredient functionality, bean-to-bar formulation, product development, and emerging industry trends.</p>
         <div class="hero-btns fade-up-d3">
-          <a href="workshops" class="btn-hero-primary">
-            <span>Start Learning</span>
+          <a href="blog" class="btn-hero-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>Read The Journal</span>
             <span class="btn-arrow">→</span>
           </a>
-          <button onclick="toggleAiDrawer()" class="btn-hero-outline">
-            <span class="btn-ai-sparkle">✨</span>
-            <span>Ask CocoaGenius AI</span>
-          </button>
+          <a href="work-with-us" class="btn-hero-outline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 2v5.5L4.4 17.6A2 2 0 0 0 6.1 20h11.8a2 2 0 0 0 1.7-2.4L14 7.5V2"/>
+              <line x1="8.5" y1="2" x2="15.5" y2="2"/>
+              <line x1="7" y1="14.5" x2="17" y2="14.5"/>
+            </svg>
+            <span>R&amp;D &amp; Collaborations</span>
+          </a>
         </div>
 
         <!-- Ingredient Spotlight Feature Card (Precision Formulation Intelligence) -->

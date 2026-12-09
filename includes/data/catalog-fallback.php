@@ -289,7 +289,7 @@ function rt_get_curated_product_fallback(): array {
       ],
       'customized-chocolate-inclusion-bar' => [
           'id' => 17,
-          'name' => 'Customized Chocolate Inclusion Bar',
+          'name' => 'Bespoke Branded Hampers',
           'slug' => 'customized-chocolate-inclusion-bar',
           'category' => 'Chocolates',
           'short_description' => 'Bespoke single-origin craft chocolate bars tailored with premium nuts, spices, and custom corporate sleeves.',

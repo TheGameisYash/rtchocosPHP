@@ -1,5 +1,5 @@
 <?php
-  $pageTitle = "About Aarti Saluja Sahni — Chocolate Maker, Recipe Developer & Educator | RT Chocos";
+  $pageTitle = "Meet the Founder — Aarti Saluja Sahni | Chocolate Maker, Recipe Developer & Educator | RT Chocos";
   $pageDescription = "Meet Aarti Saluja Sahni, founder of RT Chocos. 13+ years of bean-to-bar chocolate making, food science formulation, NPD, and cacao education in Mumbai, India.";
   $pathPrefix = "";
   $canonicalUrl = "https://www.rtchocos.com/about.php";
@@ -7,7 +7,7 @@
   
   $breadcrumbs = [
       ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
-      ['name' => 'About Me', 'item' => $canonicalUrl]
+      ['name' => 'Meet the Founder', 'item' => $canonicalUrl]
   ];
   include $pathPrefix . 'includes/templates/header.php';
 ?>
@@ -20,7 +20,7 @@
       <img src="assets/about_banner.png" alt="Botanical eucalyptus and cacao pod banner layout" />
     </div>
     <div class="page-hero-content">
-      <h1 class="fade-up">About Me</h1>
+      <h1 class="fade-up">Meet the Founder</h1>
       <p class="fade-up-d1">13+ years in bean-to-bar cacao craft, recipe development &amp; education.</p>
     </div>
   </div>
@@ -30,7 +30,7 @@
       
       <!-- Main Story Column -->
       <div class="about-story-col">
-        <div class="section-label about-section-label">About Me</div>
+        <div class="section-label about-section-label">Meet the Founder</div>
         <h2 class="about-title">
           I Never Planned to Fall<br>in Love with Chocolate.
         </h2>
@@ -132,32 +132,42 @@
         <div class="about-profile-card">
           <div class="about-profile-img-wrap">
             <img src="assets/myphoto.jpg" alt="Portrait of Aarti Saluja Sahni, founder of RT Chocos">
-            <span class="about-profile-badge">Founder &amp; Cacao Consultant</span>
+            <span class="about-profile-badge">Founder, RT Chocos</span>
           </div>
           <div class="about-profile-body">
             <h3 class="about-profile-name">Aarti Saluja Sahni</h3>
-            <div class="about-profile-role">Chocolate Maker &bull; Educator</div>
+            <div class="about-profile-role">Chocolate R&amp;D &bull; Educator &bull; Founder</div>
             
             <ul class="about-facts-list">
               <li class="about-fact-item">
-                <span class="about-fact-icon">🎓</span>
-                <span>Banasthali University — MBA in Finance</span>
+                <span class="about-fact-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C7.5 5 5 9.2 5 13.5 5 17.8 8.1 21 12 22c3.9-1 7-4.2 7-8.5C19 9.2 16.5 5 12 2z"/><path d="M12 2v20"/><path d="M9 8.5c1.8 1.2 4.2 1.2 6 0"/><path d="M8.5 14c2.1 1.3 4.9 1.3 7 0"/></svg>
+                </span>
+                <span>13+ Years in Artisan &amp; Bean-to-Bar Craft</span>
               </li>
               <li class="about-fact-item">
-                <span class="about-fact-icon">🍫</span>
-                <span>13+ Years Artisan &amp; Bean-to-Bar Craft</span>
+                <span class="about-fact-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+                </span>
+                <span>Founder, India’s First Chocolate Blog</span>
               </li>
               <li class="about-fact-item">
-                <span class="about-fact-icon">🏭</span>
+                <span class="about-fact-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg>
+                </span>
+                <span>Bean-to-Bar R&amp;D &amp; Clean-Label Formulation</span>
+              </li>
+              <li class="about-fact-item">
+                <span class="about-fact-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+                </span>
                 <span>Former NPD &amp; Production Head (Mumbai)</span>
               </li>
               <li class="about-fact-item">
-                <span class="about-fact-icon">🌿</span>
-                <span>Farm-to-Bar Sourcing &amp; Formulation</span>
-              </li>
-              <li class="about-fact-item">
-                <span class="about-fact-icon">🌐</span>
-                <span>Chocolate Educator and Blogger</span>
+                <span class="about-fact-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+                </span>
+                <span>MBA in Finance — Banasthali University</span>
               </li>
             </ul>
 
