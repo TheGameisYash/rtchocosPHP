@@ -2,17 +2,62 @@
   if (session_status() === PHP_SESSION_NONE) {
       session_start();
   }
-  $pageTitle = "Artisanal Chocolates, Gourmet Spreads & Corporate Gifting | RT Chocos India";
-  $pageDescription = "Explore handcrafted bean-to-bar chocolates, roasted nut spreads, dates powder, and bespoke corporate gifting solutions by RT Chocos — India's premier chocolate academy.";
-  $pageKeywords = "gourmet chocolate India, bean to bar chocolate online, almond halwa spread, cashew coconut spread, corporate chocolate gifting, private label chocolates India, RT Chocos";
+  $pageTitle = "Corporate Gifting & Artisanal Bean-to-Bar Chocolates India | RT Chocos";
+  $pageDescription = "Bespoke corporate gifting chocolates, custom branded hampers, bulk B2B & private label orders, and artisanal bean-to-bar chocolates across India by RT Chocos.";
+  $pageKeywords = "corporate gifting, corporate gifting chocolates India, corporate chocolate gifting, custom corporate chocolate hampers, bulk chocolate orders India, private label chocolates India, gourmet chocolate India, bean to bar chocolate online, almond halwa spread, cashew coconut spread, RT Chocos";
   $pathPrefix = "";
 
-  $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http";
-  $canonicalUrl = $protocol . "://" . ($_SERVER['HTTP_HOST'] ?? 'www.rtchocos.com') . "/shop";
+  $canonicalUrl = "https://www.rtchocos.com/shop";
 
   $breadcrumbs = [
       ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
-      ['name' => 'Products', 'item' => $canonicalUrl]
+      ['name' => 'Products & Corporate Gifting', 'item' => $canonicalUrl]
+  ];
+
+  $pageSchema = [
+      [
+          "@type" => "Service",
+          "@id" => "https://www.rtchocos.com/shop#corporate-gifting",
+          "name" => "Corporate Gifting & Custom Branded Chocolate Hampers",
+          "url" => $canonicalUrl,
+          "serviceType" => "Corporate Gifting",
+          "description" => "Bespoke corporate chocolate gifting, custom branded hampers, bulk B2B chocolate orders, festive gifting, and private label chocolate solutions across India.",
+          "provider" => ["@id" => "https://www.rtchocos.com/#organization"],
+          "areaServed" => [
+              "@type" => "Country",
+              "name" => "India"
+          ],
+          "hasOfferCatalog" => [
+              "@type" => "OfferCatalog",
+              "name" => "Corporate Gifting & B2B Chocolate Solutions",
+              "itemListElement" => [
+                  [
+                      "@type" => "Offer",
+                      "itemOffered" => [
+                          "@type" => "Service",
+                          "name" => "Corporate Chocolate Gifting & Custom Hampers",
+                          "description" => "Curated artisanal chocolate hampers, bean-to-bar bars, and nut spreads customized with corporate branding for client and employee gifting."
+                      ]
+                  ],
+                  [
+                      "@type" => "Offer",
+                      "itemOffered" => [
+                          "@type" => "Service",
+                          "name" => "Bulk B2B Chocolate Orders & Events",
+                          "description" => "Scalable bulk chocolate orders for corporate events, conferences, weddings, and festive celebrations in India."
+                      ]
+                  ],
+                  [
+                      "@type" => "Offer",
+                      "itemOffered" => [
+                          "@type" => "Service",
+                          "name" => "Private Label Chocolate Solutions",
+                          "description" => "Custom flavour formulation, pack formats, and private label chocolate manufacturing tailored to your brand."
+                      ]
+                  ]
+              ]
+          ]
+      ]
   ];
 
   include $pathPrefix . 'includes/templates/header.php';

@@ -73,16 +73,14 @@
 
   $pageTitle = !empty($product['meta_title']) ? $product['meta_title'] : $autoTitle;
   $pageDescription = !empty($product['meta_description']) ? $product['meta_description'] : $autoDesc;
-  $pageKeywords = !empty($product['meta_keywords']) ? $product['meta_keywords'] : "buy " . strtolower($product['name']) . ", " . strtolower($product['category'] ?? 'craft chocolate') . " India, bean to bar chocolate online, RT Chocos shop, craft chocolate India";
+  $pageKeywords = !empty($product['meta_keywords']) ? $product['meta_keywords'] : "buy " . strtolower($product['name']) . ", " . strtolower($product['category'] ?? 'craft chocolate') . " India, corporate gifting chocolates, bean to bar chocolate online, RT Chocos shop, craft chocolate India";
 
-  $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http";
-  $host = $_SERVER['HTTP_HOST'] ?? 'www.rtchocos.com';
-  $canonicalUrl = $protocol . "://" . $host . "/shop/" . $product['slug'];
+  $canonicalUrl = "https://www.rtchocos.com/shop/" . $product['slug'];
 
   $breadcrumbs = [
       ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
-      ['name' => 'Shop', 'item' => 'https://www.rtchocos.com/shop.php'],
-      ['name' => $product['category'] ?? 'Chocolates', 'item' => 'https://www.rtchocos.com/shop.php?category=' . urlencode($product['category'] ?? 'Chocolates')],
+      ['name' => 'Shop', 'item' => 'https://www.rtchocos.com/shop'],
+      ['name' => $product['category'] ?? 'Chocolates', 'item' => 'https://www.rtchocos.com/shop?category=' . urlencode($product['category'] ?? 'Chocolates')],
       ['name' => $product['name'], 'item' => $canonicalUrl]
   ];
 

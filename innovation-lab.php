@@ -2,12 +2,14 @@
 // innovation-lab.php - RT Chocos Innovation Lab Experience
 $pathPrefix = "";
 $isHome = false;
-$pageTitle = "Innovation Lab — Ideas, Experiments & Evidence | RT Chocos";
-$pageDescription = "A working space where curious minds explore new ingredients, techniques and formulations to shape a thoughtful chocolate future. Live experiments, failed batches, and sustainable cacao science.";
+$pageTitle = "Chocolate Innovation Lab & R&D Experiments | RT Chocos India";
+$pageDescription = "Inside RT Chocos' chocolate R&D lab in India: live formulation experiments, failed batch diagnostics, Indian cacao ingredients, and clean-label food science.";
+$pageKeywords = "chocolate R&D expert, chocolate innovation lab India, chocolate formulation research, cocoa science experiments, failed batch chocolate diagnostics, RT Chocos";
+$canonicalUrl = "https://www.rtchocos.com/innovation-lab";
 $schemaType = "CollectionPage";
 $breadcrumbs = [
     ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
-    ['name' => 'Innovation Lab', 'item' => 'https://www.rtchocos.com/innovation-lab.php']
+    ['name' => 'Innovation Lab', 'item' => $canonicalUrl]
 ];
 
 require_once __DIR__ . '/includes/core/db.php';

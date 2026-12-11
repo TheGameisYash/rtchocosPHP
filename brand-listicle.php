@@ -4,8 +4,7 @@
   $pageKeywords = "best bean to bar chocolate brands india, craft chocolate brands india, Indian chocolate brand, dark chocolate brands india, artisan chocolate india, learn chocolate making, best chocolate in India";
   $pathPrefix = "";
 
-  $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http";
-  $canonicalUrl = $protocol . "://" . $_SERVER['HTTP_HOST'] . "/brand-listicle.php";
+  $canonicalUrl = "https://www.rtchocos.com/indian-chocolate-brands";
 
   $breadcrumbs = [
       ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],

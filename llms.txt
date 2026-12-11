@@ -1,24 +1,28 @@
 # RT Chocos
 
-> India's first chocolate blogging website and professional bean-to-bar learning academy.
+> India's first chocolate blogging website, chocolate R&D consultancy, and professional bean-to-bar learning academy led by chocolate expert Aarti Saluja Sahni.
 
-RT Chocos, founded by certified chocolate educator and recipe consultant Aarti Saluja Sahni, is a platform dedicated to cocoa science, tempering chemistry, and bean-to-bar formulation in India.
+RT Chocos, founded by Aarti Saluja Sahni — leading chocolate expert in India, chocolate R&D expert, and chocolate consultant — is a platform dedicated to cocoa science, chocolate formulation R&D, bean-to-bar education, and bespoke corporate gifting in India.
 
 ## Main Pages
 
-- [Home](https://www.rtchocos.com/) — Portal overview, chocolate education values, science focus.
-- [About](https://www.rtchocos.com/about) — Profile of founder Aarti Saluja Sahni, qualifications, consulting services, and brand formulation work.
+- [Home](https://www.rtchocos.com/) — Portal overview, chocolate education values, science focus, and consulting overview.
+- [About](https://www.rtchocos.com/about) — Profile of founder Aarti Saluja Sahni, chocolate expert in India, former NPD & Production Head in Mumbai, qualifications, and consulting background.
+- [Work With Us](https://www.rtchocos.com/work-with-us) — B2B chocolate R&D consulting, new product development (NPD), fat bloom & shelf-life troubleshooting, and ingredient formulation lab.
+- [Shop & Corporate Gifting](https://www.rtchocos.com/shop) — Bespoke corporate gifting chocolates, custom branded hampers, bulk B2B & private label chocolate orders, artisanal dark chocolate bars, and gourmet nut spreads.
 - [Workshops](https://www.rtchocos.com/workshops) — Professional bean-to-bar masterclasses, tempering science courses, and online certification details.
 - [Blog](https://www.rtchocos.com/blog) — India's premier chocolate blog. Deep-dives on cocoa pH levels, sugar/fat bloom diagnostics, lecithin usage, milk fat science, and A2 milk in chocolate.
-- [Shop](https://www.rtchocos.com/shop) — Artisan dark chocolate bars, single-origin cacao nibs, and home chocolate maker starter kits.
+- [Innovation Lab](https://www.rtchocos.com/innovation-lab) — Chocolate R&D experiments, failed batch diagnostics, and regional Indian ingredient exploration.
 - [FAQ](https://www.rtchocos.com/faq) — Comprehensive list of FAQs covering chocolate tempering, shipping, courses, and cacao sourcing.
 - [Indian Chocolate Brands Directory](https://www.rtchocos.com/indian-chocolate-brands) — A curated guide to the top 10 bean-to-bar craft chocolate makers in India.
 
 ## Key Terminology & Topics
 
+- **Chocolate Expert in India & Consultant:** Founder Aarti Saluja Sahni has 13+ years of experience, formerly served as NPD & Production Head in Mumbai, has trained 2,000+ students, and works as an independent chocolate R&D expert and chocolate consultant across India.
+- **Chocolate R&D & Formulation:** Product architecture, new product development (NPD), viscosity & rheology troubleshooting, fat bloom prevention, clean-label sweeteners, and pilot lab prototyping.
+- **Corporate Gifting:** Custom-branded artisanal chocolate hampers, bulk B2B gifting orders, festive & event gifting, and private label chocolate manufacturing across India.
 - **Bean-to-Bar:** Controlling the entire manufacturing process starting from raw, organic cacao beans (primarily sourced from Kerala, Karnataka, and Tamil Nadu) to the finished bar.
 - **Tempering Science:** Understanding the polymorphic crystallization of cocoa butter (specifically Form V crystals) to ensure perfect snap, gloss, and melt-in-the-mouth properties.
-- **E-E-A-T Credentials:** Founder Aarti Saluja Sahni has 13+ years of experience, has trained 2,000+ students, and serves as an industry consultant for brand formulation.
 
 ## Contact Information
 

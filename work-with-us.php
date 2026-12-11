@@ -1,13 +1,75 @@
 <?php
-  $pageTitle = "Work With Us — Chocolate R&D, Formulation & Knowledge Collaboration | RT Chocos";
-  $pageDescription = "Bring us the question. Partner with RT Chocos for chocolate R&D, product innovation, formulation consulting, ingredient exploration, and industry knowledge collaboration.";
+  $pageTitle = "Chocolate R&D Expert & Chocolate Consultant in India | RT Chocos";
+  $pageDescription = "Partner with Aarti Saluja Sahni, chocolate R&D expert and chocolate consultant in India. B2B chocolate formulation, NPD, fat bloom troubleshooting & ingredient R&D.";
+  $pageKeywords = "chocolate R&D expert, chocolate consultant, chocolate consultant India, chocolate expert in India, chocolate formulation consultant, chocolate product development, chocolate NPD consultant, bean to bar consultant India, fat bloom troubleshooting, chocolate R&D Mumbai, RT Chocos";
   $pathPrefix = "";
-  $canonicalUrl = "https://www.rtchocos.com/work-with-us.php";
-  $schemaType = "ContactPage";
-  
+  $canonicalUrl = "https://www.rtchocos.com/work-with-us";
+  $schemaType = "WebPage";
+
   $breadcrumbs = [
       ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
       ['name' => 'Work With Us', 'item' => $canonicalUrl]
+  ];
+
+  $pageSchema = [
+      [
+          "@type" => "ProfessionalService",
+          "@id" => "https://www.rtchocos.com/work-with-us#service",
+          "name" => "RT Chocos Chocolate R&D & Consulting Services",
+          "url" => $canonicalUrl,
+          "description" => "B2B chocolate R&D, product formulation, new product development (NPD), fat bloom & shelf-life troubleshooting, and ingredient testing led by chocolate R&D expert and chocolate consultant Aarti Saluja Sahni in India.",
+          "serviceType" => [
+              "Chocolate R&D Consulting",
+              "Chocolate Product Formulation",
+              "Chocolate New Product Development (NPD)",
+              "Fat Bloom & Shelf-Life Troubleshooting",
+              "Bean-to-Bar Consulting"
+          ],
+          "provider" => ["@id" => "https://www.rtchocos.com/#aarti-saluja-sahni"],
+          "brand" => ["@id" => "https://www.rtchocos.com/#organization"],
+          "areaServed" => [
+              "@type" => "Country",
+              "name" => "India"
+          ],
+          "hasOfferCatalog" => [
+              "@type" => "OfferCatalog",
+              "name" => "Chocolate R&D & Consulting Areas",
+              "itemListElement" => [
+                  [
+                      "@type" => "Offer",
+                      "itemOffered" => [
+                          "@type" => "Service",
+                          "name" => "Chocolate R&D & Product Innovation",
+                          "description" => "End-to-end chocolate product architecture, formulation, sensory profiling, and pilot lab prototyping."
+                      ]
+                  ],
+                  [
+                      "@type" => "Offer",
+                      "itemOffered" => [
+                          "@type" => "Service",
+                          "name" => "Chocolate Problem Solving & Stability",
+                          "description" => "Diagnosing and resolving fat bloom, viscosity drift, tempering issues, texture defects, and shelf-life stability."
+                      ]
+                  ],
+                  [
+                      "@type" => "Offer",
+                      "itemOffered" => [
+                          "@type" => "Service",
+                          "name" => "Ingredients & Application Lab",
+                          "description" => "Testing novel fats, clean-label sweeteners, botanicals, inclusions, and raw cacao components in chocolate."
+                      ]
+                  ],
+                  [
+                      "@type" => "Offer",
+                      "itemOffered" => [
+                          "@type" => "Service",
+                          "name" => "Knowledge & Industry Collaboration",
+                          "description" => "Technical advisory, workshops, and collaborative research for chocolate brands, startups, chocolatiers, HoReCa, and academia."
+                      ]
+                  ]
+              ]
+          ]
+      ]
   ];
 
   require_once __DIR__ . '/includes/security/form_shield.php';

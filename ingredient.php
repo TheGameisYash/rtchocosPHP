@@ -85,13 +85,14 @@ $specs = $curatedIngSpecs[$ing['id']] ?? [
 
 $pageTitle = htmlspecialchars($ing['title']) . " | Ingredient Innovation | RT Chocos Innovation Lab";
 $pageDescription = htmlspecialchars(!empty($ing['description']) ? $ing['description'] : 'Exploring regional Indian fruits, nuts, unrefined sugars, and spices in chocolate making.');
+$pageKeywords = htmlspecialchars($ing['title']) . ", chocolate R&D expert, Indian chocolate ingredients, chocolate formulation India, RT Chocos Innovation Lab";
 $pageImage = $ing['image_path'] ?: 'assets/images/placeholder.jpg';
 $pageType = 'article';
 $canonicalUrl = "https://www.rtchocos.com/ingredient/" . rawurlencode($ing['slug']);
 $breadcrumbs = [
     ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
-    ['name' => 'Innovation Lab', 'item' => 'https://www.rtchocos.com/innovation-lab.php'],
-    ['name' => 'Ingredient Innovation', 'item' => 'https://www.rtchocos.com/innovation-lab.php#ingredient-innovation'],
+    ['name' => 'Innovation Lab', 'item' => 'https://www.rtchocos.com/innovation-lab'],
+    ['name' => 'Ingredient Innovation', 'item' => 'https://www.rtchocos.com/innovation-lab#ingredient-innovation'],
     ['name' => $ing['title'], 'item' => $canonicalUrl]
 ];
 

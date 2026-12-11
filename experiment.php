@@ -39,12 +39,13 @@ $isAdminPreview = ((int)$exp['is_active'] === 0 && $isAdmin);
 $pathPrefix = "../";
 $pageTitle = htmlspecialchars($exp['title']) . " | RT Chocos Innovation Lab";
 $pageDescription = htmlspecialchars($exp['description'] ?: 'Active confectionery research and chocolate formulation experiment from the RT Chocos kitchen.');
+$pageKeywords = htmlspecialchars($exp['title']) . ", chocolate R&D expert, chocolate formulation experiment, cocoa science India, RT Chocos Innovation Lab";
 $pageImage = $exp['image_path'] ?: 'assets/images/placeholder.jpg';
 $pageType = 'article';
 $canonicalUrl = "https://www.rtchocos.com/experiment/" . rawurlencode($exp['slug']);
 $breadcrumbs = [
     ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
-    ['name' => 'Innovation Lab', 'item' => 'https://www.rtchocos.com/innovation-lab.php'],
+    ['name' => 'Innovation Lab', 'item' => 'https://www.rtchocos.com/innovation-lab'],
     ['name' => $exp['title'], 'item' => $canonicalUrl]
 ];
 

@@ -1,9 +1,11 @@
 <?php
-  $pageTitle = "Meet the Founder — Aarti Saluja Sahni | Chocolate Maker, Recipe Developer & Educator | RT Chocos";
-  $pageDescription = "Meet Aarti Saluja Sahni, founder of RT Chocos. 13+ years of bean-to-bar chocolate making, food science formulation, NPD, and cacao education in Mumbai, India.";
+  $pageTitle = "Aarti Saluja Sahni — Chocolate Expert in India & R&D Consultant | RT Chocos";
+  $pageDescription = "Meet Aarti Saluja Sahni, leading chocolate expert in India, chocolate consultant & former NPD Head with 13+ years in bean-to-bar R&D, formulation & education.";
+  $pageKeywords = "chocolate expert in India, Aarti Saluja Sahni, chocolate consultant, chocolate R&D expert, chocolate consultant India, bean to bar expert India, chocolate educator Mumbai, NPD chocolate specialist, RT Chocos";
   $pathPrefix = "";
-  $canonicalUrl = "https://www.rtchocos.com/about.php";
+  $canonicalUrl = "https://www.rtchocos.com/about";
   $schemaType = "ProfilePage";
+  $pageMainEntityId = "https://www.rtchocos.com/#aarti-saluja-sahni";
   
   $breadcrumbs = [
       ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],

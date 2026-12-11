@@ -25,13 +25,15 @@ if (empty($canonicalUrl)) {
 }
 
 // Fallback OG description and image
-$ogDescription = !empty($pageDescription) ? $pageDescription : "India's chocolate blog for makers, learners, and enthusiasts. Bean-to-bar making, cocoa science, recipes, and workshops.";
+$defaultMetaDesc = "RT Chocos by Aarti Saluja Sahni — leading chocolate expert in India, chocolate R&D specialist & chocolate consultant. Bean-to-bar blog, workshops, R&D & corporate gifting.";
+$pageDescription = !empty($pageDescription) ? $pageDescription : $defaultMetaDesc;
+$ogDescription = $pageDescription;
 $ogImage = !empty($pageImage) ? $pageImage : (isset($pathPrefix) ? $pathPrefix : "") . "assets/logo.png";
 if (strpos($ogImage, 'http') !== 0) {
     // Make absolute URL
     $ogImage = "https://www.rtchocos.com/" . ltrim($ogImage, '/.');
 }
-$ogTitle = !empty($pageTitle) ? $pageTitle : "RT Chocos | India's Chocolate Blog & Learning";
+$ogTitle = !empty($pageTitle) ? $pageTitle : "RT Chocos | Chocolate Expert in India, R&D Consultant & Bean-to-Bar Academy";
 $ogType = !empty($pageType) ? $pageType : "website";
 
 $adminSiteTheme = get_site_setting('default_site_theme', 'theme-cream-forest');
@@ -117,21 +119,17 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
 <meta name="description" content="<?php echo htmlspecialchars($pageDescription, ENT_QUOTES, 'UTF-8'); ?>" />
-<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 <?php if (!empty($pageKeywords)): ?>
 <meta name="keywords" content="<?php echo htmlspecialchars($pageKeywords, ENT_QUOTES, 'UTF-8'); ?>" />
 <?php else: ?>
-<meta name="keywords" content="chocolate blog india, chocolate academy india, indian bean to bar chocolate, bean to bar chocolate, chocolate course india, chocolate workshops india, learn chocolate making india, cocoa science blog india, craft chocolate india, chocolate education india, chocolate blogging india, tempering chocolate course, chocolate consultant Mumbai, RT Chocos" />
-<?php endif; ?>
-<?php if (!empty($pageType) && $pageType === 'article'): ?>
-<meta name="author" content="Aarti Saluja Sahni" />
+<meta name="keywords" content="chocolate expert in India, chocolate R&D expert, chocolate consultant, corporate gifting, chocolate consultant India, chocolate blog India, chocolate academy India, bean to bar chocolate, chocolate workshops India, cocoa science blog India, craft chocolate India, chocolate consultant Mumbai, RT Chocos" />
 <?php endif; ?>
 <link rel="icon" type="image/png" href="<?php echo $pathPrefix; ?>assets/favicon.png" />
 <link rel="apple-touch-icon" href="<?php echo $pathPrefix; ?>assets/favicon.png" />
 <link rel="canonical" href="<?php echo htmlspecialchars($canonicalUrl); ?>" />
 <link rel="alternate" hreflang="en-IN" href="<?php echo htmlspecialchars($canonicalUrl); ?>" />
 
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 <meta name="author" content="Aarti Saluja Sahni" />
 <meta name="publisher" content="RT Chocos" />
 <meta name="theme-color" content="#3B2A22" />
@@ -184,12 +182,22 @@ $graph = [
         "@type" => "EducationalOrganization",
         "@id" => "https://www.rtchocos.com/#organization",
         "name" => "RT Chocos",
-        "alternateName" => "RT Chocos Chocolate Academy",
+        "alternateName" => "RT Chocos Chocolate Academy & Consulting",
         "url" => "https://www.rtchocos.com/",
-        "description" => "An independent Indian chocolate learning platform covering bean-to-bar craft, cocoa science, recipes and workshops.",
+        "description" => "RT Chocos is an Indian chocolate academy, chocolate R&D consultancy, and artisanal chocolate studio founded by Aarti Saluja Sahni — covering bean-to-bar craft, cocoa science, formulation R&D, workshops, and bespoke corporate gifting across India.",
         "logo" => [
             "@type" => "ImageObject",
             "url" => "https://www.rtchocos.com/assets/logo.png"
+        ],
+        "address" => [
+            "@type" => "PostalAddress",
+            "addressLocality" => "Mumbai",
+            "addressRegion" => "MH",
+            "addressCountry" => "IN"
+        ],
+        "areaServed" => [
+            "@type" => "Country",
+            "name" => "India"
         ],
         "founder" => ["@id" => "https://www.rtchocos.com/#aarti-saluja-sahni"],
         "contactPoint" => [
@@ -206,6 +214,12 @@ $graph = [
             "https://www.linkedin.com/in/aarti-saluja-sahni-8304637/"
         ],
         "knowsAbout" => [
+            "Chocolate R&D",
+            "Chocolate consulting",
+            "Chocolate product formulation and NPD",
+            "Corporate chocolate gifting",
+            "Custom branded corporate hampers",
+            "Private label chocolates",
             "Bean to bar chocolate making",
             "Cocoa science",
             "Chocolate tempering",
@@ -219,14 +233,33 @@ $graph = [
         "@type" => "Person",
         "@id" => "https://www.rtchocos.com/#founder",
         "name" => "Aarti Saluja Sahni",
-        "url" => "https://www.rtchocos.com/about.php",
+        "url" => "https://www.rtchocos.com/about",
         "image" => "https://www.rtchocos.com/assets/myphoto.jpg",
-        "jobTitle" => "Founder & Chocolate Educator",
-        "description" => "India's pioneering chocolate educator with 10+ years of bean-to-bar expertise. Founder of RT Chocos — India's first chocolate blog. Recipe developer, chocolate consultant, and professional trainer with 2,000+ students trained.",
+        "jobTitle" => "Founder, Chocolate Expert in India, Chocolate R&D Expert & Chocolate Consultant",
+        "description" => "Leading chocolate expert in India, chocolate R&D specialist, and chocolate consultant with 13+ years of bean-to-bar expertise. Former NPD & Production Head in Mumbai and founder of RT Chocos — India's first chocolate blog, with 2,000+ students trained and B2B consulting for craft chocolate brands.",
+        "nationality" => [
+            "@type" => "Country",
+            "name" => "India"
+        ],
+        "workLocation" => [
+            "@type" => "Place",
+            "name" => "Mumbai, Maharashtra, India",
+            "address" => [
+                "@type" => "PostalAddress",
+                "addressLocality" => "Mumbai",
+                "addressRegion" => "MH",
+                "addressCountry" => "IN"
+            ]
+        ],
         "worksFor" => [
             "@id" => "https://www.rtchocos.com/#organization"
         ],
         "knowsAbout" => [
+            "Chocolate R&D",
+            "Chocolate consulting",
+            "Chocolate product development (NPD)",
+            "Fat bloom and shelf-life troubleshooting",
+            "Corporate chocolate gifting",
             "Bean to bar chocolate making",
             "Chocolate tempering science",
             "Cocoa science and chemistry",
@@ -245,9 +278,35 @@ $graph = [
         "name" => "Aarti Saluja Sahni",
         "url" => "https://www.rtchocos.com/about",
         "image" => "https://www.rtchocos.com/assets/myphoto.jpg",
-        "jobTitle" => "Chocolate maker, recipe developer and educator",
+        "jobTitle" => "Chocolate Expert in India, Chocolate R&D Expert, Chocolate Consultant & Educator",
+        "description" => "Certified chocolate educator, recipe developer, chocolate R&D expert, and chocolate consultant in India with 13+ years of experience and former NPD & Production Head in Mumbai.",
+        "nationality" => [
+            "@type" => "Country",
+            "name" => "India"
+        ],
+        "workLocation" => [
+            "@type" => "Place",
+            "name" => "Mumbai, Maharashtra, India",
+            "address" => [
+                "@type" => "PostalAddress",
+                "addressLocality" => "Mumbai",
+                "addressRegion" => "MH",
+                "addressCountry" => "IN"
+            ]
+        ],
+        "knowsAbout" => [
+            "Chocolate R&D",
+            "Chocolate consulting",
+            "Chocolate recipe formulation",
+            "Bean-to-bar chocolate making",
+            "Cocoa science and tempering",
+            "Corporate chocolate gifting"
+        ],
         "worksFor" => ["@id" => "https://www.rtchocos.com/#organization"],
-        "sameAs" => ["https://www.linkedin.com/in/aarti-saluja-sahni-8304637/"]
+        "sameAs" => [
+            "https://www.instagram.com/rt.chocos/",
+            "https://www.linkedin.com/in/aarti-saluja-sahni-8304637/"
+        ]
     ],
     [
         "@type" => "WebSite",
@@ -267,7 +326,7 @@ $graph = [
     ]
 ];
 
-$graph[] = [
+$webpageSchema = [
     "@type" => !empty($schemaType) ? $schemaType : "WebPage",
     "@id" => $canonicalUrl . "#webpage",
     "url" => $canonicalUrl,
@@ -277,6 +336,10 @@ $graph[] = [
     "isPartOf" => ["@id" => "https://www.rtchocos.com/#website"],
     "about" => ["@id" => "https://www.rtchocos.com/#organization"]
 ];
+if (!empty($pageMainEntityId)) {
+    $webpageSchema["mainEntity"] = ["@id" => $pageMainEntityId];
+}
+$graph[] = $webpageSchema;
 
 if (!empty($pageType) && $pageType === 'article' && !empty($post)) {
     $graph[] = [

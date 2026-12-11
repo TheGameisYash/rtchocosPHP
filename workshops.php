@@ -1,6 +1,7 @@
 <?php
-  $pageTitle = "Chocolate Workshops & Bean-to-Bar Classes | RT Chocos";
-  $pageDescription = "Learn chocolate making with RT Chocos in Mumbai and online. Explore upcoming bean-to-bar, tempering, bonbon and formulation workshops for every skill level.";
+  $pageTitle = "Chocolate Workshops & Classes | Chocolate Expert in India | RT Chocos";
+  $pageDescription = "Learn chocolate making in Mumbai & online with Aarti Saluja Sahni, chocolate expert in India. Master bean-to-bar craft, tempering science & recipe formulation.";
+  $pageKeywords = "chocolate workshops India, bean to bar classes Mumbai, chocolate expert in India, learn chocolate making, chocolate tempering course, chocolate formulation training, RT Chocos";
   $pathPrefix = "";
   $canonicalUrl = "https://www.rtchocos.com/workshops";
   $schemaType = "CollectionPage";

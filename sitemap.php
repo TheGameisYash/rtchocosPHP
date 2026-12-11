@@ -14,6 +14,7 @@ $staticPages = [
     "" => ["priority" => "1.0", "changefreq" => "daily", "lastmod" => $today],
     "about" => ["priority" => "0.8", "changefreq" => "monthly", "lastmod" => $today],
     "workshops" => ["priority" => "0.9", "changefreq" => "weekly", "lastmod" => $today],
+    "work-with-us" => ["priority" => "0.9", "changefreq" => "weekly", "lastmod" => $today],
     "shop" => ["priority" => "0.9", "changefreq" => "daily", "lastmod" => $today],
     "blog" => ["priority" => "0.9", "changefreq" => "daily", "lastmod" => $today],
     "chocopedia" => ["priority" => "0.8", "changefreq" => "weekly", "lastmod" => $today],
@@ -22,6 +23,10 @@ $staticPages = [
     "indian-chocolate-brands" => ["priority" => "0.8", "changefreq" => "weekly", "lastmod" => $today],
     "contact" => ["priority" => "0.7", "changefreq" => "monthly", "lastmod" => $today]
 ];
+
+if (get_site_setting('innovation_lab_mode', 'coming_soon') === 'live') {
+    $staticPages["innovation-lab"] = ["priority" => "0.8", "changefreq" => "weekly", "lastmod" => $today];
+}
 
 foreach ($staticPages as $page => $meta) {
     echo "  <url>\n";
@@ -74,6 +79,37 @@ try {
             echo "    </image:image>\n";
         }
         echo "  </url>\n";
+    }
+
+    // Dynamic Innovation Lab Pages (only when live)
+    if (get_site_setting('innovation_lab_mode', 'coming_soon') === 'live') {
+        $expStmt = $pdo->query("SELECT slug, title, image_path FROM lab_experiments WHERE is_active = 1 ORDER BY sort_order ASC, id ASC");
+        foreach ($expStmt->fetchAll(PDO::FETCH_ASSOC) as $exp) {
+            echo "  <url>\n";
+            echo "    <loc>" . $baseUrl . "experiment/" . htmlspecialchars($exp['slug']) . "</loc>\n";
+            echo "    <lastmod>" . $today . "</lastmod>\n";
+            echo "    <changefreq>monthly</changefreq>\n";
+            echo "    <priority>0.7</priority>\n";
+            echo "  </url>\n";
+        }
+        $failStmt = $pdo->query("SELECT slug FROM lab_failed_batches WHERE is_active = 1 ORDER BY sort_order ASC, id DESC");
+        foreach ($failStmt->fetchAll(PDO::FETCH_ASSOC) as $fail) {
+            echo "  <url>\n";
+            echo "    <loc>" . $baseUrl . "failed-batch/" . htmlspecialchars($fail['slug']) . "</loc>\n";
+            echo "    <lastmod>" . $today . "</lastmod>\n";
+            echo "    <changefreq>monthly</changefreq>\n";
+            echo "    <priority>0.7</priority>\n";
+            echo "  </url>\n";
+        }
+        $ingStmt = $pdo->query("SELECT slug FROM lab_ingredient_categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC");
+        foreach ($ingStmt->fetchAll(PDO::FETCH_ASSOC) as $ing) {
+            echo "  <url>\n";
+            echo "    <loc>" . $baseUrl . "ingredient/" . htmlspecialchars($ing['slug']) . "</loc>\n";
+            echo "    <lastmod>" . $today . "</lastmod>\n";
+            echo "    <changefreq>monthly</changefreq>\n";
+            echo "    <priority>0.7</priority>\n";
+            echo "  </url>\n";
+        }
     }
 } catch (Exception $e) {
     // Database failed fallback: static array

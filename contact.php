@@ -1,6 +1,7 @@
 <?php
-  $pageTitle = "Contact RT Chocos | Chocolate Training & Consulting India";
-  $pageDescription = "Get in touch with RT Chocos for chocolate recipe development, bean-to-bar consulting, workshop bookings, and corporate chocolate training across India.";
+  $pageTitle = "Contact RT Chocos | Chocolate Consultant, R&D & Corporate Gifting India";
+  $pageDescription = "Contact Aarti Saluja Sahni, chocolate expert in India & chocolate consultant, for R&D formulation, corporate gifting enquiries, and bean-to-bar workshops.";
+  $pageKeywords = "contact chocolate consultant India, chocolate R&D expert Mumbai, corporate gifting chocolates enquiry, chocolate expert in India, chocolate training India, RT Chocos contact";
   $pathPrefix = "";
   $canonicalUrl = "https://www.rtchocos.com/contact";
   $schemaType = "ContactPage";

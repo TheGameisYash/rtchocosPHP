@@ -63,13 +63,14 @@ $failSpecs = $curatedFailSpecs[$fail['id']] ?? [
 
 $pageTitle = htmlspecialchars($fail['title']) . " | Failed Batch Case Study | RT Chocos Innovation Lab";
 $pageDescription = htmlspecialchars(!empty($fail['what_happened']) ? $fail['what_happened'] : 'A transparent behind-the-scenes laboratory case study on what went wrong and how we fixed it.');
+$pageKeywords = htmlspecialchars($fail['title']) . ", chocolate R&D expert, chocolate troubleshooting, fat bloom case study, chocolate formulation R&D, RT Chocos";
 $pageImage = $fail['image_path'] ?: 'assets/images/lab-failed-batch.jpg';
 $pageType = 'article';
 $canonicalUrl = "https://www.rtchocos.com/failed-batch/" . rawurlencode($fail['slug']);
 $breadcrumbs = [
     ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
-    ['name' => 'Innovation Lab', 'item' => 'https://www.rtchocos.com/innovation-lab.php'],
-    ['name' => 'Failed Batches', 'item' => 'https://www.rtchocos.com/innovation-lab.php#failed-experiments'],
+    ['name' => 'Innovation Lab', 'item' => 'https://www.rtchocos.com/innovation-lab'],
+    ['name' => 'Failed Batches', 'item' => 'https://www.rtchocos.com/innovation-lab#failed-experiments'],
     ['name' => $fail['title'], 'item' => $canonicalUrl]
 ];
 

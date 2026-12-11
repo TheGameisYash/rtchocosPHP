@@ -4,8 +4,7 @@
   $pageKeywords = "RT Chocos FAQ, chocolate academy questions, bean to bar FAQ India, chocolate workshops FAQ, chocolate course India questions, buy chocolate online India FAQ, chocolate shipping India, chocolate making questions, craft chocolate FAQ";
   $pathPrefix = "";
 
-  $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" : "http";
-  $canonicalUrl = $protocol . "://" . $_SERVER['HTTP_HOST'] . "/faq.php";
+  $canonicalUrl = "https://www.rtchocos.com/faq";
 
   $breadcrumbs = [
       ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],

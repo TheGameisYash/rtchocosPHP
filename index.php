@@ -8,9 +8,10 @@
       }
   }
 
-  $pageTitle = "Chocolate Blog India & Chocolate Academy | RT Chocos Bean-to-Bar Learning";
-  $pageDescription = "RT Chocos is the premier chocolate blog in India and professional bean-to-bar chocolate academy. Discover Indian bean-to-bar chocolate making, tempering science, workshops, and courses by expert Aarti Saluja Sahni.";
-  $pageKeywords = "chocolate blog india, chocolate academy india, indian bean to bar chocolate, bean to bar chocolate, chocolate course india, chocolate workshops india, learn chocolate making india, cocoa science blog india, craft chocolate india, chocolate education india, chocolate blogging india, tempering chocolate course, chocolate consultant Mumbai, RT Chocos";
+  $pageTitle = "Chocolate Expert in India, Chocolate Blog & Bean-to-Bar Academy | RT Chocos";
+  $pageDescription = "RT Chocos by Aarti Saluja Sahni — leading chocolate expert in India & chocolate R&D consultant. Bean-to-bar blog, workshops, formulation R&D & corporate gifting.";
+  $pageKeywords = "chocolate expert in india, chocolate R&D expert, chocolate consultant, corporate gifting, chocolate consultant India, chocolate blog india, chocolate academy india, indian bean to bar chocolate, bean to bar chocolate, chocolate course india, chocolate workshops india, learn chocolate making india, cocoa science blog india, craft chocolate india, chocolate education india, chocolate consultant Mumbai, RT Chocos";
+  $canonicalUrl = "https://www.rtchocos.com/";
   $pathPrefix = "";
   $isHome = true;
 
