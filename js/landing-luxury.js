@@ -134,6 +134,15 @@
     if (heroSec && (heroVideo || heroContent)) {
       let heroTicking = false;
       function renderHeroParallax() {
+        if (window.innerWidth <= 900) {
+          if (heroVideo && heroVideo.style.transform) heroVideo.style.transform = '';
+          if (heroContent) {
+            if (heroContent.style.opacity) heroContent.style.opacity = '';
+            if (heroContent.style.transform) heroContent.style.transform = '';
+          }
+          heroTicking = false;
+          return;
+        }
         const scrollY = window.scrollY;
         const heroHeight = heroSec.offsetHeight || 800;
         if (scrollY <= heroHeight) {

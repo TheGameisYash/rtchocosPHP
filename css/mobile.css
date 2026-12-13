@@ -253,35 +253,44 @@
   }
 
   /* --------------------------------------------------------------------------
-     5. HERO VIEWPORT (EDITORIAL LUXURY ON MOBILE)
+     5. HERO VIEWPORT (EDITORIAL LUXURY ON MOBILE — ZERO OVERLAP)
      -------------------------------------------------------------------------- */
   #page-home #hero,
   #hero {
-    min-height: 560px !important;
+    min-height: auto !important;
     height: auto !important;
-    padding: 34px 14px 22px !important;
+    padding: 20px 14px 26px !important;
     display: flex !important;
+    flex-direction: column !important;
     align-items: center !important;
-    justify-content: center !important;
+    justify-content: flex-start !important;
     text-align: center !important;
     position: relative !important;
     overflow: hidden !important;
   }
 
-  /* Mobile Hero Video Canvas: Zoomed out backward so full diagram and nodes fit cleanly,
-     centered with generous clearance so heading floats clear above aroma node
-     and the entire tiered pedestal disc is 100% uncovered above the action buttons */
+  /* Unwrap inner hero wrappers on mobile so headline, diagram video, and CTAs
+     flow vertically in dedicated non-overlapping rows */
+  #hero .split-hero-container,
+  #hero .split-hero-content {
+    display: contents !important;
+  }
+
+  /* Mobile Hero Video Canvas: Placed cleanly in flow between H1 and CTAs
+     so the full cacao pod diagram and nodes are 100% unobstructed and centered */
   #page-home #hero .hero-video-bg,
   #hero .hero-video-bg,
   .hero-video-bg {
-    position: absolute !important;
-    top: 48% !important;
-    left: 50% !important;
+    order: 3 !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
     right: auto !important;
     bottom: auto !important;
-    transform: translate(-50%, -50%) !important;
-    width: 126vw !important;
-    min-width: 126vw !important;
+    transform: none !important;
+    align-self: center !important;
+    width: min(114vw, 520px) !important;
+    min-width: 0 !important;
     max-width: none !important;
     height: auto !important;
     min-height: 0 !important;
@@ -289,19 +298,21 @@
     object-fit: contain !important;
     object-position: center center !important;
     display: block !important;
+    flex-shrink: 0 !important;
+    margin: 4px 0 12px !important;
     opacity: 1 !important;
     filter: none !important;
     -webkit-filter: none !important;
     mix-blend-mode: normal !important;
-    z-index: 0 !important;
+    z-index: 1 !important;
     pointer-events: none !important;
     -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, black 8%, black 86.5%, transparent 89.5%),
-      linear-gradient(to bottom, transparent 0%, black 2.5%, black 96.5%, transparent 100%) !important;
+      linear-gradient(to right, transparent 0%, black 11%, black 87%, transparent 92%),
+      linear-gradient(to bottom, transparent 0%, black 5%, black 94%, transparent 100%) !important;
     -webkit-mask-composite: source-in !important;
     mask-image:
-      linear-gradient(to right, transparent 0%, black 8%, black 86.5%, transparent 89.5%),
-      linear-gradient(to bottom, transparent 0%, black 2.5%, black 96.5%, transparent 100%) !important;
+      linear-gradient(to right, transparent 0%, black 11%, black 87%, transparent 92%),
+      linear-gradient(to bottom, transparent 0%, black 5%, black 94%, transparent 100%) !important;
     mask-composite: intersect !important;
   }
 
@@ -310,42 +321,27 @@
     display: none !important;
   }
 
-  #hero .split-hero-container {
-    width: 100% !important;
-    max-width: 380px !important;
-    margin: 0 auto !important;
-    position: relative !important;
-    z-index: 2 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-  }
-
-  #hero .split-hero-content {
-    max-width: 100% !important;
-    margin: 0 auto !important;
-    position: relative !important;
-    z-index: 2 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    text-align: center !important;
-    min-height: 500px !important;
-  }
-
   #hero .hero-tag {
+    order: 1 !important;
+    position: relative !important;
+    z-index: 2 !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 6px !important;
-    font-size: 10px !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    font-size: clamp(7.8px, 2.2vw, 10px) !important;
     font-weight: 700 !important;
-    letter-spacing: 1.1px !important;
+    letter-spacing: 0.45px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
     text-transform: uppercase !important;
     color: #102A1C !important;
     background: rgba(255, 252, 246, 0.95) !important;
     border: 1px solid rgba(212, 175, 55, 0.45) !important;
-    padding: 5px 13px !important;
+    padding: 5px 11px !important;
     border-radius: 20px !important;
-    margin-bottom: 6px !important;
+    max-width: calc(100vw - 20px) !important;
+    margin: 0 auto 8px !important;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06) !important;
     backdrop-filter: blur(10px) !important;
     -webkit-backdrop-filter: blur(10px) !important;
@@ -353,11 +349,15 @@
 
   #page-home #hero h1,
   #hero h1 {
+    order: 2 !important;
+    position: relative !important;
+    z-index: 2 !important;
     font-family: 'Playfair Display', serif !important;
-    font-size: clamp(21px, 5.6vw, 25px) !important;
+    font-size: clamp(20px, 5.3vw, 27px) !important;
     line-height: 1.18 !important;
     color: #0E291C !important;
-    margin-bottom: 0 !important;
+    max-width: min(92vw, 480px) !important;
+    margin: 0 auto 6px !important;
     text-shadow: 0 1px 3px rgba(255, 255, 255, 0.95), 0 0 16px rgba(255, 255, 255, 0.9) !important;
   }
 
@@ -384,6 +384,9 @@
   #page-home #hero .hero-btns,
   #hero .hero-btns,
   .hero-btns {
+    order: 4 !important;
+    position: relative !important;
+    z-index: 2 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -391,10 +394,7 @@
     gap: 10px !important;
     width: 100% !important;
     max-width: 310px !important;
-    margin-top: auto !important;
-    margin-bottom: 0 !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
+    margin: 4px auto 0 !important;
   }
 
   #page-home #hero .btn-hero-primary,
