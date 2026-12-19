@@ -18,8 +18,22 @@ if (empty($slug)) {
 }
 
 if (strtolower($slug) === 'alternative-sugars') {
+    $pathPrefix = "../";
+    $pageTitle = "Alternative Sweeteners — Chocolate R&D Bench | RT Chocos Innovation Lab";
+    $pageDescription = "Explore how 10 alternative sweeteners behave in bean-to-bar chocolate and Indian (FSSAI) law — interactive R&D bench sheet, snap testing, sweetness curves, and 2-sweetener synergy mixer by RT Chocos.";
+    $pageKeywords = "alternative sweeteners chocolate, sugar-free chocolate India, FSSAI sweeteners chocolate, allulose erythritol monk fruit chocolate, chocolate R&D expert, RT Chocos Innovation Lab";
+    $canonicalUrl = "https://www.rtchocos.com/ingredient/alternative-sugars";
+    $schemaType = "WebPage";
+    $breadcrumbs = [
+        ['name' => 'Home', 'item' => 'https://www.rtchocos.com/'],
+        ['name' => 'Innovation Lab', 'item' => 'https://www.rtchocos.com/innovation-lab'],
+        ['name' => 'Ingredient Innovation', 'item' => 'https://www.rtchocos.com/innovation-lab#ingredient-innovation'],
+        ['name' => 'Alternative Sweeteners', 'item' => $canonicalUrl]
+    ];
     define('RT_ALLOW_ALT_SWEETENERS', true);
+    include __DIR__ . '/includes/templates/header.php';
     require __DIR__ . '/includes/templates/alternative-sweeteners.php';
+    include __DIR__ . '/includes/templates/footer.php';
     exit;
 }
 
