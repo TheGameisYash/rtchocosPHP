@@ -17,6 +17,12 @@ if (empty($slug)) {
     exit;
 }
 
+if (strtolower($slug) === 'alternative-sugars') {
+    define('RT_ALLOW_ALT_SWEETENERS', true);
+    require __DIR__ . '/includes/templates/alternative-sweeteners.php';
+    exit;
+}
+
 $pdo = get_db();
 $isAdmin = function_exists('is_admin_logged_in') && is_admin_logged_in();
 
