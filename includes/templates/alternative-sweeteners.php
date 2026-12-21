@@ -10,268 +10,204 @@ $asJsVer  = file_exists($asJsAbs) ? filemtime($asJsAbs) : '1';
 ?>
 <link rel="stylesheet" href="<?php echo $pathPrefix; ?>css/pages/alternative-sweeteners.css?v=<?php echo $asCssVer; ?>">
 
-<div id="alt-sweeteners-page">
-  <!-- Subtle Falling Mist Overlay (Monsoon 85% RH Mode) -->
-  <div class="as-monsoon-fx" id="asMonsoonFx" aria-hidden="true"></div>
-
-  <!-- 3D Depth Stage Shell -->
-  <div class="as-stage-shell" id="asStageShell">
-    <main class="as-container">
-      <!-- Top Bar -->
-      <div class="as-nav-row">
-        <a class="as-back-btn" href="<?php echo $pathPrefix; ?>innovation-lab#ingredient-innovation">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-          <span>Innovation Lab</span>
-        </a>
-        <div class="as-breadcrumb">
-          <a href="<?php echo $pathPrefix; ?>innovation-lab">LAB</a>
-          &nbsp;/&nbsp;
-          <a href="<?php echo $pathPrefix; ?>innovation-lab#ingredient-innovation">INGREDIENTS</a>
-          &nbsp;/&nbsp;
-          <span>ALTERNATIVE SWEETENERS</span>
-        </div>
-      </div>
-
-      <!-- 1. COMPACT VISUAL HERO + 3D EXPLODED CHOCOLATE SLAB -->
-      <section class="as-hero-grid" aria-label="Alternative Sweeteners 3D Studio">
-        <div class="as-hero-copy">
-          <div class="as-eyebrow">
-            <span class="as-eyebrow-dot"></span>
-            <span>Interactive 3D Lab</span>
-          </div>
-          <h1>Alternative<br><em>Sweeteners</em></h1>
-          <p class="as-hero-sub">
-            Sugar is <strong>30–50%</strong> of a bar. Tap a job to explode the 3D slab.
-          </p>
-
-          <div class="as-job-pills" id="asJobPills">
-            <button type="button" class="as-job-pill" data-job="bulk">
-              <span class="as-job-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5"/></svg>
-              </span>
-              <span class="as-job-meta"><strong>Volume</strong><em>30–50% mass</em></span>
-            </button>
-            <button type="button" class="as-job-pill" data-job="snap">
-              <span class="as-job-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>
-              </span>
-              <span class="as-job-meta"><strong>Crisp Snap</strong><em>Beta-V matrix</em></span>
-            </button>
-            <button type="button" class="as-job-pill" data-job="moisture">
-              <span class="as-job-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.7l5.6 5.6a8 8 0 1 1-11.2 0z"/></svg>
-              </span>
-              <span class="as-job-meta"><strong>Moisture</strong><em>&lt;2% seizes</em></span>
-            </button>
-            <button type="button" class="as-job-pill" data-job="flavour">
-              <span class="as-job-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-              </span>
-              <span class="as-job-meta"><strong>Browning</strong><em>&lt;45°C ceiling</em></span>
-            </button>
-          </div>
-
-          <!-- Ultra-Crisp Visual Explainer Card -->
-          <div class="as-job-explainer" id="asJobExplainer" aria-live="polite">
-            <div class="as-job-exp-head">
-              <span class="as-job-exp-kicker" id="asJobKicker">Tap a job or drag the bar</span>
-              <span class="as-job-exp-stat" id="asJobStat">Live 3D</span>
-            </div>
-            <p id="asJobDesc">See how cocoa butter, crystals, humidity &amp; heat lock together.</p>
-            <div class="as-job-chips" id="asJobChips">
-              <span class="as-mini-tag ok">&#10003; 10 Swaps</span>
-              <span class="as-mini-tag gold">&#9878; 45 Blends</span>
-              <span class="as-mini-tag blue">&#9729; 85% RH Test</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Interactive 3D Exploded Chocolate Slab -->
-        <div class="as-hero-3d-panel" id="asHero3dPanel">
-          <div class="as-3d-aura"></div>
-          <div class="as-3d-orbit-ring"></div>
-
-          <div class="as-3d-hud-top">
-            <span class="as-3d-badge">3D Bar Anatomy</span>
-            <span class="as-3d-hint">Drag &middot; Tap Layer</span>
-          </div>
-
-          <div class="as-3d-viewport" id="as3dViewport">
-            <div class="as-slab-rig exploded floating" id="asSlabRig">
-              <div class="as-slab-shadow"></div>
-
-              <div class="as-slab-layer" data-layer="bulk" role="button" tabindex="0" aria-label="Layer 01 Volume">
-                <div class="as-layer-top"></div>
-                <div class="as-layer-front"></div>
-                <div class="as-layer-right"></div>
-                <span class="as-layer-chip">01 &middot; Volume</span>
-              </div>
-
-              <div class="as-slab-layer" data-layer="snap" role="button" tabindex="0" aria-label="Layer 02 Snap">
-                <div class="as-layer-top"></div>
-                <div class="as-layer-front"></div>
-                <div class="as-layer-right"></div>
-                <span class="as-layer-chip">02 &middot; Snap</span>
-              </div>
-
-              <div class="as-slab-layer" data-layer="moisture" role="button" tabindex="0" aria-label="Layer 03 Moisture">
-                <div class="as-layer-top"></div>
-                <div class="as-layer-front"></div>
-                <div class="as-layer-right"></div>
-                <span class="as-layer-chip">03 &middot; Moisture</span>
-              </div>
-
-              <div class="as-slab-layer" data-layer="flavour" role="button" tabindex="0" aria-label="Layer 04 Browning">
-                <div class="as-layer-top">
-                  <div class="as-slab-square"><svg viewBox="0 0 24 32" fill="none"><path d="M12 3C7 8 4 13 4 17.5C4 22.8 7.5 27.5 12 29.5C16.5 27.5 20 22.8 20 17.5C20 13 17 8 12 3Z" stroke="#E7CB8B" stroke-width="1.3"/></svg></div>
-                  <div class="as-slab-square"></div>
-                  <div class="as-slab-square"><svg viewBox="0 0 24 32" fill="none"><path d="M12 3C7 8 4 13 4 17.5C4 22.8 7.5 27.5 12 29.5C16.5 27.5 20 22.8 20 17.5C20 13 17 8 12 3Z" stroke="#E7CB8B" stroke-width="1.3"/></svg></div>
-                  <div class="as-slab-square"></div>
-                  <div class="as-slab-square"><svg viewBox="0 0 24 32" fill="none"><path d="M12 3C7 8 4 13 4 17.5C4 22.8 7.5 27.5 12 29.5C16.5 27.5 20 22.8 20 17.5C20 13 17 8 12 3Z" stroke="#E7CB8B" stroke-width="1.3"/></svg></div>
-                  <div class="as-slab-square"></div>
-                </div>
-                <div class="as-layer-front"></div>
-                <div class="as-layer-right"></div>
-                <span class="as-layer-chip">04 &middot; Flavour</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="as-3d-controls">
-            <button type="button" class="as-3d-btn primary" id="asToggleExplode">Assemble Bar</button>
-            <button type="button" class="as-3d-btn" id="asToggleSpin">Pause Spin</button>
-            <button type="button" class="as-3d-btn" id="asResetOrbit">Reset</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. ANIMATED 3-MODE INTERACTIVE LANDSCAPE MAP -->
-      <section class="as-landscape-card" aria-label="Interactive Sweetener Map">
-        <div class="as-landscape-head">
-          <div>
-            <h2>Compare All 10 Visually</h2>
-            <p>Switch axes to glide orbs live &mdash; tap any orb to open its 3D Lab.</p>
-          </div>
-          <div class="as-pill-switch" id="asMapModeSwitch" role="group" aria-label="Map axes">
-            <button type="button" class="as-switch-btn active" data-map="snap-clean">Snap &times; Clean</button>
-            <button type="button" class="as-switch-btn" data-map="sweet-gi">Sweet &times; Low GI</button>
-            <button type="button" class="as-switch-btn" data-map="monsoon-snap">Monsoon &times; Snap</button>
-          </div>
-        </div>
-
-        <div class="as-map-canvas" id="asMapCanvas">
-          <div class="as-target-zone" id="asTargetZone"><span>Sweet Spot</span></div>
-          <span class="as-axis-y" id="asAxisY">Clean Palate &uarr;</span>
-          <span class="as-axis-x" id="asAxisX">Bar Snap &rarr;</span>
-          <div class="as-map-tooltip" id="asMapTooltip"></div>
-        </div>
-
-        <div class="as-map-legend">
-          <span class="as-legend-item"><span class="as-legend-dot" style="background:#1A7E48;"></span>Permitted</span>
-          <span class="as-legend-item"><span class="as-legend-dot" style="background:#B8860B;"></span>NSF Req.</span>
-          <span class="as-legend-item"><span class="as-legend-dot" style="background:#B8382F;"></span>Restricted (IN)</span>
-          <span class="as-legend-item"><span class="as-legend-dot" style="background:#5C6F63;border-radius:2px;transform:rotate(45deg);width:8px;height:8px;"></span>Zero-Bulk</span>
-        </div>
-      </section>
-
-      <!-- 3. VISUAL GOAL CHIPS, TABS, CLIMATE & VIEW SWITCH -->
-      <section class="as-controls-wrap">
-        <div class="as-goal-strip" id="asGoalStrip" role="group" aria-label="Pick your bar goal">
-          <span class="as-goal-title">Goal</span>
-          <button type="button" class="as-goal-chip active" data-goal="none">All</button>
-          <button type="button" class="as-goal-chip" data-goal="craft">Craft Bar</button>
-          <button type="button" class="as-goal-chip" data-goal="clean-milk">Clean Milk</button>
-          <button type="button" class="as-goal-chip" data-goal="crisp-dark">Crisp Dark</button>
-          <button type="button" class="as-goal-chip" data-goal="fruit">Fruit Bar</button>
-        </div>
-
-        <!-- Visual Equation Strip -->
-        <div class="as-goal-blueprint" id="asGoalBlueprint" aria-live="polite"></div>
-
-        <div class="as-tab-bar">
-          <div class="as-category-tabs" id="categoryTabs">
-            <button type="button" class="as-cat-tab active" data-group="unrefined">Unrefined <span>4</span></button>
-            <button type="button" class="as-cat-tab" data-group="bulking">Bulking <span>4</span></button>
-            <button type="button" class="as-cat-tab" data-group="intense">Intense <span>2</span></button>
-            <button type="button" class="as-cat-tab" data-group="all">All <span>10</span></button>
-          </div>
-
-          <div class="as-right-switches">
-            <div class="as-pill-switch" role="group" aria-label="Climate">
-              <button type="button" class="as-switch-btn active" id="btnIdeal">Ideal</button>
-              <button type="button" class="as-switch-btn" id="btnMonsoon">Monsoon 85%</button>
-            </div>
-            <div class="as-pill-switch" role="group" aria-label="View">
-              <button type="button" class="as-switch-btn active" id="btnViewCards">3D Deck</button>
-              <button type="button" class="as-switch-btn" id="btnViewTable">Table</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="as-monsoon-notice" role="status">
-          <span>&#9729;</span>
-          <strong>32°C &middot; 85% RH Active</strong> &mdash; Risk bars &amp; blender scores updated for coastal monsoon.
-        </div>
-      </section>
-
-      <!-- 4. 3D INTERACTIVE CARD DECK OR TABLE -->
-      <section id="listRoot" aria-live="polite"></section>
-    </main>
+<div id="alt-sweeteners-page" data-path-prefix="<?php echo htmlspecialchars($pathPrefix, ENT_QUOTES, 'UTF-8'); ?>">
+  <!-- Subtle Botanical Cacao Engraving Watermark (bottom-left, matching studio concept) -->
+  <div class="cs-botanical-watermark" aria-hidden="true">
+    <img src="<?php echo $pathPrefix; ?>assets/cacao_botanical_sketch.jpg" alt="" loading="lazy" decoding="async">
   </div>
+  <div class="cs-ambient-glow" aria-hidden="true"></div>
 
-  <!-- 5. 3D HINGED R&D DOSSIER DRAWER -->
-  <div class="as-drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="as-drawer" id="drawer" aria-hidden="true" aria-label="Sweetener 3D Dossier">
-    <div class="as-drawer-head">
-      <div>
-        <div class="as-drawer-index" id="dIndex">1 / 10</div>
-        <h2 class="as-drawer-title" id="dTitle"></h2>
-        <div class="as-drawer-sub" id="dSub"></div>
-        <div class="as-drawer-meta-row">
-          <span class="as-fssai-pill" id="dFssaiPill"></span>
-          <button type="button" class="as-btn-ghost" id="dMixBtn">+ Mix</button>
+  <main class="cs-container">
+    <div class="cs-layout">
+      <!-- ================================================================
+           LEFT COLUMN: EDITORIAL HEADER + INTERACTIVE CONSTELLATION + CTAs
+           ================================================================ -->
+      <section class="cs-left" aria-label="Chocolate Ingredient Constellation">
+        <header class="cs-header">
+          <div class="cs-eyebrow-row">
+            <a href="<?php echo $pathPrefix; ?>innovation-lab#ingredient-innovation" class="cs-eyebrow-link">
+              <span aria-hidden="true">&larr;</span>
+              <span>Innovation Lab</span>
+            </a>
+          </div>
+          <h1 class="cs-title">The Chocolate Ingredient<br>Constellation</h1>
+          <p class="cs-subtitle">A visual knowledge system of sweeteners for bean-to-bar chocolate.</p>
+          <span class="cs-title-rule" aria-hidden="true"></span>
+        </header>
+
+        <!-- Radial Interactive Constellation Stage -->
+        <div class="cs-constellation-stage" id="csStage">
+          <div class="cs-constellation-canvas" id="csCanvas">
+            <!-- Orbital arcs, subtle gold dust, and radial connectors rendered via JS -->
+            <svg class="cs-constellation-svg" id="csSvg" viewBox="0 0 820 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+
+            <!-- Center Medallion -->
+            <button type="button" class="cs-center-orb" id="csCenterOrb" aria-label="Reset filter and view all sweeteners">
+              <span class="cs-center-ring" aria-hidden="true"></span>
+              <span class="cs-center-photo">
+                <img src="<?php echo $pathPrefix; ?>assets/sweeteners/center-chocolate.jpg" alt="Tempered dark chocolate chunks">
+              </span>
+              <span class="cs-center-label">Sweeteners<br>in Chocolate</span>
+            </button>
+
+            <!-- Dynamic Category Orbs & Sweetener Leaf Nodes mounted here -->
+            <div class="cs-nodes-layer" id="csNodesLayer"></div>
+          </div>
         </div>
-      </div>
-      <div class="as-drawer-nav">
-        <button type="button" class="as-icon-btn" id="btnPrev" title="Previous (&larr;)">&larr;</button>
-        <button type="button" class="as-icon-btn" id="btnNext" title="Next (&rarr;)">&rarr;</button>
-        <button type="button" class="as-icon-btn" id="btnCloseDrawer" title="Close (Esc)">&times;</button>
-      </div>
+
+        <!-- Mobile / Small-Screen Touch Navigator (clean pill selector below compact orb ring) -->
+        <div class="cs-mobile-nav" id="csMobileNav" aria-label="Browse sweeteners by category">
+          <div class="cs-mobile-cats" id="csMobileCats" role="tablist"></div>
+          <div class="cs-mobile-items" id="csMobileItems"></div>
+        </div>
+
+        <!-- Bottom-Left Controls Bar (matches reference concept) -->
+        <div class="cs-actions-bar">
+          <div class="cs-func-wrap">
+            <button type="button" class="cs-btn-primary" id="csFuncToggle" aria-haspopup="true" aria-expanded="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/>
+                <path d="M7.8 16.4L16.2 7.6"/><path d="M8.2 18h7.6"/>
+              </svg>
+              <span id="csFuncLabel">Explore by Function</span>
+              <svg class="cs-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+
+            <div class="cs-func-menu" id="csFuncMenu" role="menu" aria-label="Filter sweeteners by function">
+              <button type="button" class="cs-func-item active" data-fn="all" role="menuitemradio" aria-checked="true">
+                <span class="cs-fn-dot" style="background:#112F1E;"></span>
+                <span class="cs-fn-copy"><strong>All Sweeteners</strong><small>16 profiles &middot; 6 clusters</small></span>
+              </button>
+              <button type="button" class="cs-func-item" data-fn="bulk-snap" role="menuitemradio" aria-checked="false">
+                <span class="cs-fn-dot" style="background:#B8860B;"></span>
+                <span class="cs-fn-copy"><strong>1:1 Bulk &amp; Crisp Snap</strong><small>Structural sucrose replacements</small></span>
+              </button>
+              <button type="button" class="cs-func-item" data-fn="low-cal" role="menuitemradio" aria-checked="false">
+                <span class="cs-fn-dot" style="background:#235436;"></span>
+                <span class="cs-fn-copy"><strong>Low / Zero-Calorie</strong><small>GI 0–5 &amp; reduced energy</small></span>
+              </button>
+              <button type="button" class="cs-func-item" data-fn="monsoon-safe" role="menuitemradio" aria-checked="false">
+                <span class="cs-fn-dot" style="background:#14637F;"></span>
+                <span class="cs-fn-copy"><strong>Monsoon-Safe (Low RH)</strong><small>Low stickiness in coastal humidity</small></span>
+              </button>
+              <button type="button" class="cs-func-item" data-fn="fssai-ok" role="menuitemradio" aria-checked="false">
+                <span class="cs-fn-dot" style="background:#15663A;"></span>
+                <span class="cs-fn-copy"><strong>FSSAI Permitted (IN)</strong><small>Approved without NSF filing</small></span>
+              </button>
+              <button type="button" class="cs-func-item" data-fn="craft" role="menuitemradio" aria-checked="false">
+                <span class="cs-fn-dot" style="background:#8B5A2B;"></span>
+                <span class="cs-fn-copy"><strong>Clean-Label Craft</strong><small>Unrefined Indian heritage sugars</small></span>
+              </button>
+              <button type="button" class="cs-func-item" data-fn="trace" role="menuitemradio" aria-checked="false">
+                <span class="cs-fn-dot" style="background:#9A5B00;"></span>
+                <span class="cs-fn-copy"><strong>Trace Co-Sweeteners</strong><small>High-intensity, zero bulk</small></span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="cs-btn-compare" id="csOpenCompare">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+              <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+              <path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
+            </svg>
+            <span>Compare Sweeteners</span>
+          </button>
+
+          <button type="button" class="cs-filter-reset" id="csFilterReset" hidden>
+            <span id="csFilterCount"></span>
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <!-- Subtle Status Legend -->
+        <div class="cs-legend" aria-label="FSSAI status legend">
+          <span class="cs-legend-item"><i class="ok"></i>Permitted (IN)</span>
+          <span class="cs-legend-item"><i class="nsf"></i>NSF Approval Req.</span>
+          <span class="cs-legend-item"><i class="ban"></i>Restricted in Choco (IN)</span>
+          <span class="cs-legend-note">Shared roles glow together when selected</span>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           RIGHT COLUMN: STICKY EDITORIAL KNOWLEDGE CARD
+           ================================================================ -->
+      <aside class="cs-right" aria-label="Selected sweetener knowledge sheet">
+        <article class="cs-detail-card" id="csDetailCard">
+          <!-- Hero Photo Banner with Circular Prev/Next Arrows -->
+          <div class="cs-card-hero">
+            <img id="csHeroImg" class="cs-hero-img" src="<?php echo $pathPrefix; ?>assets/sweeteners/hero-khandsari.jpg" alt="Khandsari Sugar">
+            <div class="cs-hero-scrim" aria-hidden="true"></div>
+            <span class="cs-card-counter" id="csCounter">01 / 16</span>
+            <div class="cs-hero-arrows">
+              <button type="button" class="cs-nav-circle" id="csPrevBtn" aria-label="Previous sweetener" title="Previous (&larr;)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="cs-nav-circle" id="csNextBtn" aria-label="Next sweetener" title="Next (&rarr;)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="cs-card-body">
+            <div class="cs-card-kicker-row">
+              <span class="cs-card-kicker" id="csKicker">TRADITIONAL &amp; UNREFINED</span>
+              <span class="cs-fssai-badge ok" id="csFssaiBadge"><i class="cs-status-dot"></i>Permitted</span>
+            </div>
+
+            <h2 class="cs-card-title" id="csTitle">Khandsari Sugar</h2>
+            <p class="cs-card-sub" id="csSub">Desi Khand &nbsp;|&nbsp; Unrefined Cane Sugar</p>
+
+            <!-- 4 Pill Tabs matching reference concept -->
+            <div class="cs-tabs-bar" id="csTabsBar" role="tablist" aria-label="Sweetener details">
+              <button type="button" class="cs-tab active" data-tab="glance" role="tab" aria-selected="true">At a Glance</button>
+              <button type="button" class="cs-tab" data-tab="chocolate" role="tab" aria-selected="false">In Chocolate</button>
+              <button type="button" class="cs-tab" data-tab="processing" role="tab" aria-selected="false">Processing</button>
+              <button type="button" class="cs-tab" data-tab="expert" role="tab" aria-selected="false">Expert View</button>
+            </div>
+
+            <!-- Dynamic Tab Panel -->
+            <div class="cs-tab-panel" id="csTabPanel" role="tabpanel" aria-live="polite"></div>
+          </div>
+        </article>
+      </aside>
     </div>
+  </main>
 
-    <div class="as-drawer-tabs" id="drawerTabs">
-      <button type="button" class="as-d-tab active" data-tab="basics">01. Snapshot</button>
-      <button type="button" class="as-d-tab" data-tab="matrix">02. 3D Lab</button>
-      <button type="button" class="as-d-tab" data-tab="bench">03. Bench Tips</button>
-      <span class="as-tab-underline" id="asTabUnderline"></span>
-    </div>
-
-    <div class="as-drawer-body-wrap">
-      <div class="as-drawer-body" id="drawerBody"></div>
-    </div>
-  </aside>
-
-  <!-- 6. FLOATING 3D BENCH MIXER PILL -->
-  <div class="as-mixer-pill" id="mixerPill">
-    <span class="as-mixer-label">Mixer</span>
-    <span class="as-mixer-slot empty" id="slot1">Pick 1</span>
-    <span style="color:rgba(250,246,239,0.55);font-family:var(--as-mono);">+</span>
-    <span class="as-mixer-slot empty" id="slot2">Pick 2</span>
-    <button type="button" class="as-btn-eval" id="btnEval" disabled>Blend &rarr;</button>
-    <button type="button" class="as-btn-clear" id="btnClearMix">&times;</button>
-  </div>
-
-  <!-- 7. 3D SYNERGY LAB MODAL -->
-  <div class="as-modal-backdrop" id="mixerModal">
-    <div class="as-modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">
+  <!-- ================================================================
+       SIDE-BY-SIDE COMPARE & BLEND SIMULATOR MODAL
+       ================================================================ -->
+  <div class="cs-modal-backdrop" id="csCompareModal" aria-hidden="true">
+    <div class="cs-modal" role="dialog" aria-modal="true" aria-labelledby="csModalTitle">
+      <div class="cs-modal-head">
         <div>
-          <div class="as-eyebrow" style="margin-bottom:4px;">Blend Simulator</div>
-          <h3 id="mTitle" style="font-family:var(--as-serif);font-size:28px;font-weight:700;color:var(--as-forest);margin:0;"></h3>
+          <span class="cs-modal-eyebrow">Side-by-Side Comparison &amp; Synergy</span>
+          <h3 id="csModalTitle">Compare Sweeteners</h3>
         </div>
-        <button type="button" class="as-icon-btn" id="btnCloseMixer" title="Close">&times;</button>
+        <button type="button" class="cs-modal-close" id="csCloseCompare" aria-label="Close comparison">&times;</button>
       </div>
-      <div id="mBody"></div>
+
+      <div class="cs-compare-selectors">
+        <div class="cs-select-group">
+          <label for="csSelectA">Sweetener A</label>
+          <select id="csSelectA"></select>
+        </div>
+        <span class="cs-vs-badge" aria-hidden="true">VS</span>
+        <div class="cs-select-group">
+          <label for="csSelectB">Sweetener B</label>
+          <select id="csSelectB"></select>
+        </div>
+      </div>
+
+      <div class="cs-modal-climate">
+        <span>Climate context:</span>
+        <div class="cs-mini-switch" role="group" aria-label="Comparison climate">
+          <button type="button" class="cs-mini-sw active" data-clim="ideal">Ideal Lab</button>
+          <button type="button" class="cs-mini-sw" data-clim="monsoon">Monsoon 85% RH</button>
+        </div>
+      </div>
+
+      <div id="csCompareBody"></div>
     </div>
   </div>
 </div>
