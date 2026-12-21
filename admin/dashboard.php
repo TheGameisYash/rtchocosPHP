@@ -9,8 +9,8 @@ date_default_timezone_set('Asia/Kolkata');
 
 require_once dirname(__DIR__) . '/includes/components/ingredient_spotlight.php';
 try {
-    $currentSpotlight = get_current_ingredient_spotlight(false);
-} catch (Exception $e) {
+    $currentSpotlight = get_current_ingredient_spotlight(false, false);
+} catch (Throwable $e) {
     $currentSpotlight = get_curated_spotlight_fallback();
 }
 

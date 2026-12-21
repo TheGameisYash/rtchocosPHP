@@ -6,12 +6,15 @@ require_once dirname(__DIR__) . '/core/ai-client.php';
 require_once dirname(__DIR__) . '/data/ingredient-library.php';
 
 /**
- * Fetch the currently active ingredient spotlight or generate a fresh one via OpenRouter AI if expired (> 6 hours).
+ * Fetch the currently active ingredient spotlight.
+ * By default ($allowRemoteAi = false), page loads never block on external AI calls
+ * and fall back immediately to the curated library when the 6-hour cache is stale.
  *
- * @param bool $forceRefresh Force an immediate AI generation or advance
+ * @param bool $forceRefresh  Force an immediate refresh/generation
+ * @param bool $allowRemoteAi Allow outbound AI HTTP requests (only for explicit triggers)
  * @return array Spotlight data array
  */
-function get_current_ingredient_spotlight($forceRefresh = false) {
+function get_current_ingredient_spotlight($forceRefresh = false, $allowRemoteAi = false) {
     $cacheHours = 6;
     $cacheSeconds = $cacheHours * 3600;
     $cacheFile = dirname(__DIR__, 2) . '/data/cache/ingredient_spotlight.json';
@@ -35,8 +38,8 @@ function get_current_ingredient_spotlight($forceRefresh = false) {
         // Continue with library fallback
     }
 
-    // 2. If force refresh requested, try AI generation or rotation
-    if ($forceRefresh && $pdo) {
+    // 2. If force refresh requested, try AI generation (only if remote AI is enabled)
+    if ($forceRefresh && $allowRemoteAi && $pdo) {
         $generated = generate_spotlight_from_ai();
         if ($generated && !empty($generated['ingredient_name']) && !empty($generated['short_desc'])) {
             try {
@@ -92,12 +95,15 @@ function get_current_ingredient_spotlight($forceRefresh = false) {
         }
     }
 
-    // 4. Record is expired (> 6h old) or cache was missed: Generate fresh spotlight
+    // 4. Record is expired (> 6h old) or cache was missed:
+    // Only call external AI when explicitly permitted; otherwise serve curated fallback immediately.
     $generated = null;
-    try {
-        $generated = generate_spotlight_from_ai();
-    } catch (Exception $e) {
-        $generated = null;
+    if ($allowRemoteAi) {
+        try {
+            $generated = generate_spotlight_from_ai();
+        } catch (Throwable $e) {
+            $generated = null;
+        }
     }
 
     if (!$generated || empty($generated['ingredient_name']) || empty($generated['short_desc'])) {
@@ -196,12 +202,24 @@ function rotate_to_next_ingredient_spotlight(): array {
 }
 
 /**
- * Save output to cache file safely
+ * Save output to cache file atomically with exclusive lock
  */
 function save_spotlight_cache(string $cacheFile, array $output): void {
     $cacheDir = dirname($cacheFile);
-    if (!is_dir($cacheDir)) @mkdir($cacheDir, 0755, true);
-    @file_put_contents($cacheFile, json_encode($output, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    if (!is_dir($cacheDir)) {
+        @mkdir($cacheDir, 0755, true);
+    }
+    $encoded = json_encode($output, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($encoded === false) {
+        return;
+    }
+    $tmpFile = $cacheFile . '.tmp.' . getmypid() . '.' . mt_rand(1000, 9999);
+    if (@file_put_contents($tmpFile, $encoded, LOCK_EX) !== false) {
+        if (!@rename($tmpFile, $cacheFile)) {
+            @unlink($tmpFile);
+            @file_put_contents($cacheFile, $encoded, LOCK_EX);
+        }
+    }
 }
 
 /**
@@ -341,13 +359,16 @@ function generate_spotlight_from_ai() {
         . "  \"detailed_notes\": \"Cocoa butter melts sharply at human body temperature and crystallizes into stable Beta-V crystals during tempering.\"\n"
         . "}";
 
+    // Strict wall-clock budget (max 8s total across all providers) so PHP never times out
+    $deadline = microtime(true) + 8.0;
+
     // 1. Try OpenRouter Free Models
     if (!empty($orApiKey)) {
         $orUrl = 'https://openrouter.ai/api/v1/chat/completions';
         $orHeaders = [
             "Content-Type: application/json",
             "Authorization: Bearer " . $orApiKey,
-            "HTTP-Referer: http://localhost:8000",
+            "HTTP-Referer: https://www.rtchocos.com",
             "X-Title: RT Chocos Ingredient Spotlight"
         ];
 
@@ -358,6 +379,10 @@ function generate_spotlight_from_ai() {
         ];
 
         foreach ($models as $model) {
+            $rem = (int)floor($deadline - microtime(true));
+            if ($rem < 2) {
+                break;
+            }
             $payload = [
                 'model' => $model,
                 'messages' => [
@@ -367,7 +392,7 @@ function generate_spotlight_from_ai() {
                 'temperature' => 0.7
             ];
 
-            $res = makePostRequest($orUrl, $orHeaders, $payload, 10);
+            $res = makePostRequest($orUrl, $orHeaders, $payload, min(4, $rem));
             if ($res['code'] === 200 && !empty($res['body'])) {
                 $data = json_decode($res['body'], true);
                 $rawContent = $data['choices'][0]['message']['content'] ?? '';
@@ -380,8 +405,9 @@ function generate_spotlight_from_ai() {
     }
 
     // 2. Failover to direct Gemini API
-    if (!empty($geminiApiKey)) {
-        $apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' . $geminiApiKey;
+    $remGemini = (int)floor($deadline - microtime(true));
+    if (!empty($geminiApiKey) && $remGemini >= 2) {
+        $apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' . rawurlencode($geminiApiKey);
         $payload = [
             'contents' => [
                 ['role' => 'user', 'parts' => [['text' => 'Pick one ingredient from the controlled database and generate a fresh ingredient spotlight card in valid JSON format adhering strictly to the 25-35 word and beginner-friendly rules.']]]
@@ -393,7 +419,7 @@ function generate_spotlight_from_ai() {
             ]
         ];
 
-        $res = makePostRequest($apiUrl, ["Content-Type: application/json"], $payload, 8);
+        $res = makePostRequest($apiUrl, ["Content-Type: application/json"], $payload, min(4, $remGemini));
         if ($res['code'] === 200 && !empty($res['body'])) {
             $data = json_decode($res['body'], true);
             $rawContent = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';

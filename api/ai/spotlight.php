@@ -47,15 +47,16 @@ try {
         $force = true;
     }
 
-    $spotlight = get_current_ingredient_spotlight($force);
+    $spotlight = get_current_ingredient_spotlight($force, $force);
     echo json_encode([
         'success' => true,
         'spotlight' => $spotlight
     ]);
-} catch (Exception $e) {
+} catch (Throwable $e) {
+    error_log('Spotlight API error: ' . $e->getMessage());
     echo json_encode([
         'success' => false,
-        'error' => $e->getMessage(),
+        'error' => 'Unable to refresh ingredient spotlight right now.',
         'spotlight' => get_curated_spotlight_fallback()
     ]);
 }
