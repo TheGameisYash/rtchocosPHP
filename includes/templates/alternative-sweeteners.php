@@ -125,7 +125,7 @@ $asJsVer  = file_exists($asJsAbs) ? filemtime($asJsAbs) : '1';
           <span class="cs-legend-item"><i class="ok"></i>Permitted (IN)</span>
           <span class="cs-legend-item"><i class="nsf"></i>NSF Approval Req.</span>
           <span class="cs-legend-item"><i class="ban"></i>Restricted in Choco (IN)</span>
-          <span class="cs-legend-note">Shared roles glow together when selected</span>
+          <span class="cs-legend-note">Tap any orb to expand its branch</span>
         </div>
       </section>
 

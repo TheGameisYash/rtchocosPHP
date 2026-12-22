@@ -262,18 +262,26 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
 
 .cs-twig-line {
   fill: none;
-  stroke: rgba(184, 134, 11, 0.36);
-  stroke-width: 1.15;
-  transition: stroke 0.28s ease, stroke-width 0.28s ease, opacity 0.28s ease;
+  stroke: rgba(184, 134, 11, 0.42);
+  stroke-width: 1.25;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 0.34s var(--cs-ease), stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.24s ease;
 }
 
-.cs-twig-line.active {
+.cs-twig-line.is-expanded {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.cs-twig-line.is-expanded.active {
   stroke: #112F1E;
   stroke-width: 1.85;
 }
 
-.cs-twig-line.dimmed {
-  opacity: 0.14;
+.cs-twig-line.is-expanded.dimmed {
+  opacity: 0.22;
 }
 
 .cs-joint-dot {
@@ -295,14 +303,16 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   fill: #C9A044;
   stroke: #FFFDFA;
   stroke-width: 1.4;
-  transition: fill 0.22s ease, opacity 0.22s ease;
+  opacity: 0;
+  transition: fill 0.22s ease, opacity 0.24s ease;
 }
 
+.cs-leaf-dot.is-expanded { opacity: 1; }
 .cs-leaf-dot.status-ok { fill: #C9A044; }
 .cs-leaf-dot.status-nsf { fill: #B8860B; }
 .cs-leaf-dot.status-ban { fill: #B8382F; }
-.cs-leaf-dot.active { fill: #112F1E; stroke: #F0D98A; stroke-width: 2; }
-.cs-leaf-dot.dimmed { opacity: 0.18; }
+.cs-leaf-dot.is-expanded.active { fill: #112F1E; stroke: #F0D98A; stroke-width: 2; }
+.cs-leaf-dot.is-expanded.dimmed { opacity: 0.24; }
 
 .cs-nodes-layer {
   position: absolute;
@@ -436,6 +446,30 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   filter: grayscale(0.3);
 }
 
+.cs-orb-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--cs-forest);
+  border: 1.5px solid #FFFDFA;
+  color: #FAF6EF;
+  font-family: var(--cs-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(17, 47, 30, 0.25);
+}
+
+.cs-orb-count[hidden] {
+  display: none;
+}
+
 .cs-cat-star {
   width: clamp(14px, 2.75cqw, 22px);
   height: clamp(14px, 2.75cqw, 22px);
@@ -474,16 +508,18 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   display: block;
 }
 
-/* Sweetener Leaf Pill Nodes */
+/* Sweetener Leaf Pill Nodes (hidden until parent category orb is clicked) */
 .cs-leaf-node {
   position: absolute;
-  pointer-events: auto;
-  background: rgba(248, 243, 236, 0.72);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background: rgba(248, 243, 236, 0.86);
   border: 1px solid transparent;
   border-radius: 999px;
-  padding: 3px 9px;
+  padding: 3.5px 10px;
   font-family: var(--cs-sans);
-  font-size: clamp(9.5px, 1.62cqw, 13px);
+  font-size: clamp(9.5px, 1.64cqw, 13px);
   font-weight: 500;
   color: var(--cs-ink);
   white-space: nowrap;
@@ -493,24 +529,40 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background-color 0.22s var(--cs-ease),
     color 0.22s ease,
     border-color 0.22s ease,
     box-shadow 0.22s ease,
-    opacity 0.25s ease,
-    transform 0.22s var(--cs-spring);
+    opacity 0.26s var(--cs-ease),
+    transform 0.3s var(--cs-spring),
+    visibility 0.26s ease;
 }
 
 .cs-leaf-node.align-right {
-  transform: translate(9px, -50%);
+  transform: translate(2px, -50%) scale(0.92);
 }
 
 .cs-leaf-node.align-left {
-  transform: translate(calc(-100% - 9px), -50%);
+  transform: translate(calc(-100% - 2px), -50%) scale(0.92);
 }
 
-.cs-leaf-node:hover {
+.cs-leaf-node.is-expanded {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.cs-leaf-node.is-expanded.align-right {
+  transform: translate(9px, -50%) scale(1);
+}
+
+.cs-leaf-node.is-expanded.align-left {
+  transform: translate(calc(-100% - 9px), -50%) scale(1);
+}
+
+.cs-leaf-node.is-expanded:hover {
   background: #FFFDFA;
   border-color: var(--cs-gold-line);
   color: var(--cs-forest);
@@ -518,7 +570,7 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   z-index: 12;
 }
 
-.cs-leaf-node.active {
+.cs-leaf-node.is-expanded.active {
   background: var(--cs-forest);
   border-color: var(--cs-forest);
   color: #FAF6EF;
@@ -528,13 +580,13 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   z-index: 14;
 }
 
-.cs-leaf-node.active:hover {
+.cs-leaf-node.is-expanded.active:hover {
   background: var(--cs-forest-soft);
   color: #FFFFFF;
 }
 
-.cs-leaf-node.dimmed {
-  opacity: 0.22;
+.cs-leaf-node.is-expanded.dimmed {
+  opacity: 0.26;
 }
 
 .cs-leaf-flag {
@@ -1679,16 +1731,22 @@ body:has(#beta-staging-banner) .cs-right {
   background: var(--cs-surface);
   border: 1px solid var(--cs-line);
   border-radius: 14px;
-  padding: 10px 8px;
+  padding: 12px 8px;
   text-align: center;
 }
 
-.cs-ring-svg {
+.cs-ring-gauge {
+  position: relative;
   width: 68px;
   height: 68px;
+  margin: 0 auto 6px;
+}
+
+.cs-ring-svg {
+  width: 100%;
+  height: 100%;
   transform: rotate(-90deg);
   display: block;
-  margin: 0 auto 4px;
 }
 
 .cs-ring-bg {
@@ -1706,12 +1764,16 @@ body:has(#beta-staging-banner) .cs-right {
 }
 
 .cs-ring-val {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--cs-mono);
   font-size: 15px;
   font-weight: 700;
   color: var(--cs-ink);
-  margin-top: -48px;
-  margin-bottom: 29px;
+  pointer-events: none;
 }
 
 .cs-ring-lbl {
@@ -1901,13 +1963,298 @@ body:has(#beta-staging-banner) .cs-right {
   }
 }
 
-/* Phones & narrow split-screens: swap dense leaf text for crisp radial emblem + scrollable pill nav */
-@media (max-width: 680px) {
+/* ==========================================================================
+   LAPTOP 125% DISPLAY SCALE OPTIMIZATION (short CSS viewport heights)
+   Covers: 1920x1080@125% (1536x735), 1600x900@125% (1280x650),
+           1440x900@125% (1152x640), 1366x768@125% (1093x590)
+   ========================================================================== */
+@media (min-width: 1025px) and (max-height: 820px) {
+  #alt-sweeteners-page {
+    padding-top: 108px;
+    padding-bottom: 18px;
+  }
+  body:has(#beta-staging-banner) #alt-sweeteners-page {
+    padding-top: 136px;
+    padding-bottom: 14px;
+  }
+  body:has(#beta-staging-banner) .cs-right {
+    top: 138px;
+  }
+  body:has(#beta-staging-banner) .cs-card-hero {
+    min-height: 98px;
+    max-height: 112px;
+  }
+  body:has(#beta-staging-banner) .cs-spec-row {
+    padding: 4.5px 0;
+  }
+  body:has(#beta-staging-banner) .cs-constellation-canvas {
+    max-width: 536px;
+  }
+  .cs-container {
+    padding: 6px 28px 10px;
+  }
+  .cs-layout {
+    grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.88fr);
+    gap: 16px 28px;
+    align-items: start;
+  }
+  .cs-header {
+    max-width: 340px;
+    margin-bottom: 0;
+  }
+  .cs-eyebrow-row {
+    margin-bottom: 3px;
+  }
+  .cs-title {
+    font-size: clamp(23px, 2.05vw, 29px);
+    line-height: 1.07;
+    margin-bottom: 5px;
+  }
+  .cs-subtitle {
+    font-size: 13px;
+    line-height: 1.34;
+    margin-bottom: 6px;
+    max-width: 320px;
+  }
   .cs-constellation-stage {
-    margin: 4px auto 12px;
+    margin: -72px auto 0;
+    justify-content: flex-end;
+    padding-right: 4%;
   }
   .cs-constellation-canvas {
-    max-width: 340px;
+    max-width: 560px;
+  }
+  .cs-actions-bar {
+    margin-top: -8px;
+    gap: 10px 18px;
+  }
+  .cs-btn-primary {
+    padding: 9px 18px;
+    font-size: 12.5px;
+  }
+  .cs-btn-compare {
+    font-size: 12.5px;
+    padding: 6px 4px;
+  }
+  .cs-legend {
+    margin-top: 7px;
+    font-size: 9.5px;
+    gap: 6px 14px;
+  }
+  /* Compact sticky Knowledge Card so full Insight box stays visible above fold */
+  .cs-right {
+    top: 98px;
+  }
+  .cs-detail-card {
+    border-radius: 18px;
+  }
+  .cs-card-hero {
+    aspect-ratio: 16 / 4.25;
+    min-height: 112px;
+    max-height: 128px;
+  }
+  .cs-card-body {
+    padding: 13px 19px 15px;
+  }
+  .cs-card-kicker-row {
+    margin-bottom: 2px;
+  }
+  .cs-card-kicker {
+    font-size: 9.5px;
+  }
+  .cs-card-title {
+    font-size: 25px;
+    margin-bottom: 2px;
+  }
+  .cs-card-sub {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .cs-tabs-bar {
+    padding: 3px;
+    margin-bottom: 10px;
+  }
+  .cs-tab {
+    padding: 6px 4px;
+    font-size: 11.5px;
+  }
+  .cs-spec-list {
+    margin-bottom: 10px;
+  }
+  .cs-spec-row {
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 10px;
+    padding: 5.5px 0;
+  }
+  .cs-spec-key {
+    font-size: 9px;
+  }
+  .cs-spec-val {
+    font-size: 12px;
+    line-height: 1.38;
+  }
+  .cs-insight-box {
+    padding: 9px 14px;
+    border-radius: 11px;
+  }
+  .cs-insight-head {
+    margin-bottom: 2px;
+  }
+  .cs-insight-quote-mark {
+    font-size: 24px;
+    margin-top: 5px;
+  }
+  .cs-insight-title {
+    font-size: 12px;
+  }
+  .cs-insight-box p {
+    font-size: 12.5px;
+    line-height: 1.38;
+    padding-left: 19px;
+  }
+  .cs-snap-box {
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .cs-curve-svg {
+    height: 94px;
+  }
+  .cs-botanical-watermark {
+    width: 240px;
+    height: 240px;
+    opacity: 0.22;
+  }
+}
+
+/* Narrower 125% Laptops (e.g., 1440x900@125% = 1152x640, 1366x768@125% = 1093x590, 1600x900@125% = 1280x650) */
+@media (min-width: 1025px) and (max-width: 1320px),
+       (min-width: 1025px) and (max-height: 675px) {
+  .cs-header {
+    max-width: 315px;
+  }
+  .cs-title {
+    font-size: clamp(22px, 2.05vw, 27px);
+  }
+  .cs-subtitle {
+    font-size: 12.5px;
+    max-width: 295px;
+  }
+  .cs-constellation-stage {
+    margin-top: -84px;
+    justify-content: flex-end;
+    padding-right: 2%;
+  }
+  .cs-constellation-canvas {
+    max-width: 500px;
+  }
+  .cs-actions-bar {
+    margin-top: -6px;
+  }
+}
+
+/* Extra-short 125% Laptops (1366x768@125% = 1093x590) */
+@media (min-width: 1025px) and (max-height: 625px) {
+  .cs-container {
+    padding: 6px 22px 10px;
+  }
+  .cs-header {
+    max-width: 290px;
+  }
+  .cs-constellation-stage {
+    margin-top: -96px;
+    justify-content: flex-end;
+    padding-right: 0;
+  }
+  .cs-constellation-canvas {
+    max-width: 454px;
+  }
+  .cs-card-hero {
+    min-height: 82px;
+    max-height: 92px;
+  }
+  .cs-card-body {
+    padding: 9px 15px 11px;
+  }
+  .cs-card-title {
+    font-size: 21px;
+  }
+  .cs-spec-row {
+    padding: 3.5px 0;
+  }
+  .cs-spec-val {
+    font-size: 11.5px;
+    line-height: 1.32;
+  }
+  .cs-insight-box {
+    padding: 7px 12px;
+  }
+  .cs-insight-box p {
+    font-size: 11.8px;
+    line-height: 1.32;
+  }
+  .cs-btn-primary {
+    padding: 7px 15px;
+    font-size: 12px;
+  }
+  .cs-btn-compare {
+    font-size: 12px;
+  }
+  .cs-legend {
+    margin-top: 4px;
+    font-size: 9px;
+  }
+}
+
+/* Keep right-shifted canvas strictly clear of left header on narrow 125% widths */
+@media (min-width: 1025px) and (max-width: 1220px) and (max-height: 675px) {
+  .cs-header {
+    max-width: 248px;
+  }
+  .cs-constellation-stage {
+    margin-top: -78px;
+    justify-content: flex-end;
+    padding-right: 0;
+  }
+  .cs-constellation-canvas {
+    max-width: 446px;
+  }
+}
+
+/* Phones & narrow split-screens: compact visual emblem + scrollable pill nav */
+@media (max-width: 680px) {
+  #alt-sweeteners-page {
+    padding-top: 16px;
+    padding-bottom: 98px;
+  }
+  .cs-container {
+    padding: 12px 14px 20px;
+  }
+  .cs-header {
+    margin-bottom: 6px;
+  }
+  .cs-eyebrow-row {
+    margin-bottom: 5px;
+  }
+  .cs-eyebrow-link {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+  .cs-title {
+    font-size: clamp(24px, 6.8vw, 30px);
+    line-height: 1.07;
+    margin-bottom: 6px;
+  }
+  .cs-subtitle {
+    font-size: 13.5px;
+    line-height: 1.38;
+    margin-bottom: 8px;
+    max-width: 320px;
+  }
+  .cs-constellation-stage {
+    margin: 2px auto 8px;
+  }
+  .cs-constellation-canvas {
+    max-width: 268px;
     aspect-ratio: 820 / 640;
   }
   /* Hide leaf pill text & twig lines on small phones so the radial orb cluster stays iconic & spotless */
@@ -1917,7 +2264,7 @@ body:has(#beta-staging-banner) .cs-right {
     display: none;
   }
   .cs-cat-orb {
-    width: 17.6%;
+    width: 18.2%;
   }
   .cs-center-orb {
     width: 24.4%;
@@ -1928,12 +2275,14 @@ body:has(#beta-staging-banner) .cs-right {
   }
   .cs-cat-title-short {
     display: block;
-    font-size: clamp(7px, 2.15vw, 9.5px);
+    font-size: clamp(6.2px, 1.85vw, 7.6px);
+    letter-spacing: -0.01em;
     line-height: 1.05;
     padding: 0 2px;
   }
   .cs-center-label {
-    font-size: clamp(6.5px, 1.9vw, 8.5px);
+    font-size: clamp(5.8px, 1.65vw, 7.2px);
+    letter-spacing: 0.06em;
   }
   .cs-tabs-bar {
     display: flex;
@@ -1955,20 +2304,23 @@ body:has(#beta-staging-banner) .cs-right {
   /* Show clean touch pill navigator directly underneath */
   .cs-mobile-nav {
     display: block;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
   .cs-mobile-cats {
     display: flex;
-    gap: 8px;
+    gap: 7px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
     scrollbar-width: none;
-    padding-bottom: 10px;
+    padding-bottom: 9px;
   }
   .cs-mobile-cats::-webkit-scrollbar { display: none; }
   #alt-sweeteners-page .cs-mcat-btn {
     flex-shrink: 0;
-    padding: 7px 13px;
-    min-height: 32px;
+    scroll-snap-align: start;
+    padding: 7px 14px;
+    min-height: 36px;
     border-radius: 999px;
     border: 1px solid var(--cs-line-strong);
     background: var(--cs-card);
@@ -1980,7 +2332,26 @@ body:has(#beta-staging-banner) .cs-right {
     text-transform: uppercase;
     white-space: nowrap;
     cursor: pointer;
-    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    transition: all 0.18s ease;
+  }
+  #alt-sweeteners-page .cs-mcat-btn:active,
+  #alt-sweeteners-page .cs-mitem-btn:active {
+    transform: scale(0.96);
+  }
+  .cs-mcat-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    margin-left: 4px;
+    border-radius: 999px;
+    background: var(--cs-forest);
+    color: #FAF6EF;
+    font-size: 8.5px;
+    vertical-align: middle;
   }
   #alt-sweeteners-page .cs-mcat-btn.active {
     background: var(--cs-gold-soft);
@@ -1995,12 +2366,18 @@ body:has(#beta-staging-banner) .cs-right {
     flex-wrap: wrap;
     gap: 7px;
   }
+  .cs-mobile-hint {
+    font-size: 12px;
+    color: var(--cs-muted);
+    font-style: italic;
+    padding: 4px 2px;
+  }
   #alt-sweeteners-page .cs-mitem-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 13px;
-    min-height: 32px;
+    gap: 5px;
+    padding: 7px 14px;
+    min-height: 36px;
     border-radius: 999px;
     border: 1px solid var(--cs-line-strong);
     background: var(--cs-card);
@@ -2008,7 +2385,8 @@ body:has(#beta-staging-banner) .cs-right {
     font-size: 12.5px;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    transition: all 0.18s ease;
   }
   #alt-sweeteners-page .cs-mitem-btn.active {
     background: var(--cs-forest);
@@ -2020,28 +2398,60 @@ body:has(#beta-staging-banner) .cs-right {
     opacity: 0.28;
   }
 
-  .cs-card-body { padding: 18px 18px 22px; }
-  .cs-card-hero { aspect-ratio: 16 / 7.5; min-height: 146px; }
-  .cs-spec-row { grid-template-columns: 1fr; gap: 3px; padding: 9px 0; }
+  .cs-card-body { padding: 16px 16px 20px; }
+  .cs-card-hero { aspect-ratio: 16 / 7; min-height: 140px; }
+  .cs-spec-row { grid-template-columns: 1fr; gap: 3px; padding: 8px 0; }
   .cs-quick-metrics { grid-template-columns: repeat(2, 1fr); }
   .cs-snap-box { flex-direction: column; align-items: flex-start; gap: 12px; }
   .cs-proc-top { grid-template-columns: 1fr; }
-  .cs-actions-bar { justify-content: flex-start; gap: 10px 14px; }
-  .cs-legend { justify-content: flex-start; font-size: 9.5px; gap: 8px 14px; }
-  .cs-modal { padding: 20px 16px 22px; border-radius: 18px; }
-  .cs-compare-selectors { grid-template-columns: 1fr; gap: 6px; }
-  .cs-vs-badge { padding: 2px 0; text-align: center; }
-  .cs-rings-grid { grid-template-columns: 1fr; gap: 8px; }
-  .cs-ring-val { margin-top: 0; margin-bottom: 4px; }
+  .cs-actions-bar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px 14px;
+    margin-top: 2px;
+  }
+  #alt-sweeteners-page .cs-btn-primary {
+    min-height: 36px;
+    padding: 8px 15px;
+    font-size: 12px;
+    gap: 7px;
+  }
+  #alt-sweeteners-page .cs-btn-compare {
+    min-height: 36px;
+    padding: 7px 4px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .cs-legend { justify-content: flex-start; font-size: 9px; gap: 6px 12px; margin-top: 9px; }
+  .cs-modal {
+    padding: 18px 14px max(22px, env(safe-area-inset-bottom, 0px));
+    border-radius: 18px;
+  }
+  .cs-modal-head { margin-bottom: 12px; }
+  .cs-modal-head h3 { font-size: 23px; }
+  .cs-compare-selectors { grid-template-columns: 1fr; gap: 4px; margin-bottom: 10px; }
+  .cs-vs-badge { padding: 1px 0; text-align: center; }
+  .cs-modal-climate { padding: 8px 11px; margin-bottom: 12px; font-size: 12px; }
+  .cs-rings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 12px; }
+  .cs-ring-card { padding: 10px 4px; border-radius: 12px; }
+  .cs-ring-gauge { width: 58px; height: 58px; margin-bottom: 5px; }
+  .cs-ring-val { font-size: 13.5px; }
+  .cs-ring-lbl { font-size: 8.5px; }
 }
 
 @media (max-width: 400px) {
-  .cs-container { padding: 14px 12px 22px; }
-  .cs-title { font-size: 29px; }
+  .cs-container { padding: 11px 12px 20px; }
+  .cs-title { font-size: 24px; }
+  .cs-constellation-canvas { max-width: 248px; }
+  .cs-actions-bar { gap: 6px 10px; }
+  #alt-sweeteners-page .cs-btn-primary { padding: 7px 12px; font-size: 11.5px; gap: 6px; min-height: 34px; }
+  #alt-sweeteners-page .cs-btn-compare { padding: 6px 2px; font-size: 11.5px; gap: 5px; min-height: 34px; }
   .cs-tabs-bar { gap: 2px; padding: 3px; }
   #alt-sweeteners-page .cs-tab { font-size: 10.5px; padding: 7px 9px; min-height: 32px; }
-  .cs-card-title { font-size: 25px; }
+  .cs-card-title { font-size: 24px; }
   .cs-func-menu { width: min(272px, calc(100vw - 24px)); }
+  .cs-ring-gauge { width: 52px; height: 52px; }
+  .cs-ring-val { font-size: 12.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

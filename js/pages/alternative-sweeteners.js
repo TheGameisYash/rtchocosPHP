@@ -795,6 +795,7 @@
   /* State */
   let activeId = 'khandsari';
   let activeCat = 'traditional';
+  let expandedCat = 'traditional';
   let activeTab = 'glance';
   let activeFn = 'all';
   let isMonsoon = false;
@@ -882,7 +883,7 @@
       }));
 
       // Curved twigs & dots to each leaf sweetener
-      cat.leaves.forEach(leaf => {
+      cat.leaves.forEach((leaf, leafIdx) => {
         const sw = getSw(leaf.id);
         const dir = leaf.align === 'right' ? 1 : -1;
         const startX = cat.x + dir * 44;
@@ -892,19 +893,24 @@
         const c2x = leaf.x - dir * 18;
         const c2y = leaf.y;
 
-        svgEl.appendChild(svgElCreate('path', {
+        const twigEl = svgElCreate('path', {
           d: `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${leaf.x} ${leaf.y}`,
           class: 'cs-twig-line',
           'data-twig-cat': cat.id,
           'data-twig-id': leaf.id
-        }));
+        });
+        twigEl.setAttribute('pathLength', '1');
+        twigEl.style.transitionDelay = `${leafIdx * 45}ms`;
+        svgEl.appendChild(twigEl);
 
-        svgEl.appendChild(svgElCreate('circle', {
+        const dotEl = svgElCreate('circle', {
           cx: leaf.x, cy: leaf.y, r: 4.5,
           class: `cs-leaf-dot status-${sw.fssaiType}`,
           'data-dot-cat': cat.id,
           'data-dot-id': leaf.id
-        }));
+        });
+        dotEl.style.transitionDelay = `${leafIdx * 45 + 35}ms`;
+        svgEl.appendChild(dotEl);
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -913,6 +919,7 @@
         btn.dataset.leafCat = cat.id;
         btn.style.left = `${((leaf.x / 820) * 100).toFixed(2)}%`;
         btn.style.top = `${((leaf.y / 640) * 100).toFixed(2)}%`;
+        btn.style.transitionDelay = `${leafIdx * 45 + 45}ms`;
         btn.setAttribute('aria-label', `${sw.name} (${sw.fssaiTag})`);
         btn.textContent = leaf.short;
 
@@ -920,60 +927,89 @@
         nodesLayer.appendChild(btn);
       });
 
-      // Category Orb HTML button
+      // Category Orb HTML button (click to toggle/expand this orb's branch)
       const orb = document.createElement('button');
       orb.type = 'button';
       orb.className = 'cs-cat-orb';
       orb.dataset.catOrb = cat.id;
       orb.style.left = `${((cat.x / 820) * 100).toFixed(2)}%`;
       orb.style.top = `${((cat.y / 640) * 100).toFixed(2)}%`;
-      orb.setAttribute('aria-label', `Select ${cat.label} category`);
-      orb.innerHTML = `${starPathSvg()}<span class="cs-cat-title cs-cat-title-full">${cat.htmlLabel}</span><span class="cs-cat-title cs-cat-title-short">${cat.orbShort}</span>${cat.sub ? `<span class="cs-cat-sub">${cat.sub}</span>` : ''}`;
+      orb.setAttribute('aria-label', `Toggle ${cat.label} branch`);
+      orb.setAttribute('aria-expanded', 'false');
+      orb.innerHTML = `${starPathSvg()}<span class="cs-cat-title cs-cat-title-full">${cat.htmlLabel}</span><span class="cs-cat-title cs-cat-title-short">${cat.orbShort}</span>${cat.sub ? `<span class="cs-cat-sub">${cat.sub}</span>` : ''}<span class="cs-orb-count" hidden></span>`;
       orb.addEventListener('click', () => {
+        if (expandedCat === cat.id) {
+          expandedCat = null;
+          syncConstellationStates();
+          return;
+        }
+        expandedCat = cat.id;
         activeCat = cat.id;
         const firstMatch = cat.leaves.find(l => matchesFn(getSw(l.id))) || cat.leaves[0];
-        if (firstMatch) selectSweetener(firstMatch.id, cat.id);
+        if (firstMatch) selectSweetener(firstMatch.id, cat.id, true);
+        else syncConstellationStates();
       });
       nodesLayer.appendChild(orb);
     });
   }
 
-  /* Update active & filter highlight states across SVG, Orbs, Leaves, and Mobile Nav */
+  /* Update active, expanded-branch & filter highlight states across SVG, Orbs, Leaves, and Mobile Nav */
   function syncConstellationStates() {
-    // Leaves & twig highlights (shared sweeteners glow in BOTH clusters!)
+    // Only the clicked/expanded category's leaves, dots & twigs bloom open
     document.querySelectorAll('.cs-leaf-node').forEach(btn => {
       const sw = getSw(btn.dataset.leafId);
-      const isActive = btn.dataset.leafId === activeId;
+      const isExpanded = btn.dataset.leafCat === expandedCat;
+      const isActive = isExpanded && btn.dataset.leafId === activeId;
+      btn.classList.toggle('is-expanded', isExpanded);
       btn.classList.toggle('active', isActive);
       btn.classList.toggle('dimmed', !matchesFn(sw));
+      btn.tabIndex = isExpanded ? 0 : -1;
+      btn.setAttribute('aria-hidden', isExpanded ? 'false' : 'true');
       btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     });
 
     document.querySelectorAll('.cs-leaf-dot').forEach(dot => {
       const sw = getSw(dot.dataset.dotId);
-      dot.classList.toggle('active', dot.dataset.dotId === activeId);
+      const isExpanded = dot.dataset.dotCat === expandedCat;
+      dot.classList.toggle('is-expanded', isExpanded);
+      dot.classList.toggle('active', isExpanded && dot.dataset.dotId === activeId);
       dot.classList.toggle('dimmed', !matchesFn(sw));
     });
 
     document.querySelectorAll('.cs-twig-line').forEach(twig => {
       const sw = getSw(twig.dataset.twigId);
-      twig.classList.toggle('active', twig.dataset.twigId === activeId);
+      const isExpanded = twig.dataset.twigCat === expandedCat;
+      twig.classList.toggle('is-expanded', isExpanded);
+      twig.classList.toggle('active', isExpanded && twig.dataset.twigId === activeId);
       twig.classList.toggle('dimmed', !matchesFn(sw));
     });
 
     // Category orbs & radial branches
     CATEGORIES.forEach(cat => {
-      const hasMatch = cat.leaves.some(l => matchesFn(getSw(l.id)));
-      const hasActive = cat.id === activeCat || cat.leaves.some(l => l.id === activeId);
+      const matchCount = cat.leaves.filter(l => matchesFn(getSw(l.id))).length;
+      const hasMatch = matchCount > 0;
+      const isExpanded = cat.id === expandedCat;
+      const isActive = isExpanded || (expandedCat === null && cat.id === activeCat);
       const orb = document.querySelector(`.cs-cat-orb[data-cat-orb="${cat.id}"]`);
       const br = document.querySelector(`.cs-branch-line[data-branch-cat="${cat.id}"]`);
       const jd = document.querySelector(`.cs-joint-dot[data-joint-cat="${cat.id}"]`);
-      orb?.classList.toggle('active', hasActive);
+      const badge = orb?.querySelector('.cs-orb-count');
+      orb?.classList.toggle('active', isActive);
+      orb?.classList.toggle('is-expanded', isExpanded);
       orb?.classList.toggle('dimmed', !hasMatch);
-      br?.classList.toggle('active', hasActive);
+      orb?.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+      br?.classList.toggle('active', isActive);
       br?.classList.toggle('dimmed', !hasMatch);
-      jd?.classList.toggle('active', hasActive);
+      jd?.classList.toggle('active', isActive);
       jd?.classList.toggle('dimmed', !hasMatch);
+      if (badge) {
+        if (activeFn !== 'all' && !isExpanded && hasMatch) {
+          badge.textContent = String(matchCount);
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      }
     });
 
     // Filter reset badge
@@ -1003,28 +1039,42 @@
     if (!catsWrap || !itemsWrap) return;
 
     catsWrap.innerHTML = CATEGORIES.map(cat => {
-      const hasMatch = cat.leaves.some(l => matchesFn(getSw(l.id)));
-      return `<button type="button" class="cs-mcat-btn ${cat.id === activeCat ? 'active' : ''} ${!hasMatch ? 'dimmed' : ''}" data-mcat="${cat.id}" role="tab" aria-selected="${cat.id === activeCat}">${cat.shortLabel}</button>`;
+      const matchCount = cat.leaves.filter(l => matchesFn(getSw(l.id))).length;
+      const isExpanded = cat.id === expandedCat;
+      const countBadge = (activeFn !== 'all' && matchCount > 0) ? ` <span class="cs-mcat-count">${matchCount}</span>` : '';
+      return `<button type="button" class="cs-mcat-btn ${isExpanded ? 'active' : ''} ${matchCount === 0 ? 'dimmed' : ''}" data-mcat="${cat.id}" role="tab" aria-selected="${isExpanded}">${cat.shortLabel}${countBadge}</button>`;
     }).join('');
 
-    const currentCat = getCat(activeCat);
-    itemsWrap.innerHTML = currentCat.leaves.map(leaf => {
-      const sw = getSw(leaf.id);
-      const flag = sw.fssaiType === 'ban' ? '<span class="cs-leaf-flag" aria-hidden="true"></span>' : '';
-      return `<button type="button" class="cs-mitem-btn ${leaf.id === activeId ? 'active' : ''} ${!matchesFn(sw) ? 'dimmed' : ''}" data-mitem="${leaf.id}">${flag}${leaf.short}</button>`;
-    }).join('');
+    if (!expandedCat) {
+      itemsWrap.innerHTML = '<span class="cs-mobile-hint">Tap a category or orb above to open its sweeteners.</span>';
+    } else {
+      const currentCat = getCat(expandedCat);
+      itemsWrap.innerHTML = currentCat.leaves.map(leaf => {
+        const sw = getSw(leaf.id);
+        const flag = sw.fssaiType === 'ban' ? '<span class="cs-leaf-flag" aria-hidden="true"></span>' : '';
+        return `<button type="button" class="cs-mitem-btn ${leaf.id === activeId ? 'active' : ''} ${!matchesFn(sw) ? 'dimmed' : ''}" data-mitem="${leaf.id}">${flag}${leaf.short}</button>`;
+      }).join('');
+    }
 
     catsWrap.querySelectorAll('[data-mcat]').forEach(btn => {
       btn.addEventListener('click', () => {
-        activeCat = btn.dataset.mcat;
-        const c = getCat(activeCat);
+        const targetCat = btn.dataset.mcat;
+        if (expandedCat === targetCat) {
+          expandedCat = null;
+          syncConstellationStates();
+          return;
+        }
+        expandedCat = targetCat;
+        activeCat = targetCat;
+        const c = getCat(targetCat);
         const first = c.leaves.find(l => matchesFn(getSw(l.id))) || c.leaves[0];
-        if (first) selectSweetener(first.id, activeCat);
+        if (first) selectSweetener(first.id, targetCat, true);
+        else syncConstellationStates();
       });
     });
 
     itemsWrap.querySelectorAll('[data-mitem]').forEach(btn => {
-      btn.addEventListener('click', () => selectSweetener(btn.dataset.mitem, activeCat));
+      btn.addEventListener('click', () => selectSweetener(btn.dataset.mitem, expandedCat || activeCat, true));
     });
   }
 
@@ -1309,10 +1359,11 @@
     }
   }
 
-  function selectSweetener(id, catHint) {
+  function selectSweetener(id, catHint, keepExpanded = true) {
     const sw = getSw(id);
     activeId = sw.id;
     activeCat = catHint || sw.primaryCat;
+    if (keepExpanded) expandedCat = activeCat;
     mythView = 'myth';
     renderCardHeader(sw);
     renderTabPanel(sw);
@@ -1327,11 +1378,13 @@
     const offset = circ - (circ * Math.max(0, Math.min(100, value))) / 100;
     return `
       <div class="cs-ring-card">
-        <svg class="cs-ring-svg" viewBox="0 0 88 88">
-          <circle class="cs-ring-bg" cx="44" cy="44" r="36"/>
-          <circle class="cs-ring-fg" cx="44" cy="44" r="36" style="stroke:${color};stroke-dashoffset:${offset.toFixed(1)};"/>
-        </svg>
-        <div class="cs-ring-val">${value}</div>
+        <div class="cs-ring-gauge">
+          <svg class="cs-ring-svg" viewBox="0 0 88 88">
+            <circle class="cs-ring-bg" cx="44" cy="44" r="36"/>
+            <circle class="cs-ring-fg" cx="44" cy="44" r="36" style="stroke:${color};stroke-dashoffset:${offset.toFixed(1)};"/>
+          </svg>
+          <span class="cs-ring-val">${value}</span>
+        </div>
         <div class="cs-ring-lbl">${label}</div>
       </div>`;
   }
@@ -1481,6 +1534,7 @@
   });
 
   document.getElementById('csCenterOrb')?.addEventListener('click', () => {
+    expandedCat = null;
     activeFn = 'all';
     document.querySelectorAll('#csFuncMenu .cs-func-item').forEach(item => {
       const isAll = item.dataset.fn === 'all';
@@ -1510,12 +1564,13 @@
       funcMenu.classList.remove('open');
       funcToggle.setAttribute('aria-expanded', 'false');
 
-      // If active sweetener is filtered out, smoothly jump to first matching one
+      // Jump to and expand the first matching sweetener's cluster
       if (!matchesFn(getSw(activeId))) {
         const first = SWEETENERS.find(matchesFn);
-        if (first) selectSweetener(first.id, first.primaryCat);
+        if (first) selectSweetener(first.id, first.primaryCat, true);
         else syncConstellationStates();
       } else {
+        expandedCat = activeCat;
         syncConstellationStates();
       }
     });
