@@ -19,8 +19,8 @@ if (empty($slug)) {
 
 if (strtolower($slug) === 'alternative-sugars') {
     $pathPrefix = "../";
-    $pageTitle = "Alternative Sweeteners Constellation — Chocolate R&D | RT Chocos Innovation Lab";
-    $pageDescription = "The Chocolate Ingredient Constellation: an interactive visual knowledge system comparing 16 sweeteners for bean-to-bar chocolate, processing notes, snap behaviour, and Indian (FSSAI) law.";
+    $pageTitle = "Alternative Sweeteners — A Formulation View | RT Chocos Innovation Lab";
+    $pageDescription = "A curated formulation view of 16 alternative sweeteners for modern bean-to-bar chocolate — exploring functionality, sensory curves, processing stability, and Indian (FSSAI) law.";
     $pageKeywords = "alternative sweeteners chocolate, sugar-free chocolate India, FSSAI sweeteners chocolate, allulose erythritol monk fruit chocolate, chocolate R&D expert, RT Chocos Innovation Lab";
     $canonicalUrl = "https://www.rtchocos.com/ingredient/alternative-sugars";
     $schemaType = "WebPage";

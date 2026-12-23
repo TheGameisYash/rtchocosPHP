@@ -1,8 +1,8 @@
 /* ==========================================================================
-   RT CHOCOS — THE CHOCOLATE INGREDIENT CONSTELLATION
-   Interactive radial knowledge system for 16 chocolate sweeteners across
-   6 functional clusters, with Indian (FSSAI) regulatory notes, snap audio,
-   scrubbable sweetness curves, processing guides, and synergy comparison.
+   RT CHOCOS — ALTERNATIVE SWEETENERS (EDITORIAL FORMULATION VIEW)
+   Powers the interactive 01–06 overhead petri-dish diagram, live bottom
+   metric readout, quiet 16-sweetener explorer, 4-tab Knowledge Sheet drawer
+   (with Web Audio snap test & scrubbable sweetness curve), and Compare Modal.
    ========================================================================== */
 (() => {
   const pageEl = document.getElementById('alt-sweeteners-page');
@@ -10,124 +10,139 @@
 
   const prefix = pageEl.dataset.pathPrefix || '';
   const IMG_BASE = `${prefix}assets/sweeteners/`;
-  const CENTER = { x: 410, y: 320 };
+  const CENTER = { x: 460, y: 260 };
   const SUCROSE_CURVE = 'M 10 92 Q 65 18, 145 24 T 340 82';
 
-  /* =========================================================================
-     CONSTELLATION GEOMETRY (viewBox 820 x 640 — zero overlaps, crisp margins)
-     ========================================================================= */
+  const DEFAULT_METRICS = {
+    sweetness: '0.8 – 300×',
+    bulking: 'Yes / No',
+    calories: '0 – 4 kcal/g',
+    compat: 'High / Moderate / Low'
+  };
+
+  /* 6 Editorial Categories (01–06 matching the formulation diagram) */
   const CATEGORIES = [
     {
       id: 'traditional',
+      num: '01',
       label: 'Traditional & Unrefined',
-      htmlLabel: 'Traditional<br>&amp; Unrefined',
-      shortLabel: 'Traditional',
-      orbShort: 'Traditional',
-      sub: '',
-      x: 410,
-      y: 118,
-      jointAngle: -90,
-      leaves: [
-        { id: 'khandsari', short: 'Khandsari', x: 476, y: 34, align: 'right' },
-        { id: 'coconut', short: 'Coconut Sugar', x: 498, y: 72, align: 'right' },
-        { id: 'jaggery', short: 'Palm Jaggery', x: 508, y: 112, align: 'right' },
-        { id: 'date', short: 'Date Sugar', x: 496, y: 150, align: 'right' }
-      ]
-    },
-    {
-      id: 'bulk',
-      label: 'Bulk Sweeteners',
-      htmlLabel: 'Bulk<br>Sweeteners',
-      shortLabel: 'Bulk',
-      orbShort: 'Bulk',
-      sub: '',
-      x: 590,
-      y: 224,
-      jointAngle: -28,
-      leaves: [
-        { id: 'allulose', short: 'Allulose', x: 660, y: 162, align: 'right' },
-        { id: 'erythritol', short: 'Erythritol', x: 678, y: 214, align: 'right' },
-        { id: 'isomalt', short: 'Isomalt', x: 664, y: 266, align: 'right' }
-      ]
-    },
-    {
-      id: 'polyols',
-      label: 'Polyols',
-      htmlLabel: 'Polyols',
-      shortLabel: 'Polyols',
-      orbShort: 'Polyols',
-      sub: '(Sugar Alcohols)',
-      x: 590,
-      y: 422,
-      jointAngle: 28,
-      leaves: [
-        { id: 'xylitol', short: 'Xylitol', x: 664, y: 378, align: 'right' },
-        { id: 'maltitol', short: 'Maltitol', x: 678, y: 426, align: 'right' },
-        { id: 'sorbitol', short: 'Sorbitol', x: 658, y: 474, align: 'right' }
-      ]
-    },
-    {
-      id: 'functional',
-      label: 'Functional & Speciality',
-      htmlLabel: 'Functional<br>&amp; Speciality',
-      shortLabel: 'Functional',
-      orbShort: 'Functional',
-      sub: '',
-      x: 410,
-      y: 526,
-      jointAngle: 90,
-      leaves: [
-        { id: 'inulin', short: 'Inulin', x: 492, y: 500, align: 'right' },
-        { id: 'fos', short: 'FOS', x: 496, y: 538, align: 'right' },
-        { id: 'dextrin', short: 'Resistant Dextrin', x: 476, y: 578, align: 'right' }
-      ]
-    },
-    {
-      id: 'intense',
-      label: 'High-Intensity',
-      htmlLabel: 'High-<br>Intensity',
-      shortLabel: 'High-Intensity',
-      orbShort: 'Intense',
-      sub: '',
-      x: 230,
-      y: 422,
-      jointAngle: 152,
-      leaves: [
-        { id: 'monkfruit', short: 'Monk Fruit', x: 154, y: 378, align: 'left' },
-        { id: 'stevia', short: 'Stevia', x: 142, y: 426, align: 'left' },
-        { id: 'sucralose', short: 'Sucralose', x: 162, y: 474, align: 'left' }
-      ]
+      htmlTitle: 'Traditional &<br>Unrefined',
+      shortLabel: '01 Traditional',
+      leftPct: 5.5,
+      topPct: 6.5,
+      anchor: { x: 311, y: 135 },
+      linePath: 'M 244 82 L 260 82 Q 268 82, 274 88 L 311 135',
+      items: ['khandsari', 'jaggery', 'coconut', 'date'],
+      metrics: {
+        sweetness: '0.6 – 1.0×',
+        bulking: 'Yes (Full)',
+        calories: '3.2 – 3.9 kcal/g',
+        compat: 'High (Pre-Dry)'
+      }
     },
     {
       id: 'lowcal',
+      num: '02',
       label: 'Low / Zero-Calorie',
-      htmlLabel: 'Low / Zero-<br>Calorie',
-      shortLabel: 'Low / Zero-Cal',
-      orbShort: 'Zero-Cal',
-      sub: '',
-      x: 230,
-      y: 224,
-      jointAngle: -152,
-      leaves: [
-        { id: 'allulose', short: 'Allulose', x: 160, y: 162, align: 'left' },
-        { id: 'erythritol', short: 'Erythritol', x: 142, y: 214, align: 'left' },
-        { id: 'monkfruit', short: 'Monk Fruit', x: 162, y: 266, align: 'left' }
-      ]
+      htmlTitle: 'Low /<br>Zero-Calorie',
+      shortLabel: '02 Low / Zero-Cal',
+      leftPct: 1.5,
+      topPct: 40.5,
+      anchor: { x: 266, y: 260 },
+      linePath: 'M 206 260 L 266 260',
+      items: ['allulose', 'erythritol', 'monkfruit'],
+      metrics: {
+        sweetness: '0.7 – 250×',
+        bulking: 'Blend Needed',
+        calories: '0 – 0.4 kcal/g',
+        compat: 'Moderate – High'
+      }
+    },
+    {
+      id: 'intense',
+      num: '03',
+      label: 'High-Intensity',
+      htmlTitle: 'High-Intensity',
+      shortLabel: '03 High-Intensity',
+      leftPct: 5.2,
+      topPct: 74.5,
+      anchor: { x: 311, y: 385 },
+      linePath: 'M 232 422 L 256 422 Q 266 422, 273 416 L 311 385',
+      items: ['stevia', 'sucralose', 'monkfruit'],
+      metrics: {
+        sweetness: '150 – 600×',
+        bulking: 'No (Trace Only)',
+        calories: '0 kcal/g',
+        compat: 'Partner-Dependent'
+      }
+    },
+    {
+      id: 'bulk',
+      num: '04',
+      label: 'Bulk Sweeteners',
+      htmlTitle: 'Bulk<br>Sweeteners',
+      shortLabel: '04 Bulk',
+      leftPct: 74.8,
+      topPct: 6.5,
+      anchor: { x: 609, y: 135 },
+      linePath: 'M 678 82 L 660 82 Q 652 82, 646 88 L 609 135',
+      items: ['allulose', 'erythritol', 'isomalt'],
+      metrics: {
+        sweetness: '0.45 – 0.7×',
+        bulking: 'Yes (1:1)',
+        calories: '0.2 – 2.0 kcal/g',
+        compat: 'High (Check RH)'
+      }
+    },
+    {
+      id: 'polyols',
+      num: '05',
+      label: 'Polyols',
+      htmlTitle: 'Polyols',
+      shortLabel: '05 Polyols',
+      leftPct: 78.2,
+      topPct: 40.5,
+      anchor: { x: 654, y: 260 },
+      linePath: 'M 712 260 L 654 260',
+      items: ['xylitol', 'maltitol', 'sorbitol'],
+      metrics: {
+        sweetness: '0.5 – 1.0×',
+        bulking: 'Yes (Bars/Fillings)',
+        calories: '2.2 – 2.6 kcal/g',
+        compat: 'High (Bars) · Low (Sorbitol)'
+      }
+    },
+    {
+      id: 'functional',
+      num: '06',
+      label: 'Functional & Specialty',
+      htmlTitle: 'Functional &<br>Specialty',
+      shortLabel: '06 Functional',
+      leftPct: 74.8,
+      topPct: 74.5,
+      anchor: { x: 609, y: 385 },
+      linePath: 'M 678 422 L 660 422 Q 652 422, 646 416 L 609 385',
+      items: ['inulin', 'fos', 'dextrin'],
+      metrics: {
+        sweetness: '0 – 0.5×',
+        bulking: 'Yes (Co-Bulker)',
+        calories: '1.5 – 2.0 kcal/g',
+        compat: 'Moderate (Viscosity)'
+      }
     }
   ];
 
-  /* =========================================================================
-     DATA — 16 VERIFIED CHOCOLATE SWEETENERS (Single Source of Truth)
-     ========================================================================= */
+  /* All 16 Verified Chocolate Sweeteners (Single Source of Truth) */
   const SWEETENERS = [
     {
       id: 'khandsari',
       primaryCat: 'traditional',
-      kicker: 'Traditional & Unrefined',
+      kicker: '01 · Traditional & Unrefined',
+      shortName: 'Khandsari',
       name: 'Khandsari Sugar',
       sub: 'Desi Khand  |  Unrefined Cane Sugar',
+      summary: 'Closest 1:1 sulphurless swap for white sugar with crisp snap and warm cane depth.',
       img: 'hero-khandsari.jpg',
-      fns: ['bulk-snap', 'fssai-ok', 'craft'],
       fssaiTag: 'Permitted',
       fssaiType: 'ok',
       sweetness: '~95–100%',
@@ -164,11 +179,12 @@
     {
       id: 'coconut',
       primaryCat: 'traditional',
-      kicker: 'Traditional & Unrefined',
+      kicker: '01 · Traditional & Unrefined',
+      shortName: 'Coconut Sugar',
       name: 'Coconut Sugar',
       sub: 'Dehydrated Palm Blossom Sap',
+      summary: 'Warm caramel–butterscotch depth for dark bars; pre-dry before grinding in humid weather.',
       img: 'hero-coconut.jpg',
-      fns: ['bulk-snap', 'fssai-ok', 'craft'],
       fssaiTag: 'Permitted',
       fssaiType: 'ok',
       sweetness: '~90%',
@@ -205,11 +221,12 @@
     {
       id: 'jaggery',
       primaryCat: 'traditional',
-      kicker: 'Traditional & Unrefined',
+      kicker: '01 · Traditional & Unrefined',
+      shortName: 'Jaggery',
       name: 'Palm Jaggery',
       sub: 'Karupatti  |  Palmyra Palm Sap',
+      summary: 'Deep smoky South Indian heritage flavour; dehydrate thoroughly and foil-seal bars.',
       img: 'hero-jaggery.jpg',
-      fns: ['fssai-ok', 'craft'],
       fssaiTag: 'Permitted',
       fssaiType: 'ok',
       sweetness: '~80–90%',
@@ -246,11 +263,12 @@
     {
       id: 'date',
       primaryCat: 'traditional',
-      kicker: 'Traditional & Unrefined',
+      kicker: '01 · Traditional & Unrefined',
+      shortName: 'Date Sugar',
       name: 'Date Sugar',
       sub: 'Whole Dehydrated Date Powder',
+      summary: 'Whole-fruit powder with 8–10% fibre that soaks up cocoa butter—raise fat +4–8%.',
       img: 'hero-date.jpg',
-      fns: ['fssai-ok', 'craft'],
       fssaiTag: 'Permitted',
       fssaiType: 'ok',
       sweetness: '~60–70%',
@@ -287,11 +305,12 @@
     {
       id: 'allulose',
       primaryCat: 'bulk',
-      kicker: 'Bulk Sweeteners  ·  Low / Zero-Cal',
+      kicker: '02 Low-Cal  ·  04 Bulk',
+      shortName: 'Allulose',
       name: 'Allulose',
       sub: 'D-Psicose  |  Rare Sugar',
+      summary: 'Cleanest sucrose-like sugar-free melt; keep refining below 45°C and seal from humidity.',
       img: 'hero-bulk.jpg',
-      fns: ['low-cal'],
       fssaiTag: 'NSF Req.',
       fssaiType: 'nsf',
       sweetness: '~70%',
@@ -328,11 +347,12 @@
     {
       id: 'erythritol',
       primaryCat: 'bulk',
-      kicker: 'Bulk Sweeteners  ·  Low / Zero-Cal',
+      kicker: '02 Low-Cal  ·  04 Bulk',
+      shortName: 'Erythritol',
       name: 'Erythritol',
       sub: 'INS 968  |  Fermented Polyol',
+      summary: 'Crisp monsoon-stable snap at 15–22% blends; strong cooling chill at high solo dosage.',
       img: 'hero-bulk.jpg',
-      fns: ['bulk-snap', 'low-cal', 'monsoon-safe', 'fssai-ok'],
       fssaiTag: 'Permitted*',
       fssaiType: 'ok',
       sweetness: '~70%',
@@ -369,11 +389,12 @@
     {
       id: 'isomalt',
       primaryCat: 'bulk',
-      kicker: 'Bulk Sweeteners',
+      kicker: '04 · Bulk Sweeteners',
+      shortName: 'Isomalt',
       name: 'Isomalt',
       sub: 'INS 953  |  Disaccharide Polyol',
+      summary: 'Neutral, non-cooling glassy snap for sugar-free moulded bars—boost its mild 50% sweetness.',
       img: 'hero-bulk.jpg',
-      fns: ['bulk-snap', 'monsoon-safe', 'fssai-ok'],
       fssaiTag: 'Permitted*',
       fssaiType: 'ok',
       sweetness: '~45–65%',
@@ -410,11 +431,12 @@
     {
       id: 'xylitol',
       primaryCat: 'polyols',
-      kicker: 'Polyols  (Sugar Alcohols)',
+      kicker: '05 · Polyols',
+      shortName: 'Xylitol',
       name: 'Xylitol',
       sub: 'INS 967  |  5-Carbon Polyol',
+      summary: 'Matches sugar sweetness 1:1 with a sharp icy chill—best suited to mint or citrus bars.',
       img: 'hero-bulk.jpg',
-      fns: ['bulk-snap', 'fssai-ok'],
       fssaiTag: 'Permitted*',
       fssaiType: 'ok',
       sweetness: '~95–100%',
@@ -451,11 +473,12 @@
     {
       id: 'maltitol',
       primaryCat: 'polyols',
-      kicker: 'Polyols  (Sugar Alcohols)',
+      kicker: '05 · Polyols',
+      shortName: 'Maltitol',
       name: 'Maltitol',
       sub: 'INS 965  |  Disaccharide Polyol',
+      summary: 'Supermarket sugar-free workhorse with 1:1 snap, but carries GI ~35 and gut distress.',
       img: 'hero-bulk.jpg',
-      fns: ['bulk-snap', 'monsoon-safe', 'fssai-ok'],
       fssaiTag: 'Permitted*',
       fssaiType: 'ok',
       sweetness: '~75–90%',
@@ -492,11 +515,12 @@
     {
       id: 'sorbitol',
       primaryCat: 'polyols',
-      kicker: 'Polyols  (Sugar Alcohols)',
+      kicker: '05 · Polyols',
+      shortName: 'Sorbitol',
       name: 'Sorbitol',
-      sub: 'INS 420  |  6-Carbon Polyol / Humectant',
+      sub: 'INS 420  |  Polyol Humectant',
+      summary: 'Water-binding humectant built for soft ganache & truffle centres, not solid bars.',
       img: 'hero-bulk.jpg',
-      fns: ['fssai-ok'],
       fssaiTag: 'Permitted*',
       fssaiType: 'ok',
       sweetness: '~50–60%',
@@ -533,11 +557,12 @@
     {
       id: 'inulin',
       primaryCat: 'functional',
-      kicker: 'Functional & Speciality',
+      kicker: '06 · Functional & Specialty',
+      shortName: 'Inulin',
       name: 'Chicory Inulin',
       sub: 'Prebiotic Dietary Fibre  |  DP Grade',
+      summary: 'Structural prebiotic fibre—always specify chain length (DP) for sweetness & viscosity.',
       img: 'hero-fibre.jpg',
-      fns: ['low-cal', 'fssai-ok'],
       fssaiTag: 'Permitted',
       fssaiType: 'ok',
       sweetness: '0–50%',
@@ -574,11 +599,12 @@
     {
       id: 'fos',
       primaryCat: 'functional',
-      kicker: 'Functional & Speciality',
+      kicker: '06 · Functional & Specialty',
+      shortName: 'FOS',
       name: 'FOS',
       sub: 'Fructo-oligosaccharides  |  Short-Chain Prebiotic',
+      summary: 'Light, sugar-like short-chain prebiotic fibre with friendlier flow than long-chain inulin.',
       img: 'hero-fibre.jpg',
-      fns: ['low-cal', 'fssai-ok'],
       fssaiTag: 'Permitted',
       fssaiType: 'ok',
       sweetness: '~30–50%',
@@ -615,11 +641,12 @@
     {
       id: 'dextrin',
       primaryCat: 'functional',
-      kicker: 'Functional & Speciality',
+      kicker: '06 · Functional & Specialty',
+      shortName: 'Resistant Dextrin',
       name: 'Resistant Dextrin',
       sub: 'Soluble Prebiotic Fibre  |  Low-Sweet Bulker',
+      summary: 'Neutral, gut-friendly prebiotic co-bulker with calmer Indian monsoon handling.',
       img: 'hero-fibre.jpg',
-      fns: ['low-cal', 'monsoon-safe', 'fssai-ok'],
       fssaiTag: 'Permitted',
       fssaiType: 'ok',
       sweetness: '~0–10%',
@@ -656,11 +683,12 @@
     {
       id: 'monkfruit',
       primaryCat: 'intense',
-      kicker: 'High-Intensity  ·  Low / Zero-Cal',
+      kicker: '02 Low-Cal  ·  03 High-Intensity',
+      shortName: 'Monk Fruit',
       name: 'Monk Fruit Extract',
       sub: 'Luo Han Guo  |  Mogroside V',
+      summary: 'Clean zero-calorie trace booster (<0.25%) that closes the sweetness gap of bulk bases.',
       img: 'hero-intense.jpg',
-      fns: ['low-cal', 'monsoon-safe', 'trace'],
       fssaiTag: 'NSF Req.',
       fssaiType: 'nsf',
       sweetness: '150–250×',
@@ -697,11 +725,12 @@
     {
       id: 'stevia',
       primaryCat: 'intense',
-      kicker: 'High-Intensity  ·  Global Ref. Only',
+      kicker: '03 · High-Intensity  ·  Global Ref. Only',
+      shortName: 'Stevia',
       name: 'Stevia',
       sub: 'INS 960  |  Reb A vs. Reb M',
+      summary: 'Global label reference (Reb M > Reb A) — NOT permitted in Indian chocolate (FCS 5.1.3).',
       img: 'hero-intense.jpg',
-      fns: ['low-cal', 'monsoon-safe', 'trace'],
       fssaiTag: 'Restricted IN',
       fssaiType: 'ban',
       sweetness: '200–350×',
@@ -738,11 +767,12 @@
     {
       id: 'sucralose',
       primaryCat: 'intense',
-      kicker: 'High-Intensity',
+      kicker: '03 · High-Intensity',
+      shortName: 'Sucralose',
       name: 'Sucralose',
       sub: 'INS 955  |  Intense Sweetener',
+      summary: 'Permitted under FSSAI FCS 5.1.3 at GMP (~600× sweetness); requires label declarations.',
       img: 'hero-intense.jpg',
-      fns: ['low-cal', 'monsoon-safe', 'fssai-ok', 'trace'],
       fssaiTag: 'Permitted*',
       fssaiType: 'ok',
       sweetness: '~600×',
@@ -778,26 +808,14 @@
     }
   ];
 
-  const FUNCTION_LABELS = {
-    all: 'Explore by Function',
-    'bulk-snap': '1:1 Bulk & Snap',
-    'low-cal': 'Low / Zero-Cal',
-    'monsoon-safe': 'Monsoon-Safe',
-    'fssai-ok': 'FSSAI Permitted',
-    craft: 'Clean-Label Craft',
-    trace: 'Trace Extracts'
-  };
-
-  /* Preload studio photos for zero-lag card switching */
-  const uniqueImgs = [...new Set(SWEETENERS.map(s => s.img))];
-  uniqueImgs.forEach(file => { const img = new Image(); img.src = IMG_BASE + file; });
+  // Preload banner photos
+  [...new Set(SWEETENERS.map(s => s.img))].forEach(file => { const i = new Image(); i.src = IMG_BASE + file; });
 
   /* State */
-  let activeId = 'khandsari';
-  let activeCat = 'traditional';
-  let expandedCat = 'traditional';
-  let activeTab = 'glance';
-  let activeFn = 'all';
+  let hoveredCat = null;
+  let activeCatFilter = 'all';
+  let drawerId = 'khandsari';
+  let drawerTab = 'glance';
   let isMonsoon = false;
   let mythView = 'myth';
   let cmpA = 'khandsari';
@@ -805,317 +823,231 @@
   let cmpRatio = 60;
   let audioCtx = null;
 
-  /* Helper lookups */
   const getSw = (id) => SWEETENERS.find(s => s.id === id) || SWEETENERS[0];
   const getCat = (id) => CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
-  const matchesFn = (sw) => activeFn === 'all' || sw.fns.includes(activeFn);
 
-  /* =========================================================================
-     1. BUILD SVG CONSTELLATION & INTERACTIVE NODES
-     ========================================================================= */
-  const svgEl = document.getElementById('csSvg');
-  const nodesLayer = document.getElementById('csNodesLayer');
-
-  function svgElCreate(tag, attrs = {}) {
+  function createSvg(tag, attrs = {}) {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
     Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
     return el;
   }
 
-  function starPathSvg() {
-    return `<svg class="cs-cat-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 1.5c.3 5.2 2 7.3 7.5 10.5-5.5 3.2-7.2 5.3-7.5 10.5-.3-5.2-2-7.3-7.5-10.5 5.5-3.2 7.2-5.3 7.5-10.5Z"/>
-      <path d="M12 5.2c1.1 3.6 2.8 5.3 6.2 6.8-3.4 1.5-5.1 3.2-6.2 6.8-1.1-3.6-2.8-5.3-6.2-6.8 3.4-1.5 5.1-3.2 6.2-6.8Z" opacity=".45" transform="rotate(45 12 12)"/>
-    </svg>`;
-  }
-
-  function buildConstellation() {
-    if (!svgEl || !nodesLayer) return;
-    svgEl.innerHTML = '';
-    nodesLayer.innerHTML = '';
-
-    // Concentric orbital rings
-    [122, 186, 224].forEach((r, idx) => {
-      svgEl.appendChild(svgElCreate('circle', {
-        cx: CENTER.x,
-        cy: CENTER.y,
-        r,
-        class: idx === 1 ? 'cs-orbit-ring dashed' : 'cs-orbit-ring'
-      }));
-    });
-
-    // Subtle golden sparkle dust dots matching reference concept
-    const sparkles = [
-      [286, 134, 2.2], [312, 178, 1.5], [204, 108, 1.4], [520, 146, 1.8], [556, 118, 1.2],
-      [626, 314, 1.9], [608, 342, 1.3], [190, 312, 1.7], [206, 344, 1.3], [308, 496, 1.8],
-      [272, 474, 1.2], [534, 488, 1.7], [558, 522, 1.3], [346, 62, 1.5], [448, 608, 1.5],
-      [112, 290, 1.2], [708, 326, 1.4], [336, 232, 1.3], [486, 236, 1.3], [342, 412, 1.4],
-      [482, 410, 1.2], [250, 294, 1.1], [568, 296, 1.1]
-    ];
-    sparkles.forEach(([x, y, r], i) => {
-      const sp = svgElCreate('circle', { cx: x, cy: y, r, class: 'cs-sparkle' });
-      sp.style.animationDelay = `${(-i * 0.45).toFixed(2)}s`;
-      svgEl.appendChild(sp);
-    });
-
-    // Category branches, twigs, dots & HTML interactive orbs/leaf nodes
-    CATEGORIES.forEach(cat => {
-      // Radial branch from center medallion edge to category orb
-      const rad = (cat.jointAngle * Math.PI) / 180;
-      const sx = CENTER.x + Math.cos(rad) * 86;
-      const sy = CENTER.y + Math.sin(rad) * 86;
-      const midX = (sx + cat.x) / 2;
-      const midY = (sy + cat.y) / 2;
-
-      svgEl.appendChild(svgElCreate('line', {
-        x1: sx, y1: sy, x2: cat.x, y2: cat.y,
-        class: 'cs-branch-line',
-        'data-branch-cat': cat.id
-      }));
-
-      // Golden junction node on mid-ring
-      const jx = CENTER.x + Math.cos(rad) * 122;
-      const jy = CENTER.y + Math.sin(rad) * 122;
-      svgEl.appendChild(svgElCreate('circle', {
-        cx: jx || midX, cy: jy || midY, r: 4,
-        class: 'cs-joint-dot',
-        'data-joint-cat': cat.id
-      }));
-
-      // Curved twigs & dots to each leaf sweetener
-      cat.leaves.forEach((leaf, leafIdx) => {
-        const sw = getSw(leaf.id);
-        const dir = leaf.align === 'right' ? 1 : -1;
-        const startX = cat.x + dir * 44;
-        const startY = cat.y + (leaf.y - cat.y) * 0.34;
-        const c1x = startX + dir * 24;
-        const c1y = startY + (leaf.y - startY) * 0.15;
-        const c2x = leaf.x - dir * 18;
-        const c2y = leaf.y;
-
-        const twigEl = svgElCreate('path', {
-          d: `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${leaf.x} ${leaf.y}`,
-          class: 'cs-twig-line',
-          'data-twig-cat': cat.id,
-          'data-twig-id': leaf.id
-        });
-        twigEl.setAttribute('pathLength', '1');
-        twigEl.style.transitionDelay = `${leafIdx * 45}ms`;
-        svgEl.appendChild(twigEl);
-
-        const dotEl = svgElCreate('circle', {
-          cx: leaf.x, cy: leaf.y, r: 4.5,
-          class: `cs-leaf-dot status-${sw.fssaiType}`,
-          'data-dot-cat': cat.id,
-          'data-dot-id': leaf.id
-        });
-        dotEl.style.transitionDelay = `${leafIdx * 45 + 35}ms`;
-        svgEl.appendChild(dotEl);
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `cs-leaf-node align-${leaf.align}`;
-        btn.dataset.leafId = leaf.id;
-        btn.dataset.leafCat = cat.id;
-        btn.style.left = `${((leaf.x / 820) * 100).toFixed(2)}%`;
-        btn.style.top = `${((leaf.y / 640) * 100).toFixed(2)}%`;
-        btn.style.transitionDelay = `${leafIdx * 45 + 45}ms`;
-        btn.setAttribute('aria-label', `${sw.name} (${sw.fssaiTag})`);
-        btn.textContent = leaf.short;
-
-        btn.addEventListener('click', () => selectSweetener(leaf.id, cat.id));
-        nodesLayer.appendChild(btn);
-      });
-
-      // Category Orb HTML button (click to toggle/expand this orb's branch)
-      const orb = document.createElement('button');
-      orb.type = 'button';
-      orb.className = 'cs-cat-orb';
-      orb.dataset.catOrb = cat.id;
-      orb.style.left = `${((cat.x / 820) * 100).toFixed(2)}%`;
-      orb.style.top = `${((cat.y / 640) * 100).toFixed(2)}%`;
-      orb.setAttribute('aria-label', `Toggle ${cat.label} branch`);
-      orb.setAttribute('aria-expanded', 'false');
-      orb.innerHTML = `${starPathSvg()}<span class="cs-cat-title cs-cat-title-full">${cat.htmlLabel}</span><span class="cs-cat-title cs-cat-title-short">${cat.orbShort}</span>${cat.sub ? `<span class="cs-cat-sub">${cat.sub}</span>` : ''}<span class="cs-orb-count" hidden></span>`;
-      orb.addEventListener('click', () => {
-        if (expandedCat === cat.id) {
-          expandedCat = null;
-          syncConstellationStates();
-          return;
-        }
-        expandedCat = cat.id;
-        activeCat = cat.id;
-        const firstMatch = cat.leaves.find(l => matchesFn(getSw(l.id))) || cat.leaves[0];
-        if (firstMatch) selectSweetener(firstMatch.id, cat.id, true);
-        else syncConstellationStates();
-      });
-      nodesLayer.appendChild(orb);
-    });
-  }
-
-  /* Update active, expanded-branch & filter highlight states across SVG, Orbs, Leaves, and Mobile Nav */
-  function syncConstellationStates() {
-    // Only the clicked/expanded category's leaves, dots & twigs bloom open
-    document.querySelectorAll('.cs-leaf-node').forEach(btn => {
-      const sw = getSw(btn.dataset.leafId);
-      const isExpanded = btn.dataset.leafCat === expandedCat;
-      const isActive = isExpanded && btn.dataset.leafId === activeId;
-      btn.classList.toggle('is-expanded', isExpanded);
-      btn.classList.toggle('active', isActive);
-      btn.classList.toggle('dimmed', !matchesFn(sw));
-      btn.tabIndex = isExpanded ? 0 : -1;
-      btn.setAttribute('aria-hidden', isExpanded ? 'false' : 'true');
-      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-    });
-
-    document.querySelectorAll('.cs-leaf-dot').forEach(dot => {
-      const sw = getSw(dot.dataset.dotId);
-      const isExpanded = dot.dataset.dotCat === expandedCat;
-      dot.classList.toggle('is-expanded', isExpanded);
-      dot.classList.toggle('active', isExpanded && dot.dataset.dotId === activeId);
-      dot.classList.toggle('dimmed', !matchesFn(sw));
-    });
-
-    document.querySelectorAll('.cs-twig-line').forEach(twig => {
-      const sw = getSw(twig.dataset.twigId);
-      const isExpanded = twig.dataset.twigCat === expandedCat;
-      twig.classList.toggle('is-expanded', isExpanded);
-      twig.classList.toggle('active', isExpanded && twig.dataset.twigId === activeId);
-      twig.classList.toggle('dimmed', !matchesFn(sw));
-    });
-
-    // Category orbs & radial branches
-    CATEGORIES.forEach(cat => {
-      const matchCount = cat.leaves.filter(l => matchesFn(getSw(l.id))).length;
-      const hasMatch = matchCount > 0;
-      const isExpanded = cat.id === expandedCat;
-      const isActive = isExpanded || (expandedCat === null && cat.id === activeCat);
-      const orb = document.querySelector(`.cs-cat-orb[data-cat-orb="${cat.id}"]`);
-      const br = document.querySelector(`.cs-branch-line[data-branch-cat="${cat.id}"]`);
-      const jd = document.querySelector(`.cs-joint-dot[data-joint-cat="${cat.id}"]`);
-      const badge = orb?.querySelector('.cs-orb-count');
-      orb?.classList.toggle('active', isActive);
-      orb?.classList.toggle('is-expanded', isExpanded);
-      orb?.classList.toggle('dimmed', !hasMatch);
-      orb?.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-      br?.classList.toggle('active', isActive);
-      br?.classList.toggle('dimmed', !hasMatch);
-      jd?.classList.toggle('active', isActive);
-      jd?.classList.toggle('dimmed', !hasMatch);
-      if (badge) {
-        if (activeFn !== 'all' && !isExpanded && hasMatch) {
-          badge.textContent = String(matchCount);
-          badge.hidden = false;
-        } else {
-          badge.hidden = true;
-        }
-      }
-    });
-
-    // Filter reset badge
-    const resetBtn = document.getElementById('csFilterReset');
-    const countEl = document.getElementById('csFilterCount');
-    const labelEl = document.getElementById('csFuncLabel');
-    if (labelEl) labelEl.textContent = FUNCTION_LABELS[activeFn] || 'Explore by Function';
-    if (resetBtn && countEl) {
-      if (activeFn === 'all') {
-        resetBtn.hidden = true;
-      } else {
-        const matchCount = SWEETENERS.filter(matchesFn).length;
-        countEl.textContent = `${matchCount} match${matchCount === 1 ? '' : 'es'}`;
-        resetBtn.hidden = false;
-      }
-    }
-
-    renderMobileNav();
+  function arcPath(cx, cy, r, startDeg, endDeg) {
+    const s = (startDeg * Math.PI) / 180;
+    const e = (endDeg * Math.PI) / 180;
+    const x1 = cx + r * Math.cos(s), y1 = cy + r * Math.sin(s);
+    const x2 = cx + r * Math.cos(e), y2 = cy + r * Math.sin(e);
+    const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
   }
 
   /* =========================================================================
-     2. MOBILE TOUCH NAVIGATOR (<= 680px clean pill browsing)
+     1. BUILD HERO PETRI-DISH DIAGRAM (SVG + 01–06 CALLOUTS + MOBILE GRID)
      ========================================================================= */
-  function renderMobileNav() {
-    const catsWrap = document.getElementById('csMobileCats');
-    const itemsWrap = document.getElementById('csMobileItems');
-    if (!catsWrap || !itemsWrap) return;
+  function updateMetricsStrip(catId) {
+    const strip = document.getElementById('swMetricsStrip');
+    const m = catId ? getCat(catId).metrics : DEFAULT_METRICS;
+    document.getElementById('swMetricSweet').textContent = m.sweetness;
+    document.getElementById('swMetricBulk').textContent = m.bulking;
+    document.getElementById('swMetricCal').textContent = m.calories;
+    document.getElementById('swMetricCompat').textContent = m.compat;
+    strip?.classList.toggle('is-hovered', Boolean(catId));
+  }
 
-    catsWrap.innerHTML = CATEGORIES.map(cat => {
-      const matchCount = cat.leaves.filter(l => matchesFn(getSw(l.id))).length;
-      const isExpanded = cat.id === expandedCat;
-      const countBadge = (activeFn !== 'all' && matchCount > 0) ? ` <span class="cs-mcat-count">${matchCount}</span>` : '';
-      return `<button type="button" class="cs-mcat-btn ${isExpanded ? 'active' : ''} ${matchCount === 0 ? 'dimmed' : ''}" data-mcat="${cat.id}" role="tab" aria-selected="${isExpanded}">${cat.shortLabel}${countBadge}</button>`;
+  function applyHoverState(catId) {
+    hoveredCat = catId;
+    document.getElementById('swDishWrap')?.classList.toggle('has-focus', Boolean(catId));
+    document.querySelectorAll('.sw-callout').forEach(el => {
+      el.classList.toggle('active', el.dataset.callout === catId);
+      el.classList.toggle('dimmed', Boolean(catId && el.dataset.callout !== catId));
+    });
+    document.querySelectorAll('.sw-connector').forEach(el => {
+      el.classList.toggle('active', el.dataset.conn === catId);
+      el.classList.toggle('dimmed', Boolean(catId && el.dataset.conn !== catId));
+    });
+    document.querySelectorAll('.sw-anchor-dot').forEach(el => {
+      el.classList.toggle('active', el.dataset.anchor === catId);
+      el.classList.toggle('dimmed', Boolean(catId && el.dataset.anchor !== catId));
+    });
+    document.querySelectorAll('.sw-rim-arc').forEach(el => {
+      const side = el.dataset.arcSide;
+      const isLeft = catId && ['traditional', 'lowcal', 'intense'].includes(catId);
+      const isRight = catId && ['bulk', 'polyols', 'functional'].includes(catId);
+      el.classList.toggle('active', (side === 'left' && isLeft) || (side === 'right' && isRight));
+    });
+    updateMetricsStrip(catId);
+  }
+
+  function buildDiagram() {
+    const svg = document.getElementById('swDiagramSvg');
+    const layer = document.getElementById('swCalloutsLayer');
+    const mobileIdx = document.getElementById('swMobileIndex');
+    if (!svg || !layer) return;
+
+    svg.innerHTML = '';
+    layer.innerHTML = '';
+
+    // Vertical centerline segments above and below glass petri dish
+    svg.appendChild(createSvg('line', { x1: CENTER.x, y1: 0, x2: CENTER.x, y2: 72, class: 'sw-axis-line' }));
+    svg.appendChild(createSvg('line', { x1: CENTER.x, y1: 448, x2: CENTER.x, y2: 520, class: 'sw-axis-line' }));
+
+    // Delicate partial golden arcs around rim
+    svg.appendChild(createSvg('path', { d: arcPath(CENTER.x, CENTER.y, 206, -158, -90), class: 'sw-rim-arc', 'data-arc-side': 'left' }));
+    svg.appendChild(createSvg('path', { d: arcPath(CENTER.x, CENTER.y, 206, 90, 158), class: 'sw-rim-arc', 'data-arc-side': 'left' }));
+    svg.appendChild(createSvg('path', { d: arcPath(CENTER.x, CENTER.y, 206, -54, 54), class: 'sw-rim-arc', 'data-arc-side': 'right' }));
+
+    CATEGORIES.forEach(cat => {
+      svg.appendChild(createSvg('path', { d: cat.linePath, class: 'sw-connector', 'data-conn': cat.id }));
+      svg.appendChild(createSvg('circle', { cx: cat.anchor.x, cy: cat.anchor.y, r: 4.5, class: 'sw-anchor-dot', 'data-anchor': cat.id }));
+
+      const card = document.createElement('div');
+      card.className = 'sw-callout';
+      card.dataset.callout = cat.id;
+      card.style.left = `${cat.leftPct}%`;
+      card.style.top = `${cat.topPct}%`;
+
+      const linksHtml = cat.items.map((swId, idx) => {
+        const sw = getSw(swId);
+        const sep = idx < cat.items.length - 1 ? '<span class="sw-callout-sep" aria-hidden="true">&middot;</span>' : '';
+        return `<span class="sw-callout-token"><button type="button" class="sw-callout-link ${sw.fssaiType === 'ban' ? 'is-restricted' : ''}" data-open-sw="${sw.id}">${sw.shortName}</button>${sep}</span>`;
+      }).join('');
+
+      card.innerHTML = `
+        <button type="button" class="sw-callout-head" data-jump-cat="${cat.id}" aria-label="Explore ${cat.label}">
+          <span class="sw-callout-num">${cat.num}</span>
+          <span class="sw-callout-title">${cat.htmlTitle}</span>
+        </button>
+        <div class="sw-callout-links">${linksHtml}</div>`;
+
+      card.addEventListener('pointerenter', () => applyHoverState(cat.id));
+      card.addEventListener('pointerleave', () => applyHoverState(null));
+      card.querySelector('[data-jump-cat]')?.addEventListener('click', () => jumpToCategory(cat.id));
+      card.querySelectorAll('[data-open-sw]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          openDrawer(btn.dataset.openSw);
+        });
+      });
+
+      layer.appendChild(card);
+    });
+
+    // Clean 2x3 Mobile Index Cards
+    if (mobileIdx) {
+      mobileIdx.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="sw-mcat-card" data-mobile-cat="${cat.id}">
+          <span class="sw-mcat-num">${cat.num}</span>
+          <span class="sw-mcat-title">${cat.label}</span>
+          <span class="sw-mcat-names">${cat.items.map(id => getSw(id).shortName).join(' · ')}</span>
+        </button>`).join('');
+      mobileIdx.querySelectorAll('[data-mobile-cat]').forEach(btn => {
+        btn.addEventListener('click', () => jumpToCategory(btn.dataset.mobileCat));
+      });
+    }
+  }
+
+  function jumpToCategory(catId) {
+    activeCatFilter = catId;
+    renderCategoryTabs();
+    renderGrid();
+    document.getElementById('swExplorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* =========================================================================
+     2. SECTION 2: INGREDIENT EXPLORER TABS & CARDS
+     ========================================================================= */
+  function renderCategoryTabs() {
+    const wrap = document.getElementById('swCatTabs');
+    if (!wrap) return;
+    const tabs = [
+      { id: 'all', label: 'All Sweeteners', count: SWEETENERS.length },
+      ...CATEGORIES.map(c => ({ id: c.id, label: c.shortLabel, count: c.items.length }))
+    ];
+    wrap.innerHTML = tabs.map(t => `
+      <button type="button" class="sw-cat-pill ${activeCatFilter === t.id ? 'active' : ''}" data-cat-filter="${t.id}" role="tab" aria-selected="${activeCatFilter === t.id}">
+        ${t.label} <em>${t.count}</em>
+      </button>`).join('');
+    wrap.querySelectorAll('[data-cat-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCatFilter = btn.dataset.catFilter;
+        renderCategoryTabs();
+        renderGrid();
+      });
+    });
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('swGrid');
+    if (!grid) return;
+    const items = activeCatFilter === 'all'
+      ? SWEETENERS
+      : getCat(activeCatFilter).items.map(id => getSw(id));
+
+    grid.innerHTML = items.map(sw => {
+      const risk = isMonsoon ? sw.riskMonsoon : sw.riskIdeal;
+      return `
+        <button type="button" class="sw-card" data-card-open="${sw.id}" aria-label="Inspect ${sw.name}">
+          <div class="sw-card-media">
+            <img src="${IMG_BASE}${sw.img}" alt="${sw.name}" loading="lazy" decoding="async">
+            <span class="sw-fssai-badge ${sw.fssaiType} sw-card-media-badge"><i class="sw-dot"></i>${sw.fssaiTag}</span>
+          </div>
+          <div class="sw-card-content">
+            <div class="sw-card-kicker">${sw.kicker}</div>
+            <h3 class="sw-card-name">${sw.name}</h3>
+            <p class="sw-card-sub">${sw.sub}</p>
+            <div class="sw-card-stats">
+              <div><span>Sweet</span><strong>${sw.sweetness}</strong></div>
+              <div><span>GI</span><strong>${sw.gi.replace('GI ', '')}</strong></div>
+              <div><span>Energy</span><strong>${sw.calories}</strong></div>
+            </div>
+            <p class="sw-card-desc">${sw.summary}</p>
+            <div class="sw-card-foot">
+              <span class="sw-risk-${risk.level === 'low' ? 'ok' : risk.level}">${isMonsoon ? '85% RH' : 'Humidity'}: ${risk.label}</span>
+              <span class="sw-inspect-cue">Inspect Sheet &rarr;</span>
+            </div>
+          </div>
+        </button>`;
     }).join('');
 
-    if (!expandedCat) {
-      itemsWrap.innerHTML = '<span class="cs-mobile-hint">Tap a category or orb above to open its sweeteners.</span>';
-    } else {
-      const currentCat = getCat(expandedCat);
-      itemsWrap.innerHTML = currentCat.leaves.map(leaf => {
-        const sw = getSw(leaf.id);
-        const flag = sw.fssaiType === 'ban' ? '<span class="cs-leaf-flag" aria-hidden="true"></span>' : '';
-        return `<button type="button" class="cs-mitem-btn ${leaf.id === activeId ? 'active' : ''} ${!matchesFn(sw) ? 'dimmed' : ''}" data-mitem="${leaf.id}">${flag}${leaf.short}</button>`;
-      }).join('');
-    }
-
-    catsWrap.querySelectorAll('[data-mcat]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetCat = btn.dataset.mcat;
-        if (expandedCat === targetCat) {
-          expandedCat = null;
-          syncConstellationStates();
-          return;
-        }
-        expandedCat = targetCat;
-        activeCat = targetCat;
-        const c = getCat(targetCat);
-        const first = c.leaves.find(l => matchesFn(getSw(l.id))) || c.leaves[0];
-        if (first) selectSweetener(first.id, targetCat, true);
-        else syncConstellationStates();
-      });
-    });
-
-    itemsWrap.querySelectorAll('[data-mitem]').forEach(btn => {
-      btn.addEventListener('click', () => selectSweetener(btn.dataset.mitem, expandedCat || activeCat, true));
+    grid.querySelectorAll('[data-card-open]').forEach(btn => {
+      btn.addEventListener('click', () => openDrawer(btn.dataset.cardOpen));
     });
   }
 
   /* =========================================================================
-     3. WEB AUDIO SNAP SYNTHESIS & CURVE SCRUBBER
+     3. SLIDE-OVER 4-TAB KNOWLEDGE SHEET DRAWER
      ========================================================================= */
   function playSnapSound(type) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-      const duration = type === 'crisp' ? 0.068 : type === 'firm' ? 0.088 : 0.115;
-      const bufSize = Math.floor(audioCtx.sampleRate * duration);
+      const dur = type === 'crisp' ? 0.068 : type === 'firm' ? 0.088 : 0.115;
+      const bufSize = Math.floor(audioCtx.sampleRate * dur);
       const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) {
-        const decay = Math.pow(1 - i / bufSize, type === 'crisp' ? 3.5 : type === 'firm' ? 2.4 : 1.6);
-        data[i] = (Math.random() * 2 - 1) * decay;
-      }
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, type === 'crisp' ? 3.5 : type === 'firm' ? 2.4 : 1.6);
       const src = audioCtx.createBufferSource();
       src.buffer = buf;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = type === 'crisp' ? 2450 : type === 'firm' ? 1480 : 620;
-      filter.Q.value = type === 'crisp' ? 1.4 : 0.9;
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(type === 'crisp' ? 0.65 : type === 'firm' ? 0.50 : 0.36, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.value = type === 'crisp' ? 2450 : type === 'firm' ? 1480 : 620;
+      flt.Q.value = type === 'crisp' ? 1.4 : 0.9;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(type === 'crisp' ? 0.65 : type === 'firm' ? 0.5 : 0.36, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
       src.start(now);
     } catch (e) {}
   }
 
   function wireCurveScrubber(svgNode, activePath, sucrosePath, readout, name) {
     if (!svgNode || !activePath || !sucrosePath || !readout) return;
-    const lenA = activePath.getTotalLength();
-    const lenS = sucrosePath.getTotalLength();
-    const marker = svgNode.querySelector('#csScrubMarker');
-    const line = svgNode.querySelector('#csScrubLine');
-    const dotA = svgNode.querySelector('#csScrubDotA');
-    const dotS = svgNode.querySelector('#csScrubDotS');
+    const lenA = activePath.getTotalLength(), lenS = sucrosePath.getTotalLength();
+    const marker = svgNode.querySelector('#swScrubMarker');
+    const line = svgNode.querySelector('#swScrubLine');
+    const dotA = svgNode.querySelector('#swScrubDotA');
+    const dotS = svgNode.querySelector('#swScrubDotS');
 
     const updateAt = (clientX) => {
       const rect = svgNode.getBoundingClientRect();
@@ -1135,51 +1067,41 @@
     svgNode.addEventListener('pointerdown', e => updateAt(e.clientX));
   }
 
-  /* =========================================================================
-     4. RENDER RIGHT KNOWLEDGE CARD (4 TABS)
-     ========================================================================= */
-  function renderCardHeader(sw) {
-    const idx = SWEETENERS.findIndex(x => x.id === sw.id);
-    const heroImg = document.getElementById('csHeroImg');
-    const targetSrc = IMG_BASE + sw.img;
-    if (heroImg && !heroImg.getAttribute('src')?.endsWith(sw.img)) {
-      heroImg.classList.add('swapping');
+  function renderDrawer() {
+    const idx = SWEETENERS.findIndex(s => s.id === drawerId);
+    const sw = SWEETENERS[idx] || SWEETENERS[0];
+
+    const imgEl = document.getElementById('swDrawerImg');
+    if (imgEl && !imgEl.getAttribute('src')?.endsWith(sw.img)) {
+      imgEl.classList.add('swapping');
       setTimeout(() => {
-        heroImg.src = targetSrc;
-        heroImg.alt = sw.name;
-        heroImg.onload = () => heroImg.classList.remove('swapping');
-        if (heroImg.complete) heroImg.classList.remove('swapping');
-      }, 110);
-    } else if (heroImg) {
-      heroImg.alt = sw.name;
+        imgEl.src = IMG_BASE + sw.img;
+        imgEl.alt = sw.name;
+        imgEl.onload = () => imgEl.classList.remove('swapping');
+        if (imgEl.complete) imgEl.classList.remove('swapping');
+      }, 95);
     }
 
-    document.getElementById('csCounter').textContent = `${String(idx + 1).padStart(2, '0')} / ${SWEETENERS.length}`;
-    document.getElementById('csKicker').textContent = sw.kicker;
-    document.getElementById('csTitle').textContent = sw.name;
-    document.getElementById('csSub').textContent = sw.sub;
+    document.getElementById('swDrawerCounter').textContent = `${String(idx + 1).padStart(2, '0')} / ${SWEETENERS.length}`;
+    document.getElementById('swDrawerKicker').textContent = sw.kicker;
+    document.getElementById('swDrawerTitle').textContent = sw.name;
+    document.getElementById('swDrawerSub').textContent = sw.sub;
+    const badge = document.getElementById('swDrawerBadge');
+    badge.className = `sw-fssai-badge ${sw.fssaiType}`;
+    badge.innerHTML = `<i class="sw-dot"></i>${sw.fssaiTag}`;
 
-    const badge = document.getElementById('csFssaiBadge');
-    badge.className = `cs-fssai-badge ${sw.fssaiType}`;
-    badge.innerHTML = `<i class="cs-status-dot"></i>${sw.fssaiTag}`;
-
-    document.querySelectorAll('#csTabsBar .cs-tab').forEach(btn => {
-      const active = btn.dataset.tab === activeTab;
+    document.querySelectorAll('#swTabsBar .sw-tab').forEach(btn => {
+      const active = btn.dataset.tab === drawerTab;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-  }
 
-  function renderTabPanel(sw) {
-    const panel = document.getElementById('csTabPanel');
-    if (!panel) return;
-
-    // Retrigger subtle fade-slide animation
+    const panel = document.getElementById('swTabPanel');
     panel.style.animation = 'none';
     void panel.offsetWidth;
     panel.style.animation = '';
 
-    if (activeTab === 'glance') {
+    if (drawerTab === 'glance') {
       const rows = [
         ['Origin', sw.specs.origin],
         ['Sensory Profile', sw.specs.sensory],
@@ -1189,203 +1111,166 @@
         ['Processing Notes', sw.specs.processing]
       ];
       panel.innerHTML = `
-        <div class="cs-spec-list">
-          ${rows.map(([k, v]) => `
-            <div class="cs-spec-row">
-              <span class="cs-spec-key">${k}</span>
-              <span class="cs-spec-val">${v}</span>
-            </div>`).join('')}
+        <div class="sw-spec-list">
+          ${rows.map(([k, v]) => `<div class="sw-spec-row"><span class="sw-spec-key">${k}</span><span class="sw-spec-val">${v}</span></div>`).join('')}
         </div>
-        <div class="cs-insight-box">
-          <div class="cs-insight-head">
-            <span class="cs-insight-quote-mark" aria-hidden="true">&ldquo;</span>
-            <span class="cs-insight-title">${sw.insightTitle}</span>
-          </div>
+        <div class="sw-insight-box">
+          <div class="sw-insight-head"><span class="sw-insight-q" aria-hidden="true">&ldquo;</span><span class="sw-insight-title">${sw.insightTitle}</span></div>
           <p>${sw.insight}</p>
         </div>`;
-    } else if (activeTab === 'chocolate') {
+    } else if (drawerTab === 'chocolate') {
       const snapVisual = sw.snapType === 'nobulk'
-        ? `<div class="cs-snap-hollow"><span>Zero Bulk</span><span style="opacity:.7;font-size:7.5px;margin-top:2px;">Trace Dose</span></div>`
-        : `<div class="cs-snap-bar" id="csSnapBar" role="button" tabindex="0" title="Tap to snap chocolate bar">
-             <div class="cs-snap-half left"><span class="cs-snap-pip"></span><span class="cs-snap-pip"></span><span class="cs-snap-pip"></span><span class="cs-snap-pip"></span></div>
-             <div class="cs-snap-half right"><span class="cs-snap-pip"></span><span class="cs-snap-pip"></span><span class="cs-snap-pip"></span><span class="cs-snap-pip"></span></div>
+        ? `<div class="sw-snap-hollow"><span>Zero Bulk</span><span style="opacity:.72;font-size:7.5px;margin-top:2px;">Trace Dose</span></div>`
+        : `<div class="sw-snap-bar" id="swSnapBar" role="button" tabindex="0" title="Tap to test snap">
+             <div class="sw-snap-half left"><span class="sw-snap-pip"></span><span class="sw-snap-pip"></span><span class="sw-snap-pip"></span><span class="sw-snap-pip"></span></div>
+             <div class="sw-snap-half right"><span class="sw-snap-pip"></span><span class="sw-snap-pip"></span><span class="sw-snap-pip"></span><span class="sw-snap-pip"></span></div>
            </div>`;
-
       panel.innerHTML = `
-        <div class="cs-quick-metrics">
-          <div class="cs-qm-cell"><span>Sweet</span><strong>${sw.sweetness}</strong></div>
-          <div class="cs-qm-cell"><span>GI</span><strong>${sw.gi.replace('GI ', '')}</strong></div>
-          <div class="cs-qm-cell"><span>Energy</span><strong>${sw.calories}</strong></div>
-          <div class="cs-qm-cell"><span>Snap</span><strong>${sw.metrics.bulk ? `${sw.snapScore}/100` : 'Trace'}</strong></div>
+        <div class="sw-qm-grid">
+          <div class="sw-qm-cell"><span>Sweet</span><strong>${sw.sweetness}</strong></div>
+          <div class="sw-qm-cell"><span>GI</span><strong>${sw.gi.replace('GI ', '')}</strong></div>
+          <div class="sw-qm-cell"><span>Energy</span><strong>${sw.calories}</strong></div>
+          <div class="sw-qm-cell"><span>Snap</span><strong>${sw.metrics.bulk ? `${sw.snapScore}/100` : 'Trace'}</strong></div>
         </div>
-
-        <div class="cs-snap-box">
+        <div class="sw-snap-box">
           ${snapVisual}
-          <div class="cs-snap-copy">
+          <div class="sw-snap-copy">
             <p>${sw.snapText}</p>
-            ${sw.snapType !== 'nobulk' ? `<button type="button" class="cs-btn-gold" id="csSnapBtn">Test Snap &#128266;</button>` : ''}
+            ${sw.snapType !== 'nobulk' ? `<button type="button" class="sw-btn-gold" id="swSnapBtn">Test Snap &#128266;</button>` : ''}
           </div>
         </div>
-
-        <div class="cs-curve-box">
-          <div class="cs-curve-head">
+        <div class="sw-curve-box">
+          <div class="sw-curve-head">
             <span>0s–15s Sweetness Curve vs Sucrose</span>
-            <button type="button" class="cs-btn-tiny" id="csReplayCurve">Replay</button>
+            <button type="button" class="sw-btn-tiny" id="swReplayCurve">Replay</button>
           </div>
-          <svg class="cs-curve-svg" id="csCurveSvg" viewBox="0 0 360 112">
-            <line x1="10" y1="96" x2="345" y2="96" stroke="rgba(23,35,28,0.16)" stroke-width="1"/>
-            <path id="csSucroseCurve" d="${SUCROSE_CURVE}" fill="none" stroke="rgba(23,35,28,0.32)" stroke-width="1.6" stroke-dasharray="4 4"/>
-            <path id="csActiveCurve" d="${sw.curvePath}" fill="none" stroke="#B8860B" stroke-width="2.6" stroke-linecap="round" style="stroke-dasharray:420;stroke-dashoffset:0;"/>
-            <g id="csScrubMarker" style="opacity:0;transition:opacity .15s;">
-              <line id="csScrubLine" x1="10" y1="14" x2="10" y2="96" stroke="rgba(184,134,11,0.45)" stroke-dasharray="2 2"/>
-              <circle id="csScrubDotS" cx="10" cy="92" r="4" fill="#17231C"/>
-              <circle id="csScrubDotA" cx="10" cy="92" r="5" fill="#D4AF37" stroke="#112F1E" stroke-width="1.5"/>
+          <svg class="sw-curve-svg" id="swCurveSvg" viewBox="0 0 360 112">
+            <line x1="10" y1="96" x2="345" y2="96" stroke="rgba(43,27,17,0.16)" stroke-width="1"/>
+            <path id="swSucroseCurve" d="${SUCROSE_CURVE}" fill="none" stroke="rgba(43,27,17,0.3)" stroke-width="1.6" stroke-dasharray="4 4"/>
+            <path id="swActiveCurve" d="${sw.curvePath}" fill="none" stroke="#A98131" stroke-width="2.6" stroke-linecap="round" style="stroke-dasharray:420;stroke-dashoffset:0;"/>
+            <g id="swScrubMarker" style="opacity:0;transition:opacity .15s;">
+              <line id="swScrubLine" x1="10" y1="14" x2="10" y2="96" stroke="rgba(169,129,49,0.45)" stroke-dasharray="2 2"/>
+              <circle id="swScrubDotS" cx="10" cy="92" r="4" fill="#2B1B11"/>
+              <circle id="swScrubDotA" cx="10" cy="92" r="5" fill="#C89B3C" stroke="#2B1B11" stroke-width="1.5"/>
             </g>
-            <text x="12" y="109" fill="#6C776F" font-size="9" font-family="IBM Plex Mono">0s</text>
-            <text x="165" y="109" fill="#6C776F" font-size="9" font-family="IBM Plex Mono">7s</text>
-            <text x="325" y="109" fill="#6C776F" font-size="9" font-family="IBM Plex Mono">15s</text>
+            <text x="12" y="109" fill="#766D62" font-size="9" font-family="IBM Plex Mono">0s</text>
+            <text x="165" y="109" fill="#766D62" font-size="9" font-family="IBM Plex Mono">7s</text>
+            <text x="325" y="109" fill="#766D62" font-size="9" font-family="IBM Plex Mono">15s</text>
           </svg>
-          <div class="cs-curve-readout" id="csCurveReadout">
-            <span>Hover or drag curve</span>
-            <span>${sw.curveNote}</span>
-          </div>
+          <div class="sw-curve-readout" id="swCurveReadout"><span>Hover or drag curve</span><span>${sw.curveNote}</span></div>
         </div>`;
 
       if (sw.snapType !== 'nobulk') {
-        const bar = document.getElementById('csSnapBar');
-        const btn = document.getElementById('csSnapBtn');
+        const bar = document.getElementById('swSnapBar');
+        const btn = document.getElementById('swSnapBtn');
         let snapped = false;
-        const toggleSnap = () => {
+        const flip = () => {
           snapped = !snapped;
           bar.classList.toggle('snapped', snapped);
           if (snapped) { playSnapSound(sw.snapType); btn.innerHTML = 'Re-fuse &#8634;'; }
-          else { btn.innerHTML = 'Test Snap &#128266;'; }
+          else btn.innerHTML = 'Test Snap &#128266;';
         };
-        bar?.addEventListener('click', toggleSnap);
-        btn?.addEventListener('click', toggleSnap);
-        bar?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSnap(); } });
+        bar?.addEventListener('click', flip);
+        btn?.addEventListener('click', flip);
+        bar?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
       }
-
-      wireCurveScrubber(document.getElementById('csCurveSvg'), document.getElementById('csActiveCurve'), document.getElementById('csSucroseCurve'), document.getElementById('csCurveReadout'), sw.name);
-      document.getElementById('csReplayCurve')?.addEventListener('click', () => {
-        const p = document.getElementById('csActiveCurve');
+      wireCurveScrubber(document.getElementById('swCurveSvg'), document.getElementById('swActiveCurve'), document.getElementById('swSucroseCurve'), document.getElementById('swCurveReadout'), sw.name);
+      document.getElementById('swReplayCurve')?.addEventListener('click', () => {
+        const p = document.getElementById('swActiveCurve');
         if (!p) return;
         p.style.transition = 'none'; p.style.strokeDashoffset = '420';
         void p.getBoundingClientRect();
-        p.style.transition = 'stroke-dashoffset 1.05s ease'; p.style.strokeDashoffset = '0';
+        p.style.transition = 'stroke-dashoffset 1s ease'; p.style.strokeDashoffset = '0';
       });
-    } else if (activeTab === 'processing') {
+    } else if (drawerTab === 'processing') {
       const risk = isMonsoon ? sw.riskMonsoon : sw.riskIdeal;
-      const heatRisk = sw.metrics.heat < 55 ? { lbl: 'Sensitive', cls: 'high', pct: 80 } : sw.metrics.heat < 78 ? { lbl: 'Moderate', cls: 'mod', pct: 52 } : { lbl: 'Stable', cls: 'low', pct: 24 };
+      const heat = sw.metrics.heat < 55 ? { lbl: 'Sensitive', cls: 'high', pct: 80 } : sw.metrics.heat < 78 ? { lbl: 'Moderate', cls: 'mod', pct: 52 } : { lbl: 'Stable', cls: 'low', pct: 24 };
+      const coolPct = sw.cooling === 'None' ? 6 : sw.cooling === 'Very Low' ? 16 : sw.cooling === 'Minimal' ? 20 : sw.cooling === 'Moderate' ? 54 : sw.cooling === 'Strong' ? 82 : 96;
+      const coolCls = coolPct <= 25 ? 'low' : coolPct <= 60 ? 'mod' : 'high';
       panel.innerHTML = `
-        <div class="cs-proc-top">
-          <div class="cs-proc-card">
-            <span>Sweet Spot Usage</span>
-            <strong>${sw.sweetSpotPct}</strong>
-            <small>${sw.sweetSpotNote}</small>
-          </div>
-          <div class="cs-proc-card gold">
-            <span>Refining Ceiling</span>
-            <strong>${sw.tempCeiling}</strong>
-            <small>${sw.tempNote}</small>
-          </div>
+        <div class="sw-proc-grid">
+          <div class="sw-proc-card"><span>Sweet Spot Usage</span><strong>${sw.sweetSpotPct}</strong><small>${sw.sweetSpotNote}</small></div>
+          <div class="sw-proc-card gold"><span>Refining Ceiling</span><strong>${sw.tempCeiling}</strong><small>${sw.tempNote}</small></div>
         </div>
-
-        <div class="cs-climate-row">
+        <div class="sw-clim-row">
           <h5>Climate &amp; Process Risk</h5>
-          <div class="cs-mini-switch">
-            <button type="button" class="cs-mini-sw ${!isMonsoon ? 'active' : ''}" data-pclim="ideal">Ideal Lab</button>
-            <button type="button" class="cs-mini-sw ${isMonsoon ? 'active-monsoon' : ''}" data-pclim="monsoon">Monsoon 85%</button>
+          <div class="sw-climate-switch">
+            <button type="button" class="sw-clim-btn ${!isMonsoon ? 'active' : ''}" data-dclim="ideal">Ideal Lab</button>
+            <button type="button" class="sw-clim-btn ${isMonsoon ? 'active-monsoon' : ''}" data-dclim="monsoon">Monsoon 85%</button>
           </div>
         </div>
-
-        <div class="cs-meter-stack">
-          <div>
-            <div class="cs-meter-head"><span>Moisture Pickup (${isMonsoon ? '85% RH Coastal' : 'Dry Lab'})</span><strong>${risk.label}</strong></div>
-            <div class="cs-meter-track"><div class="cs-meter-fill ${risk.level}" style="width:${risk.pct}%"></div></div>
-          </div>
-          <div>
-            <div class="cs-meter-head"><span>Thermal / Browning Sensitivity</span><strong>${heatRisk.lbl}</strong></div>
-            <div class="cs-meter-track"><div class="cs-meter-fill ${heatRisk.cls}" style="width:${heatRisk.pct}%"></div></div>
-          </div>
-          <div>
-            <div class="cs-meter-head"><span>Palate Cooling Effect</span><strong>${sw.cooling}</strong></div>
-            <div class="cs-meter-track"><div class="cs-meter-fill ${sw.cooling === 'None' || sw.cooling === 'Minimal' || sw.cooling === 'Very Low' ? 'low' : sw.cooling === 'Moderate' ? 'mod' : 'high'}" style="width:${sw.cooling === 'None' ? 6 : sw.cooling === 'Very Low' ? 16 : sw.cooling === 'Minimal' ? 20 : sw.cooling === 'Moderate' ? 54 : sw.cooling === 'Strong' ? 82 : 96}%"></div></div>
-          </div>
+        <div class="sw-meters">
+          <div><div class="sw-meter-head"><span>Moisture Pickup (${isMonsoon ? '85% RH Coastal' : 'Dry Lab'})</span><strong>${risk.label}</strong></div><div class="sw-meter-track"><div class="sw-meter-fill ${risk.level}" style="width:${risk.pct}%"></div></div></div>
+          <div><div class="sw-meter-head"><span>Thermal / Browning Sensitivity</span><strong>${heat.lbl}</strong></div><div class="sw-meter-track"><div class="sw-meter-fill ${heat.cls}" style="width:${heat.pct}%"></div></div></div>
+          <div><div class="sw-meter-head"><span>Palate Cooling Effect</span><strong>${sw.cooling}</strong></div><div class="sw-meter-track"><div class="sw-meter-fill ${coolCls}" style="width:${coolPct}%"></div></div></div>
         </div>
+        <h5 style="font-family:var(--sw-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--sw-muted);margin:0 0 8px;">Mistakes to Avoid</h5>
+        <ul class="sw-mistakes">${sw.mistakes.map(m => `<li>${m}</li>`).join('')}</ul>`;
 
-        <h5 style="font-family:var(--cs-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--cs-muted);margin:0 0 8px;">Mistakes to Avoid</h5>
-        <ul class="cs-mistakes">
-          ${sw.mistakes.map(m => `<li>${m}</li>`).join('')}
-        </ul>`;
-
-      panel.querySelectorAll('[data-pclim]').forEach(btn => {
+      panel.querySelectorAll('[data-dclim]').forEach(btn => {
         btn.addEventListener('click', () => {
-          isMonsoon = btn.dataset.pclim === 'monsoon';
-          renderTabPanel(sw);
+          setClimate(btn.dataset.dclim === 'monsoon');
         });
       });
     } else {
       panel.innerHTML = `
-        <div class="cs-fssai-box ${sw.fssaiType === 'ban' ? 'restricted' : ''}">
+        <div class="sw-fssai-box ${sw.fssaiType === 'ban' ? 'restricted' : ''}">
           <h5>India (FSSAI) Regulatory Reality</h5>
           <p>${sw.fssaiDetail}</p>
         </div>
-
-        <div class="cs-myth-card">
-          <div class="cs-myth-toggle">
-            <button type="button" class="cs-mt-btn ${mythView === 'myth' ? 'active' : ''}" data-mv="myth">Common Myth</button>
-            <button type="button" class="cs-mt-btn ${mythView === 'reality' ? 'active' : ''}" data-mv="reality">Lab Reality</button>
+        <div class="sw-myth-card">
+          <div class="sw-myth-toggle">
+            <button type="button" class="sw-mt-btn ${mythView === 'myth' ? 'active' : ''}" data-mv="myth">Common Myth</button>
+            <button type="button" class="sw-mt-btn ${mythView === 'reality' ? 'active' : ''}" data-mv="reality">Lab Reality</button>
           </div>
           <p>${mythView === 'myth' ? `&ldquo;${sw.myth}&rdquo;` : sw.reality}</p>
         </div>
-
-        <button type="button" class="cs-expert-cta" id="csCompareCurrentBtn">
-          Compare ${sw.name} with another sweetener &rarr;
-        </button>`;
+        <button type="button" class="sw-expert-cta" id="swCompareFromDrawer">Compare ${sw.name} with another sweetener &rarr;</button>`;
 
       panel.querySelectorAll('[data-mv]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          mythView = btn.dataset.mv;
-          renderTabPanel(sw);
-        });
+        btn.addEventListener('click', () => { mythView = btn.dataset.mv; renderDrawer(); });
       });
-
-      document.getElementById('csCompareCurrentBtn')?.addEventListener('click', () => {
+      document.getElementById('swCompareFromDrawer')?.addEventListener('click', () => {
         cmpA = sw.id;
-        cmpB = sw.id === 'allulose' ? 'erythritol' : sw.id === 'khandsari' ? 'coconut' : 'khandsari';
+        cmpB = sw.id === 'allulose' ? 'erythritol' : sw.id === 'khandsari' ? 'allulose' : 'khandsari';
+        closeDrawer();
         openCompareModal();
       });
     }
   }
 
-  function selectSweetener(id, catHint, keepExpanded = true) {
-    const sw = getSw(id);
-    activeId = sw.id;
-    activeCat = catHint || sw.primaryCat;
-    if (keepExpanded) expandedCat = activeCat;
+  function openDrawer(id) {
+    drawerId = id;
     mythView = 'myth';
-    renderCardHeader(sw);
-    renderTabPanel(sw);
-    syncConstellationStates();
+    renderDrawer();
+    document.getElementById('swDrawerBackdrop').classList.add('open');
+    document.getElementById('swDrawer').classList.add('open');
+    document.getElementById('swDrawer').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    document.getElementById('swDrawerBackdrop').classList.remove('open');
+    document.getElementById('swDrawer').classList.remove('open');
+    document.getElementById('swDrawer').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
   }
 
   /* =========================================================================
-     5. SIDE-BY-SIDE COMPARE & BLEND SIMULATOR MODAL
+     4. SIDE-BY-SIDE COMPARE & SYNERGY MODAL
      ========================================================================= */
   function buildRing(label, value, color) {
-    const circ = 226.2;
-    const offset = circ - (circ * Math.max(0, Math.min(100, value))) / 100;
+    const offset = 226.2 - (226.2 * Math.max(0, Math.min(100, value))) / 100;
     return `
-      <div class="cs-ring-card">
-        <div class="cs-ring-gauge">
-          <svg class="cs-ring-svg" viewBox="0 0 88 88">
-            <circle class="cs-ring-bg" cx="44" cy="44" r="36"/>
-            <circle class="cs-ring-fg" cx="44" cy="44" r="36" style="stroke:${color};stroke-dashoffset:${offset.toFixed(1)};"/>
+      <div class="sw-ring-card">
+        <div class="sw-ring-gauge">
+          <svg class="sw-ring-svg" viewBox="0 0 88 88">
+            <circle class="sw-ring-bg" cx="44" cy="44" r="36"/>
+            <circle class="sw-ring-fg" cx="44" cy="44" r="36" style="stroke:${color};stroke-dashoffset:${offset.toFixed(1)};"/>
           </svg>
-          <span class="cs-ring-val">${value}</span>
+          <span class="sw-ring-val">${value}</span>
         </div>
-        <div class="cs-ring-lbl">${label}</div>
+        <div class="sw-ring-lbl">${label}</div>
       </div>`;
   }
 
@@ -1393,17 +1278,13 @@
     const pair = [a.id, b.id].sort().join('+');
     const w1 = ratio / 100, w2 = 1 - w1;
     let snap = 0, clean = 0, stability = 0, badge = 'Balanced Trial', verdict = '', flag = '';
-
     if (a.id === b.id) {
-      snap = a.metrics.bulk ? a.metrics.snap : 0;
-      clean = a.metrics.clean;
+      snap = a.metrics.bulk ? a.metrics.snap : 0; clean = a.metrics.clean;
       stability = isMonsoon ? Math.max(12, a.metrics.monsoon - 12) : a.metrics.monsoon;
-      badge = 'Single Sweetener';
-      verdict = 'Pick two different sweeteners to evaluate a synergistic blend.';
+      badge = 'Single Sweetener'; verdict = 'Select two different sweeteners to evaluate a blend.';
     } else if (!a.metrics.bulk && !b.metrics.bulk) {
       snap = 0; clean = Math.round((a.metrics.clean + b.metrics.clean) / 2); stability = 95;
-      badge = 'Zero-Bulk Warning';
-      verdict = 'Two high-intensity extracts alone leave a 30–40% volume hole in solid chocolate.';
+      badge = 'Zero-Bulk Warning'; verdict = 'Two high-intensity extracts leave a 30–40% volume hole in solid chocolate.';
       flag = 'Missing bulk: pair intense sweeteners with a bulk sugar, rare sugar, polyol, or fibre.';
     } else if (a.metrics.bulk && b.metrics.bulk) {
       snap = Math.round(a.metrics.snap * w1 + b.metrics.snap * w2);
@@ -1415,217 +1296,183 @@
       else if (pair === 'jaggery+khandsari' || pair === 'coconut+khandsari') { badge = 'Indian Heritage Blend'; verdict = 'Khandsari locks crisp snap while coconut/palm jaggery adds warm Indian terroir.'; }
       else verdict = `${ratio}% ${a.name} + ${100 - ratio}% ${b.name} — validate particle size and viscosity with a 1 kg bench trial.`;
     } else {
-      const bulk = a.metrics.bulk ? a : b;
-      const trace = a.metrics.bulk ? b : a;
-      snap = bulk.metrics.snap;
-      clean = Math.round(bulk.metrics.clean * 0.65 + trace.metrics.clean * 0.35);
+      const bulk = a.metrics.bulk ? a : b, trace = a.metrics.bulk ? b : a;
+      snap = bulk.metrics.snap; clean = Math.round(bulk.metrics.clean * 0.65 + trace.metrics.clean * 0.35);
       stability = isMonsoon ? Math.max(12, bulk.metrics.monsoon - 14) : bulk.metrics.monsoon;
       if (pair === 'allulose+monkfruit') { badge = 'Gold-Standard Clean Milk'; verdict = 'Silky melt and zero cooling chill. Keep refining <45°C and seal in airtight foil.'; }
-      else { badge = 'Bulk + Trace Boost'; verdict = `${bulk.name} provides full structure while trace ${trace.name} (<0.25%) tops up sweetness.`; }
+      else { badge = 'Bulk + Trace Boost'; verdict = `${bulk.name} builds structure while trace ${trace.name} (<0.25%) tops up sweetness.`; }
     }
-
-    if (a.id === 'stevia' || b.id === 'stevia') {
-      flag = 'FSSAI Alert: Steviol glycosides (INS 960) are NOT permitted in standard Indian chocolate (FCS 5.1.3 / 5.1.4).';
-    }
+    if (a.id === 'stevia' || b.id === 'stevia') flag = 'FSSAI Alert: Steviol glycosides (INS 960) are NOT permitted in standard Indian chocolate (FCS 5.1.3 / 5.1.4).';
     return { snap, clean, stability, badge, verdict, flag };
   }
 
   function renderCompareBody() {
-    const a = getSw(cmpA);
-    const b = getSw(cmpB);
+    const a = getSw(cmpA), b = getSw(cmpB);
     const bothBulk = a.id !== b.id && a.metrics.bulk && b.metrics.bulk;
     const res = computeSynergy(a, b, cmpRatio);
-    const stabColor = res.stability < 45 ? '#A62C24' : '#15663A';
-
     const rA = isMonsoon ? a.riskMonsoon : a.riskIdeal;
     const rB = isMonsoon ? b.riskMonsoon : b.riskIdeal;
-
-    document.getElementById('csCompareBody').innerHTML = `
-      ${bothBulk ? `
-        <div class="cs-ratio-panel">
-          <div class="cs-ratio-labels">
-            <span>${a.name}: <strong>${cmpRatio}%</strong></span>
-            <span>${b.name}: <strong>${100 - cmpRatio}%</strong></span>
-          </div>
-          <input type="range" class="cs-ratio-slider" id="csRatioSlider" min="10" max="90" step="5" value="${cmpRatio}" aria-label="Blend ratio">
-        </div>` : ''}
-
-      <div class="cs-rings-grid">
-        ${buildRing('Snap Score', res.snap, '#B8860B')}
-        ${buildRing('Clean Palate', res.clean, '#112F1E')}
-        ${buildRing(isMonsoon ? '85% RH Safe' : 'Stability', res.stability, stabColor)}
+    document.getElementById('swCompareBody').innerHTML = `
+      ${bothBulk ? `<div class="sw-ratio-panel"><div class="sw-ratio-labels"><span>${a.name}: <strong>${cmpRatio}%</strong></span><span>${b.name}: <strong>${100 - cmpRatio}%</strong></span></div><input type="range" class="sw-ratio-slider" id="swRatioSlider" min="10" max="90" step="5" value="${cmpRatio}" aria-label="Blend ratio"></div>` : ''}
+      <div class="sw-rings-grid">
+        ${buildRing('Snap Score', res.snap, '#A98131')}
+        ${buildRing('Clean Palate', res.clean, '#2B1B11')}
+        ${buildRing(isMonsoon ? '85% RH Safe' : 'Stability', res.stability, res.stability < 45 ? '#A62C24' : '#15663A')}
       </div>
-
-      <div class="cs-verdict-box">
-        <span class="cs-verdict-badge">${res.badge}</span>
-        <div>${res.verdict}</div>
-      </div>
-
-      ${res.flag ? `<div class="cs-compare-flag">${res.flag}</div>` : ''}
-
-      <div class="cs-cmp-table-wrap">
-        <table class="cs-cmp-table">
-          <thead>
-            <tr><th>Metric</th><th>${a.name}</th><th>${b.name}</th></tr>
-          </thead>
+      <div class="sw-verdict-box"><span class="sw-verdict-badge">${res.badge}</span><div>${res.verdict}</div></div>
+      ${res.flag ? `<div class="sw-compare-flag">${res.flag}</div>` : ''}
+      <div class="sw-cmp-table-wrap">
+        <table class="sw-cmp-table">
+          <thead><tr><th>Metric</th><th>${a.name}</th><th>${b.name}</th></tr></thead>
           <tbody>
-            <tr><td>FSSAI (IN)</td><td><span class="cs-fssai-badge ${a.fssaiType}"><i class="cs-status-dot"></i>${a.fssaiTag}</span></td><td><span class="cs-fssai-badge ${b.fssaiType}"><i class="cs-status-dot"></i>${b.fssaiTag}</span></td></tr>
+            <tr><td>FSSAI (IN)</td><td><span class="sw-fssai-badge ${a.fssaiType}"><i class="sw-dot"></i>${a.fssaiTag}</span></td><td><span class="sw-fssai-badge ${b.fssaiType}"><i class="sw-dot"></i>${b.fssaiTag}</span></td></tr>
             <tr><td>Sweetness</td><td>${a.sweetness}</td><td>${b.sweetness}</td></tr>
-            <tr><td>Glycemic / Energy</td><td>${a.gi} &middot; ${a.calories}</td><td>${b.gi} &middot; ${b.calories}</td></tr>
-            <tr><td>Cooling Effect</td><td>${a.cooling}</td><td>${b.cooling}</td></tr>
+            <tr><td>GI / Energy</td><td>${a.gi} &middot; ${a.calories}</td><td>${b.gi} &middot; ${b.calories}</td></tr>
+            <tr><td>Cooling</td><td>${a.cooling}</td><td>${b.cooling}</td></tr>
             <tr><td>Snap Score</td><td>${a.metrics.bulk ? `${a.snapScore}/100` : 'Zero Bulk'}</td><td>${b.metrics.bulk ? `${b.snapScore}/100` : 'Zero Bulk'}</td></tr>
             <tr><td>${isMonsoon ? '85% RH Risk' : 'Humidity Risk'}</td><td>${rA.label}</td><td>${rB.label}</td></tr>
             <tr><td>Sweet Spot</td><td>${a.sweetSpotPct}</td><td>${b.sweetSpotPct}</td></tr>
           </tbody>
         </table>
       </div>`;
-
-    document.getElementById('csRatioSlider')?.addEventListener('input', e => {
-      cmpRatio = Number(e.target.value);
-      renderCompareBody();
-    });
+    document.getElementById('swRatioSlider')?.addEventListener('input', e => { cmpRatio = Number(e.target.value); renderCompareBody(); });
   }
 
   function openCompareModal() {
-    const selA = document.getElementById('csSelectA');
-    const selB = document.getElementById('csSelectB');
     const opts = SWEETENERS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-    selA.innerHTML = opts;
-    selB.innerHTML = opts;
-    selA.value = cmpA;
-    selB.value = cmpB;
-    document.querySelectorAll('.cs-modal-climate .cs-mini-sw').forEach(b => {
-      b.classList.toggle('active', b.dataset.clim === 'ideal' && !isMonsoon);
-      b.classList.toggle('active-monsoon', b.dataset.clim === 'monsoon' && isMonsoon);
-    });
+    const selA = document.getElementById('swSelectA'), selB = document.getElementById('swSelectB');
+    selA.innerHTML = opts; selB.innerHTML = opts;
+    selA.value = cmpA; selB.value = cmpB;
+    syncClimateButtons();
     renderCompareBody();
-    const modal = document.getElementById('csCompareModal');
+    const modal = document.getElementById('swCompareModal');
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
   }
 
   function closeCompareModal() {
-    const modal = document.getElementById('csCompareModal');
+    const modal = document.getElementById('swCompareModal');
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
+    if (!document.getElementById('swDrawer')?.classList.contains('open')) document.body.style.overflow = '';
+  }
+
+  function syncClimateButtons() {
+    document.querySelectorAll('[data-clim-btn], [data-modal-clim]').forEach(btn => {
+      const target = btn.dataset.climBtn || btn.dataset.modalClim;
+      btn.classList.toggle('active', target === 'ideal' && !isMonsoon);
+      btn.classList.toggle('active-monsoon', target === 'monsoon' && isMonsoon);
+    });
+  }
+
+  function setClimate(monsoon) {
+    isMonsoon = monsoon;
+    syncClimateButtons();
+    renderGrid();
+    if (document.getElementById('swDrawer')?.classList.contains('open')) renderDrawer();
+    if (document.getElementById('swCompareModal')?.classList.contains('open')) renderCompareBody();
   }
 
   /* =========================================================================
-     6. EVENT WIRING
+     5. EVENT WIRING
      ========================================================================= */
-  document.querySelectorAll('#csTabsBar .cs-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      activeTab = tab.dataset.tab;
-      renderCardHeader(getSw(activeId));
-      renderTabPanel(getSw(activeId));
-    });
+  document.getElementById('swExploreBtn')?.addEventListener('click', () => {
+    document.getElementById('swExplorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  document.getElementById('csPrevBtn')?.addEventListener('click', () => {
-    const idx = SWEETENERS.findIndex(s => s.id === activeId);
-    const next = SWEETENERS[(idx - 1 + SWEETENERS.length) % SWEETENERS.length];
-    selectSweetener(next.id, next.primaryCat);
+  document.querySelectorAll('[data-clim-btn], [data-modal-clim]').forEach(btn => {
+    btn.addEventListener('click', () => setClimate((btn.dataset.climBtn || btn.dataset.modalClim) === 'monsoon'));
   });
 
-  document.getElementById('csNextBtn')?.addEventListener('click', () => {
-    const idx = SWEETENERS.findIndex(s => s.id === activeId);
-    const next = SWEETENERS[(idx + 1) % SWEETENERS.length];
-    selectSweetener(next.id, next.primaryCat);
+  document.querySelectorAll('#swTabsBar .sw-tab').forEach(btn => {
+    btn.addEventListener('click', () => { drawerTab = btn.dataset.tab; renderDrawer(); });
   });
 
-  document.getElementById('csCenterOrb')?.addEventListener('click', () => {
-    expandedCat = null;
-    activeFn = 'all';
-    document.querySelectorAll('#csFuncMenu .cs-func-item').forEach(item => {
-      const isAll = item.dataset.fn === 'all';
-      item.classList.toggle('active', isAll);
-      item.setAttribute('aria-checked', isAll ? 'true' : 'false');
-    });
-    syncConstellationStates();
+  document.getElementById('swPrevBtn')?.addEventListener('click', () => {
+    const idx = SWEETENERS.findIndex(s => s.id === drawerId);
+    drawerId = SWEETENERS[(idx - 1 + SWEETENERS.length) % SWEETENERS.length].id;
+    mythView = 'myth'; renderDrawer();
   });
 
-  // Explore by Function dropdown
-  const funcToggle = document.getElementById('csFuncToggle');
-  const funcMenu = document.getElementById('csFuncMenu');
-  funcToggle?.addEventListener('click', e => {
-    e.stopPropagation();
-    const isOpen = funcMenu.classList.toggle('open');
-    funcToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  document.getElementById('swNextBtn')?.addEventListener('click', () => {
+    const idx = SWEETENERS.findIndex(s => s.id === drawerId);
+    drawerId = SWEETENERS[(idx + 1) % SWEETENERS.length].id;
+    mythView = 'myth'; renderDrawer();
   });
 
-  document.querySelectorAll('#csFuncMenu .cs-func-item').forEach(item => {
-    item.addEventListener('click', () => {
-      activeFn = item.dataset.fn;
-      document.querySelectorAll('#csFuncMenu .cs-func-item').forEach(b => {
-        const active = b === item;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-checked', active ? 'true' : 'false');
-      });
-      funcMenu.classList.remove('open');
-      funcToggle.setAttribute('aria-expanded', 'false');
-
-      // Jump to and expand the first matching sweetener's cluster
-      if (!matchesFn(getSw(activeId))) {
-        const first = SWEETENERS.find(matchesFn);
-        if (first) selectSweetener(first.id, first.primaryCat, true);
-        else syncConstellationStates();
-      } else {
-        expandedCat = activeCat;
-        syncConstellationStates();
-      }
-    });
-  });
-
-  document.getElementById('csFilterReset')?.addEventListener('click', () => {
-    activeFn = 'all';
-    document.querySelectorAll('#csFuncMenu .cs-func-item').forEach(b => {
-      const isAll = b.dataset.fn === 'all';
-      b.classList.toggle('active', isAll);
-      b.setAttribute('aria-checked', isAll ? 'true' : 'false');
-    });
-    syncConstellationStates();
-  });
-
-  document.addEventListener('click', e => {
-    if (!e.target.closest('.cs-func-wrap')) {
-      funcMenu?.classList.remove('open');
-      funcToggle?.setAttribute('aria-expanded', 'false');
-    }
-  });
-
-  // Compare Modal wiring
-  document.getElementById('csOpenCompare')?.addEventListener('click', openCompareModal);
-  document.getElementById('csCloseCompare')?.addEventListener('click', closeCompareModal);
-  document.getElementById('csCompareModal')?.addEventListener('click', e => {
-    if (e.target === e.currentTarget) closeCompareModal();
-  });
-  document.getElementById('csSelectA')?.addEventListener('change', e => { cmpA = e.target.value; renderCompareBody(); });
-  document.getElementById('csSelectB')?.addEventListener('change', e => { cmpB = e.target.value; renderCompareBody(); });
-  document.querySelectorAll('.cs-modal-climate .cs-mini-sw').forEach(btn => {
-    btn.addEventListener('click', () => {
-      isMonsoon = btn.dataset.clim === 'monsoon';
-      document.querySelectorAll('.cs-modal-climate .cs-mini-sw').forEach(b => {
-        b.classList.toggle('active', b.dataset.clim === 'ideal' && !isMonsoon);
-        b.classList.toggle('active-monsoon', b.dataset.clim === 'monsoon' && isMonsoon);
-      });
-      renderCompareBody();
-      if (activeTab === 'processing') renderTabPanel(getSw(activeId));
-    });
-  });
+  document.getElementById('swCloseDrawer')?.addEventListener('click', closeDrawer);
+  document.getElementById('swDrawerBackdrop')?.addEventListener('click', closeDrawer);
+  document.getElementById('swOpenCompare')?.addEventListener('click', openCompareModal);
+  document.getElementById('swCloseCompare')?.addEventListener('click', closeCompareModal);
+  document.getElementById('swCompareModal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeCompareModal(); });
+  document.getElementById('swSelectA')?.addEventListener('change', e => { cmpA = e.target.value; renderCompareBody(); });
+  document.getElementById('swSelectB')?.addEventListener('change', e => { cmpB = e.target.value; renderCompareBody(); });
 
   document.addEventListener('keydown', e => {
-    const modalOpen = document.getElementById('csCompareModal')?.classList.contains('open');
-    if (e.key === 'Escape') {
-      closeCompareModal();
-      funcMenu?.classList.remove('open');
-      funcToggle?.setAttribute('aria-expanded', 'false');
-    } else if (!modalOpen && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
-      if (e.key === 'ArrowRight') document.getElementById('csNextBtn')?.click();
-      else if (e.key === 'ArrowLeft') document.getElementById('csPrevBtn')?.click();
-    }
+    const drawerOpen = document.getElementById('swDrawer')?.classList.contains('open');
+    const modalOpen = document.getElementById('swCompareModal')?.classList.contains('open');
+    if (e.key === 'Escape') { closeCompareModal(); closeDrawer(); }
+    else if (drawerOpen && !modalOpen && e.key === 'ArrowRight') document.getElementById('swNextBtn')?.click();
+    else if (drawerOpen && !modalOpen && e.key === 'ArrowLeft') document.getElementById('swPrevBtn')?.click();
   });
 
+  // Keep desktop hero cleanly below fixed navbar / announcement strip / beta banner
+  function syncHeaderOffset() {
+    if (window.innerWidth <= 780) {
+      pageEl.style.removeProperty('--sw-header-h');
+      return;
+    }
+    const betaBanner = document.getElementById('beta-staging-banner');
+    const siteHeader = document.getElementById('site-header') || document.querySelector('body > header');
+    let totalH = 0;
+
+    if (betaBanner) {
+      const bcs = getComputedStyle(betaBanner);
+      if (bcs.display !== 'none' && bcs.visibility !== 'hidden') {
+        totalH += Math.ceil(betaBanner.getBoundingClientRect().height);
+      }
+    }
+    if (siteHeader) {
+      const hcs = getComputedStyle(siteHeader);
+      if (hcs.display !== 'none' && hcs.visibility !== 'hidden' && (hcs.position === 'fixed' || hcs.position === 'sticky')) {
+        totalH += Math.ceil(siteHeader.getBoundingClientRect().height);
+      }
+    }
+    // Fallback check for any separate fixed top announcement strip outside #site-header
+    if (!siteHeader) {
+      document.querySelectorAll('body > nav, body > .site-announcement-strip, body > .announcement-bar').forEach(el => {
+        if (pageEl.contains(el)) return;
+        const cs = getComputedStyle(el);
+        if (cs.display !== 'none' && (cs.position === 'fixed' || cs.position === 'sticky')) {
+          totalH += Math.ceil(el.getBoundingClientRect().height);
+        }
+      });
+    }
+    if (totalH > 40 && totalH < 240) {
+      pageEl.style.setProperty('--sw-header-h', `${totalH}px`);
+    }
+  }
+
+  let headerResizeRaf = null;
+  const scheduleHeaderSync = () => {
+    if (headerResizeRaf) cancelAnimationFrame(headerResizeRaf);
+    headerResizeRaf = requestAnimationFrame(syncHeaderOffset);
+  };
+  window.addEventListener('resize', scheduleHeaderSync, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleHeaderSync);
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    const headerRo = new ResizeObserver(scheduleHeaderSync);
+    document.querySelectorAll('#beta-staging-banner, #site-header, .site-announcement-strip, body > header').forEach(el => {
+      if (!pageEl.contains(el)) headerRo.observe(el);
+    });
+  }
+
   // Initial render
-  buildConstellation();
-  selectSweetener('khandsari', 'traditional');
+  syncHeaderOffset();
+  buildDiagram();
+  renderCategoryTabs();
+  renderGrid();
 })();
