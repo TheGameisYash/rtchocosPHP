@@ -12,87 +12,59 @@ $asJsVer  = file_exists($asJsAbs) ? filemtime($asJsAbs) : '1';
 
 <div id="alt-sweeteners-page" data-path-prefix="<?php echo htmlspecialchars($pathPrefix, ENT_QUOTES, 'UTF-8'); ?>">
   <!-- ======================================================================
-       SECTION 1: EDITORIAL FORMULATION HERO (Matches Studio Concept Layout)
+       SECTION 1: BEYOND SUGAR — DARK BOTANICAL MACRO HERO
        ====================================================================== -->
-  <section class="sw-hero" id="swHero" aria-label="Alternative Sweeteners Formulation Overview">
-    <!-- Subtle Bottom-Left Botanical Cacao Engraving Watermark -->
-    <div class="sw-botanical-watermark" aria-hidden="true">
-      <img src="<?php echo $pathPrefix; ?>assets/cacao_botanical_sketch.jpg" alt="" loading="eager" decoding="async">
+  <section class="sw-hero" id="swHero" aria-label="Beyond Sugar — Alternative Sweeteners">
+    <!-- Full-bleed macro cacao leaf & molten amber-chocolate droplet -->
+    <div class="sw-hero-media" aria-hidden="true">
+      <img class="sw-hero-bg" src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-hero.jpg" alt="" loading="eager" decoding="async" fetchpriority="high">
+      <div class="sw-droplet-aura" id="swDropletAura"></div>
+      <div class="sw-hero-scrim"></div>
     </div>
 
     <div class="sw-hero-inner">
-      <!-- Top Micro Navigation Bar -->
+      <!-- Quiet Top Breadcrumb -->
       <div class="sw-topbar">
         <a href="<?php echo $pathPrefix; ?>innovation-lab#ingredient-innovation" class="sw-back-link">
           <span aria-hidden="true">&larr;</span>
           <span>Innovation Lab</span>
         </a>
-        <div class="sw-disciplines" aria-hidden="true">
-          <span>Formulation</span><i>/</i><span>Functionality</span><i>/</i><span>Sensory</span><i>/</i><span>Stability</span>
-        </div>
+        <span class="sw-top-meta" aria-hidden="true">16 Sweeteners &middot; India (FSSAI) &middot; Chocolate R&amp;D</span>
       </div>
 
-      <div class="sw-hero-grid">
-        <!-- Left Editorial Rail -->
-        <div class="sw-hero-left">
-          <div class="sw-eyebrow-line">
-            <span>Ingredient Intelligence</span>
-            <i aria-hidden="true"></i>
-          </div>
+      <!-- 3-Column Cinematic Stage: Left Node Rail | Center Droplet Window | Right Title Block -->
+      <div class="sw-hero-stage">
+        <!-- Left Vertical Gold-Ring Node Rail (6 Categories) -->
+        <nav class="sw-node-rail" id="swNodeRail" aria-label="Sweetener categories"></nav>
 
-          <h1 class="sw-hero-title">Alternative<br>Sweeteners</h1>
-          <p class="sw-hero-tagline">A formulation view for<br>modern chocolate</p>
+        <!-- Center Focal Window (keeps leaf & hanging droplet unobstructed) -->
+        <div class="sw-hero-focal" aria-hidden="true"></div>
+
+        <!-- Right Editorial Title & CTA Block -->
+        <div class="sw-hero-copy-col">
+          <h1 class="sw-hero-title">Beyond<br>Sugar</h1>
           <span class="sw-gold-rule" aria-hidden="true"></span>
-          <p class="sw-hero-copy">A curated knowledge space for sweetener systems, their functionality and performance in chocolate.</p>
+          <p class="sw-hero-tagline">A deeper look at alternative<br>sweeteners for better chocolate.</p>
 
-          <button type="button" class="sw-cta-btn" id="swExploreBtn">
-            <span>Explore the Ingredients</span>
+          <button type="button" class="sw-pill-cta" id="swExploreBtn">
+            <span>Explore Ingredients</span>
             <span class="sw-cta-arrow" aria-hidden="true">&rarr;</span>
           </button>
-        </div>
 
-        <!-- Right Interactive Petri-Dish Diagram Stage -->
-        <div class="sw-hero-stage">
-          <div class="sw-diagram" id="swDiagram">
-            <!-- Center Vertical Line Label (locked to 50% / SVG axis x=460) -->
-            <div class="sw-axis-label" aria-hidden="true">Sweetness Systems<br>in Chocolate</div>
-
-            <!-- Delicate Vertical Line, Partial Rim Arcs & Curved Callout Connectors -->
-            <svg class="sw-diagram-svg" id="swDiagramSvg" viewBox="0 0 920 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-
-            <!-- Center Glass Petri Dish Photo -->
-            <div class="sw-dish-wrap" id="swDishWrap">
-              <img src="<?php echo $pathPrefix; ?>assets/sweeteners/dish-centerpiece.jpg" alt="Glass petri dish containing cacao pod, roasted beans, dark chocolate chunks, khandsari crystals, rare sugar granules, cocoa powder, and prebiotic fibre">
-            </div>
-
-            <!-- 6 Numbered Editorial Callouts mounted dynamically for crisp pointer geometry -->
-            <div class="sw-callouts-layer" id="swCalloutsLayer"></div>
+          <!-- Quiet Live Preview for Active Node (click ingredient to open Knowledge Sheet) -->
+          <div class="sw-active-preview" id="swActivePreview" aria-live="polite">
+            <div class="sw-preview-meta" id="swPreviewMeta"></div>
+            <div class="sw-preview-links" id="swPreviewLinks"></div>
           </div>
-
-          <!-- Compact Mobile / Small-Screen Numbered Grid (<= 780px) -->
-          <div class="sw-mobile-index" id="swMobileIndex" aria-label="Sweetener system categories"></div>
         </div>
       </div>
 
-      <!-- Bottom 4-Metric Hairline Strip (Updates Live on Callout Hover) -->
-      <div class="sw-metrics-strip" id="swMetricsStrip" aria-live="polite">
-        <div class="sw-metric-item">
-          <span class="sw-metric-key">Sweetness Intensity</span>
-          <strong class="sw-metric-val" id="swMetricSweet">0.8 &ndash; 300&times;</strong>
-        </div>
-        <div class="sw-metric-item">
-          <span class="sw-metric-key">Bulking</span>
-          <strong class="sw-metric-val" id="swMetricBulk">Yes / No</strong>
-        </div>
-        <div class="sw-metric-item">
-          <span class="sw-metric-key">Caloric Impact</span>
-          <strong class="sw-metric-val" id="swMetricCal">0 &ndash; 4 kcal/g</strong>
-        </div>
-        <div class="sw-metric-item">
-          <span class="sw-metric-key">Chocolate Compatibility</span>
-          <strong class="sw-metric-val" id="swMetricCompat">High / Moderate / Low</strong>
-        </div>
-      </div>
+      <!-- Subtle Bottom Scroll Cue -->
+      <button type="button" class="sw-scroll-cue" id="swScrollCue" aria-label="Scroll to ingredient directory">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
     </div>
   </section>
 

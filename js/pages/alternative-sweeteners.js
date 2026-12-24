@@ -1,7 +1,7 @@
 /* ==========================================================================
-   RT CHOCOS — ALTERNATIVE SWEETENERS (EDITORIAL FORMULATION VIEW)
-   Powers the interactive 01–06 overhead petri-dish diagram, live bottom
-   metric readout, quiet 16-sweetener explorer, 4-tab Knowledge Sheet drawer
+   RT CHOCOS — BEYOND SUGAR (ALTERNATIVE SWEETENERS)
+   Powers the 6-node vertical gold rail, subtle droplet aura & live preview
+   micro-strip, quiet 16-sweetener explorer, 4-tab Knowledge Sheet drawer
    (with Web Audio snap test & scrubbable sweetness curve), and Compare Modal.
    ========================================================================== */
 (() => {
@@ -10,124 +10,86 @@
 
   const prefix = pageEl.dataset.pathPrefix || '';
   const IMG_BASE = `${prefix}assets/sweeteners/`;
-  const CENTER = { x: 460, y: 260 };
   const SUCROSE_CURVE = 'M 10 92 Q 65 18, 145 24 T 340 82';
 
-  const DEFAULT_METRICS = {
-    sweetness: '0.8 – 300×',
-    bulking: 'Yes / No',
-    calories: '0 – 4 kcal/g',
-    compat: 'High / Moderate / Low'
-  };
-
-  /* 6 Editorial Categories (01–06 matching the formulation diagram) */
+  /* 6 Categories — exact top-to-bottom order of the Beyond Sugar hero rail */
   const CATEGORIES = [
     {
       id: 'traditional',
       num: '01',
       label: 'Traditional & Unrefined',
-      htmlTitle: 'Traditional &<br>Unrefined',
       shortLabel: '01 Traditional',
-      leftPct: 5.5,
-      topPct: 6.5,
-      anchor: { x: 311, y: 135 },
-      linePath: 'M 244 82 L 260 82 Q 268 82, 274 88 L 311 135',
+      aura: '230, 158, 66',
       items: ['khandsari', 'jaggery', 'coconut', 'date'],
       metrics: {
         sweetness: '0.6 – 1.0×',
-        bulking: 'Yes (Full)',
         calories: '3.2 – 3.9 kcal/g',
-        compat: 'High (Pre-Dry)'
+        role: 'Full Bulk'
       }
     },
     {
       id: 'lowcal',
       num: '02',
       label: 'Low / Zero-Calorie',
-      htmlTitle: 'Low /<br>Zero-Calorie',
       shortLabel: '02 Low / Zero-Cal',
-      leftPct: 1.5,
-      topPct: 40.5,
-      anchor: { x: 266, y: 260 },
-      linePath: 'M 206 260 L 266 260',
+      aura: '200, 214, 178',
       items: ['allulose', 'erythritol', 'monkfruit'],
       metrics: {
         sweetness: '0.7 – 250×',
-        bulking: 'Blend Needed',
         calories: '0 – 0.4 kcal/g',
-        compat: 'Moderate – High'
-      }
-    },
-    {
-      id: 'intense',
-      num: '03',
-      label: 'High-Intensity',
-      htmlTitle: 'High-Intensity',
-      shortLabel: '03 High-Intensity',
-      leftPct: 5.2,
-      topPct: 74.5,
-      anchor: { x: 311, y: 385 },
-      linePath: 'M 232 422 L 256 422 Q 266 422, 273 416 L 311 385',
-      items: ['stevia', 'sucralose', 'monkfruit'],
-      metrics: {
-        sweetness: '150 – 600×',
-        bulking: 'No (Trace Only)',
-        calories: '0 kcal/g',
-        compat: 'Partner-Dependent'
+        role: 'Blend System'
       }
     },
     {
       id: 'bulk',
-      num: '04',
+      num: '03',
       label: 'Bulk Sweeteners',
-      htmlTitle: 'Bulk<br>Sweeteners',
-      shortLabel: '04 Bulk',
-      leftPct: 74.8,
-      topPct: 6.5,
-      anchor: { x: 609, y: 135 },
-      linePath: 'M 678 82 L 660 82 Q 652 82, 646 88 L 609 135',
+      shortLabel: '03 Bulk',
+      aura: '208, 134, 62',
       items: ['allulose', 'erythritol', 'isomalt'],
       metrics: {
         sweetness: '0.45 – 0.7×',
-        bulking: 'Yes (1:1)',
         calories: '0.2 – 2.0 kcal/g',
-        compat: 'High (Check RH)'
+        role: '1:1 Bulk'
       }
     },
     {
       id: 'polyols',
-      num: '05',
+      num: '04',
       label: 'Polyols',
-      htmlTitle: 'Polyols',
-      shortLabel: '05 Polyols',
-      leftPct: 78.2,
-      topPct: 40.5,
-      anchor: { x: 654, y: 260 },
-      linePath: 'M 712 260 L 654 260',
+      shortLabel: '04 Polyols',
+      aura: '116, 198, 168',
       items: ['xylitol', 'maltitol', 'sorbitol'],
       metrics: {
         sweetness: '0.5 – 1.0×',
-        bulking: 'Yes (Bars/Fillings)',
         calories: '2.2 – 2.6 kcal/g',
-        compat: 'High (Bars) · Low (Sorbitol)'
+        role: 'Bars / Fillings'
+      }
+    },
+    {
+      id: 'intense',
+      num: '05',
+      label: 'High-Intensity',
+      shortLabel: '05 High-Intensity',
+      aura: '245, 212, 128',
+      items: ['stevia', 'sucralose', 'monkfruit'],
+      metrics: {
+        sweetness: '150 – 600×',
+        calories: '0 kcal/g',
+        role: 'Trace Only'
       }
     },
     {
       id: 'functional',
       num: '06',
       label: 'Functional & Specialty',
-      htmlTitle: 'Functional &<br>Specialty',
       shortLabel: '06 Functional',
-      leftPct: 74.8,
-      topPct: 74.5,
-      anchor: { x: 609, y: 385 },
-      linePath: 'M 678 422 L 660 422 Q 652 422, 646 416 L 609 385',
+      aura: '164, 188, 110',
       items: ['inulin', 'fos', 'dextrin'],
       metrics: {
         sweetness: '0 – 0.5×',
-        bulking: 'Yes (Co-Bulker)',
         calories: '1.5 – 2.0 kcal/g',
-        compat: 'Moderate (Viscosity)'
+        role: 'Prebiotic Bulk'
       }
     }
   ];
@@ -305,7 +267,7 @@
     {
       id: 'allulose',
       primaryCat: 'bulk',
-      kicker: '02 Low-Cal  ·  04 Bulk',
+      kicker: '02 Low-Cal  ·  03 Bulk',
       shortName: 'Allulose',
       name: 'Allulose',
       sub: 'D-Psicose  |  Rare Sugar',
@@ -347,7 +309,7 @@
     {
       id: 'erythritol',
       primaryCat: 'bulk',
-      kicker: '02 Low-Cal  ·  04 Bulk',
+      kicker: '02 Low-Cal  ·  03 Bulk',
       shortName: 'Erythritol',
       name: 'Erythritol',
       sub: 'INS 968  |  Fermented Polyol',
@@ -389,7 +351,7 @@
     {
       id: 'isomalt',
       primaryCat: 'bulk',
-      kicker: '04 · Bulk Sweeteners',
+      kicker: '03 · Bulk Sweeteners',
       shortName: 'Isomalt',
       name: 'Isomalt',
       sub: 'INS 953  |  Disaccharide Polyol',
@@ -431,7 +393,7 @@
     {
       id: 'xylitol',
       primaryCat: 'polyols',
-      kicker: '05 · Polyols',
+      kicker: '04 · Polyols',
       shortName: 'Xylitol',
       name: 'Xylitol',
       sub: 'INS 967  |  5-Carbon Polyol',
@@ -473,7 +435,7 @@
     {
       id: 'maltitol',
       primaryCat: 'polyols',
-      kicker: '05 · Polyols',
+      kicker: '04 · Polyols',
       shortName: 'Maltitol',
       name: 'Maltitol',
       sub: 'INS 965  |  Disaccharide Polyol',
@@ -515,7 +477,7 @@
     {
       id: 'sorbitol',
       primaryCat: 'polyols',
-      kicker: '05 · Polyols',
+      kicker: '04 · Polyols',
       shortName: 'Sorbitol',
       name: 'Sorbitol',
       sub: 'INS 420  |  Polyol Humectant',
@@ -683,7 +645,7 @@
     {
       id: 'monkfruit',
       primaryCat: 'intense',
-      kicker: '02 Low-Cal  ·  03 High-Intensity',
+      kicker: '02 Low-Cal  ·  05 High-Intensity',
       shortName: 'Monk Fruit',
       name: 'Monk Fruit Extract',
       sub: 'Luo Han Guo  |  Mogroside V',
@@ -725,7 +687,7 @@
     {
       id: 'stevia',
       primaryCat: 'intense',
-      kicker: '03 · High-Intensity  ·  Global Ref. Only',
+      kicker: '05 · High-Intensity  ·  Global Ref. Only',
       shortName: 'Stevia',
       name: 'Stevia',
       sub: 'INS 960  |  Reb A vs. Reb M',
@@ -767,7 +729,7 @@
     {
       id: 'sucralose',
       primaryCat: 'intense',
-      kicker: '03 · High-Intensity',
+      kicker: '05 · High-Intensity',
       shortName: 'Sucralose',
       name: 'Sucralose',
       sub: 'INS 955  |  Intense Sweetener',
@@ -812,7 +774,7 @@
   [...new Set(SWEETENERS.map(s => s.img))].forEach(file => { const i = new Image(); i.src = IMG_BASE + file; });
 
   /* State */
-  let hoveredCat = null;
+  let selectedHeroCat = 'traditional';
   let activeCatFilter = 'all';
   let drawerId = 'khandsari';
   let drawerTab = 'glance';
@@ -826,128 +788,83 @@
   const getSw = (id) => SWEETENERS.find(s => s.id === id) || SWEETENERS[0];
   const getCat = (id) => CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
 
-  function createSvg(tag, attrs = {}) {
-    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-    return el;
-  }
-
-  function arcPath(cx, cy, r, startDeg, endDeg) {
-    const s = (startDeg * Math.PI) / 180;
-    const e = (endDeg * Math.PI) / 180;
-    const x1 = cx + r * Math.cos(s), y1 = cy + r * Math.sin(s);
-    const x2 = cx + r * Math.cos(e), y2 = cy + r * Math.sin(e);
-    const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
-    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-  }
-
   /* =========================================================================
-     1. BUILD HERO PETRI-DISH DIAGRAM (SVG + 01–06 CALLOUTS + MOBILE GRID)
+     1. BEYOND SUGAR HERO — 6-NODE VERTICAL GOLD RAIL & LIVE PREVIEW
      ========================================================================= */
-  function updateMetricsStrip(catId) {
-    const strip = document.getElementById('swMetricsStrip');
-    const m = catId ? getCat(catId).metrics : DEFAULT_METRICS;
-    document.getElementById('swMetricSweet').textContent = m.sweetness;
-    document.getElementById('swMetricBulk').textContent = m.bulking;
-    document.getElementById('swMetricCal').textContent = m.calories;
-    document.getElementById('swMetricCompat').textContent = m.compat;
-    strip?.classList.toggle('is-hovered', Boolean(catId));
-  }
+  function renderHeroFocus(catId) {
+    const cat = getCat(catId);
+    const aura = document.getElementById('swDropletAura');
+    if (aura) aura.style.setProperty('--aura-rgb', cat.aura);
 
-  function applyHoverState(catId) {
-    hoveredCat = catId;
-    document.getElementById('swDishWrap')?.classList.toggle('has-focus', Boolean(catId));
-    document.querySelectorAll('.sw-callout').forEach(el => {
-      el.classList.toggle('active', el.dataset.callout === catId);
-      el.classList.toggle('dimmed', Boolean(catId && el.dataset.callout !== catId));
+    document.querySelectorAll('#swNodeRail .sw-node-item').forEach(btn => {
+      const isMatch = btn.dataset.nodeCat === cat.id;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     });
-    document.querySelectorAll('.sw-connector').forEach(el => {
-      el.classList.toggle('active', el.dataset.conn === catId);
-      el.classList.toggle('dimmed', Boolean(catId && el.dataset.conn !== catId));
-    });
-    document.querySelectorAll('.sw-anchor-dot').forEach(el => {
-      el.classList.toggle('active', el.dataset.anchor === catId);
-      el.classList.toggle('dimmed', Boolean(catId && el.dataset.anchor !== catId));
-    });
-    document.querySelectorAll('.sw-rim-arc').forEach(el => {
-      const side = el.dataset.arcSide;
-      const isLeft = catId && ['traditional', 'lowcal', 'intense'].includes(catId);
-      const isRight = catId && ['bulk', 'polyols', 'functional'].includes(catId);
-      el.classList.toggle('active', (side === 'left' && isLeft) || (side === 'right' && isRight));
-    });
-    updateMetricsStrip(catId);
-  }
 
-  function buildDiagram() {
-    const svg = document.getElementById('swDiagramSvg');
-    const layer = document.getElementById('swCalloutsLayer');
-    const mobileIdx = document.getElementById('swMobileIndex');
-    if (!svg || !layer) return;
-
-    svg.innerHTML = '';
-    layer.innerHTML = '';
-
-    // Vertical centerline segments above and below glass petri dish
-    svg.appendChild(createSvg('line', { x1: CENTER.x, y1: 0, x2: CENTER.x, y2: 72, class: 'sw-axis-line' }));
-    svg.appendChild(createSvg('line', { x1: CENTER.x, y1: 448, x2: CENTER.x, y2: 520, class: 'sw-axis-line' }));
-
-    // Delicate partial golden arcs around rim
-    svg.appendChild(createSvg('path', { d: arcPath(CENTER.x, CENTER.y, 206, -158, -90), class: 'sw-rim-arc', 'data-arc-side': 'left' }));
-    svg.appendChild(createSvg('path', { d: arcPath(CENTER.x, CENTER.y, 206, 90, 158), class: 'sw-rim-arc', 'data-arc-side': 'left' }));
-    svg.appendChild(createSvg('path', { d: arcPath(CENTER.x, CENTER.y, 206, -54, 54), class: 'sw-rim-arc', 'data-arc-side': 'right' }));
-
-    CATEGORIES.forEach(cat => {
-      svg.appendChild(createSvg('path', { d: cat.linePath, class: 'sw-connector', 'data-conn': cat.id }));
-      svg.appendChild(createSvg('circle', { cx: cat.anchor.x, cy: cat.anchor.y, r: 4.5, class: 'sw-anchor-dot', 'data-anchor': cat.id }));
-
-      const card = document.createElement('div');
-      card.className = 'sw-callout';
-      card.dataset.callout = cat.id;
-      card.style.left = `${cat.leftPct}%`;
-      card.style.top = `${cat.topPct}%`;
-
-      const linksHtml = cat.items.map((swId, idx) => {
+    const meta = document.getElementById('swPreviewMeta');
+    const links = document.getElementById('swPreviewLinks');
+    if (meta) {
+      meta.textContent = `${cat.metrics.sweetness}  ·  ${cat.metrics.calories}  ·  ${cat.metrics.role}`;
+    }
+    if (links) {
+      links.innerHTML = cat.items.map((swId, idx) => {
         const sw = getSw(swId);
-        const sep = idx < cat.items.length - 1 ? '<span class="sw-callout-sep" aria-hidden="true">&middot;</span>' : '';
-        return `<span class="sw-callout-token"><button type="button" class="sw-callout-link ${sw.fssaiType === 'ban' ? 'is-restricted' : ''}" data-open-sw="${sw.id}">${sw.shortName}</button>${sep}</span>`;
+        const sep = idx < cat.items.length - 1 ? '<span class="sw-preview-sep" aria-hidden="true">&middot;</span>' : '';
+        return `<span class="sw-preview-token"><button type="button" class="sw-preview-link ${sw.fssaiType === 'ban' ? 'is-restricted' : ''}" data-open-sw="${sw.id}">${sw.shortName}</button>${sep}</span>`;
       }).join('');
-
-      card.innerHTML = `
-        <button type="button" class="sw-callout-head" data-jump-cat="${cat.id}" aria-label="Explore ${cat.label}">
-          <span class="sw-callout-num">${cat.num}</span>
-          <span class="sw-callout-title">${cat.htmlTitle}</span>
-        </button>
-        <div class="sw-callout-links">${linksHtml}</div>`;
-
-      card.addEventListener('pointerenter', () => applyHoverState(cat.id));
-      card.addEventListener('pointerleave', () => applyHoverState(null));
-      card.querySelector('[data-jump-cat]')?.addEventListener('click', () => jumpToCategory(cat.id));
-      card.querySelectorAll('[data-open-sw]').forEach(btn => {
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
-          openDrawer(btn.dataset.openSw);
-        });
-      });
-
-      layer.appendChild(card);
-    });
-
-    // Clean 2x3 Mobile Index Cards
-    if (mobileIdx) {
-      mobileIdx.innerHTML = CATEGORIES.map(cat => `
-        <button type="button" class="sw-mcat-card" data-mobile-cat="${cat.id}">
-          <span class="sw-mcat-num">${cat.num}</span>
-          <span class="sw-mcat-title">${cat.label}</span>
-          <span class="sw-mcat-names">${cat.items.map(id => getSw(id).shortName).join(' · ')}</span>
-        </button>`).join('');
-      mobileIdx.querySelectorAll('[data-mobile-cat]').forEach(btn => {
-        btn.addEventListener('click', () => jumpToCategory(btn.dataset.mobileCat));
+      links.querySelectorAll('[data-open-sw]').forEach(btn => {
+        btn.addEventListener('click', () => openDrawer(btn.dataset.openSw));
       });
     }
   }
 
+  function buildNodeRail() {
+    const rail = document.getElementById('swNodeRail');
+    if (!rail) return;
+
+    rail.innerHTML = CATEGORIES.map(cat => `
+      <button type="button" class="sw-node-item ${cat.id === selectedHeroCat ? 'active' : ''}" data-node-cat="${cat.id}" aria-pressed="${cat.id === selectedHeroCat ? 'true' : 'false'}">
+        <span class="sw-node-dot" aria-hidden="true"></span>
+        <span class="sw-node-label">${cat.label}</span>
+      </button>`).join('');
+
+    const buttons = [...rail.querySelectorAll('.sw-node-item')];
+    buttons.forEach((btn, idx) => {
+      const id = btn.dataset.nodeCat;
+      btn.addEventListener('pointerenter', () => {
+        if (window.matchMedia('(hover: hover)').matches) renderHeroFocus(id);
+      });
+      btn.addEventListener('click', () => {
+        selectedHeroCat = id;
+        renderHeroFocus(id);
+      });
+      btn.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = buttons[(idx + 1) % buttons.length];
+          selectedHeroCat = next.dataset.nodeCat;
+          renderHeroFocus(selectedHeroCat);
+          next.focus();
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = buttons[(idx - 1 + buttons.length) % buttons.length];
+          selectedHeroCat = prev.dataset.nodeCat;
+          renderHeroFocus(selectedHeroCat);
+          prev.focus();
+        }
+      });
+    });
+
+    rail.addEventListener('pointerleave', () => {
+      if (window.matchMedia('(hover: hover)').matches) renderHeroFocus(selectedHeroCat);
+    });
+
+    renderHeroFocus(selectedHeroCat);
+  }
+
   function jumpToCategory(catId) {
-    activeCatFilter = catId;
+    activeCatFilter = catId || 'all';
     renderCategoryTabs();
     renderGrid();
     document.getElementById('swExplorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1378,7 +1295,11 @@
      5. EVENT WIRING
      ========================================================================= */
   document.getElementById('swExploreBtn')?.addEventListener('click', () => {
-    document.getElementById('swExplorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    jumpToCategory(selectedHeroCat);
+  });
+
+  document.getElementById('swScrollCue')?.addEventListener('click', () => {
+    jumpToCategory('all');
   });
 
   document.querySelectorAll('[data-clim-btn], [data-modal-clim]').forEach(btn => {
@@ -1472,7 +1393,7 @@
 
   // Initial render
   syncHeaderOffset();
-  buildDiagram();
+  buildNodeRail();
   renderCategoryTabs();
   renderGrid();
 })();
