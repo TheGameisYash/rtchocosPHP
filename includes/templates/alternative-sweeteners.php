@@ -12,60 +12,154 @@ $asJsVer  = file_exists($asJsAbs) ? filemtime($asJsAbs) : '1';
 
 <div id="alt-sweeteners-page" data-path-prefix="<?php echo htmlspecialchars($pathPrefix, ENT_QUOTES, 'UTF-8'); ?>">
   <!-- ======================================================================
-       SECTION 1: BEYOND SUGAR — DARK BOTANICAL MACRO HERO
+       SECTION 1: BEYOND SUGAR — EXACT ARTWORK + LIVE DROPLET & HOTSPOT STAGE
        ====================================================================== -->
   <section class="sw-hero" id="swHero" aria-label="Beyond Sugar — Alternative Sweeteners">
-    <!-- Full-bleed macro cacao leaf & molten amber-chocolate droplet -->
-    <div class="sw-hero-media" aria-hidden="true">
-      <img class="sw-hero-bg" src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-hero.jpg" alt="" loading="eager" decoding="async" fetchpriority="high">
-      <div class="sw-droplet-aura" id="swDropletAura"></div>
-      <div class="sw-hero-scrim"></div>
+    <!-- Full-Bleed Ambient Mirror Backdrop (extends emerald bokeh, sunlight flare & molten chocolate seamlessly edge-to-edge) -->
+    <div class="sw-splash-ambient" aria-hidden="true">
+      <img src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-splash-hero.jpg" alt="" loading="eager" decoding="async">
     </div>
+    <div class="sw-ambient-scrim" aria-hidden="true"></div>
+    <div class="sw-hero-sunbleed" aria-hidden="true"></div>
 
-    <div class="sw-hero-inner">
-      <!-- Quiet Top Breadcrumb -->
-      <div class="sw-topbar">
-        <a href="<?php echo $pathPrefix; ?>innovation-lab#ingredient-innovation" class="sw-back-link">
-          <span aria-hidden="true">&larr;</span>
-          <span>Innovation Lab</span>
-        </a>
-        <span class="sw-top-meta" aria-hidden="true">16 Sweeteners &middot; India (FSSAI) &middot; Chocolate R&amp;D</span>
-      </div>
+    <!-- Semantic SEO/screen-reader heading (artwork carries the visual title) -->
+    <h1 class="sw-sr-only">Beyond Sugar — A deeper look at alternative sweeteners for better chocolate.</h1>
 
-      <!-- 3-Column Cinematic Stage: Left Node Rail | Center Droplet Window | Right Title Block -->
-      <div class="sw-hero-stage">
-        <!-- Left Vertical Gold-Ring Node Rail (6 Categories) -->
-        <nav class="sw-node-rail" id="swNodeRail" aria-label="Sweetener categories"></nav>
+    <!-- Shifting Stage Shell (glides smoothly left on desktop when the right Category Panel opens) -->
+    <div class="sw-hero-shell" id="swHeroShell">
+      <!-- Exact 1600x901 Interactive Artwork Stage flanked by edge-matched mirrored ambient wings -->
+      <div class="sw-splash-viewport">
+        <div class="sw-stage-row">
+          <div class="sw-splash-wing sw-wing-left" aria-hidden="true">
+            <img src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-splash-hero.jpg" alt="" loading="eager" decoding="async">
+          </div>
 
-        <!-- Center Focal Window (keeps leaf & hanging droplet unobstructed) -->
-        <div class="sw-hero-focal" aria-hidden="true"></div>
+          <div class="sw-splash-stage" id="swSplashStage">
+            <img
+              class="sw-splash-img"
+              id="swSplashImg"
+              src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-splash-hero.jpg"
+              alt="Beyond Sugar: green cacao leaf with dewdrops dripping golden nectar into swirling dark molten chocolate, alongside High-Intensity Sweeteners, Bulk Sweeteners, Rare Sugars, Polyols, and Functional Sweeteners"
+              width="1600"
+              height="901"
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+            >
 
-        <!-- Right Editorial Title & CTA Block -->
-        <div class="sw-hero-copy-col">
-          <h1 class="sw-hero-title">Beyond<br>Sugar</h1>
-          <span class="sw-gold-rule" aria-hidden="true"></span>
-          <p class="sw-hero-tagline">A deeper look at alternative<br>sweeteners for better chocolate.</p>
+            <!-- Soft Animated Sun-Ray Flare & Dewdrop Atmosphere -->
+            <div class="sw-sunflare" aria-hidden="true"></div>
 
-          <button type="button" class="sw-pill-cta" id="swExploreBtn">
-            <span>Explore Ingredients</span>
-            <span class="sw-cta-arrow" aria-hidden="true">&rarr;</span>
-          </button>
+            <!-- DPR-Scaled Real-Time Physics Canvas: Falling Leaf Droplets, Crown Spray & Chocolate Ripples -->
+            <canvas class="sw-splash-canvas" id="swSplashCanvas" aria-hidden="true"></canvas>
 
-          <!-- Quiet Live Preview for Active Node (click ingredient to open Knowledge Sheet) -->
-          <div class="sw-active-preview" id="swActivePreview" aria-live="polite">
-            <div class="sw-preview-meta" id="swPreviewMeta"></div>
-            <div class="sw-preview-links" id="swPreviewLinks"></div>
+            <!-- Interactive Leaf / Droplet / Pool Tap Target (triggers a live nectar drip cascade) -->
+            <button
+              type="button"
+              class="sw-drip-trigger"
+              id="swDripTrigger"
+              aria-label="Release a golden nectar drop from the cacao leaf into the molten chocolate"
+              title="Click to release a drop"
+            ></button>
+
+            <!-- 5 Pixel-Locked Interactive Medallion Hotspots (mounted by JS over real circles) -->
+            <div class="sw-hotspots-layer" id="swHotspotsLayer" aria-label="Interactive sweetener categories"></div>
+          </div>
+
+          <div class="sw-splash-wing sw-wing-right" aria-hidden="true">
+            <img src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-splash-hero.jpg" alt="" loading="eager" decoding="async">
           </div>
         </div>
       </div>
 
-      <!-- Subtle Bottom Scroll Cue -->
-      <button type="button" class="sw-scroll-cue" id="swScrollCue" aria-label="Scroll to ingredient directory">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6"/>
-        </svg>
-      </button>
+      <!-- Calm Translucent Action Bar Beneath the Artwork (stays steady — never replaced by a downside panel) -->
+      <div class="sw-hero-bar" id="swHeroBar">
+        <div class="sw-hero-bar-inner">
+          <a href="<?php echo $pathPrefix; ?>innovation-lab#ingredient-innovation" class="sw-bar-back">
+            <span aria-hidden="true">&larr;</span>
+            <span>Innovation Lab</span>
+          </a>
+
+          <div class="sw-bar-center">
+            <button type="button" class="sw-bar-cta" id="swExploreBtn">
+              <span>Explore All 16 Ingredients</span>
+              <span class="sw-cta-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+            <button type="button" class="sw-bar-chip" id="swTradQuickBtn">
+              <span class="sw-bar-dot" aria-hidden="true"></span>
+              <span>Traditional &amp; Unrefined (4)</span>
+            </button>
+            <button type="button" class="sw-bar-drip-btn" id="swBarDripBtn" title="Trigger a fresh drop from the leaf">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.2C12 2.2 5 10.1 5 14.8a7 7 0 0 0 14 0C19 10.1 12 2.2 12 2.2Z"/>
+              </svg>
+              <span>Drip</span>
+            </button>
+          </div>
+
+          <div class="sw-bar-right">
+            <button type="button" class="sw-sound-btn" id="swSoundToggle" aria-pressed="false" title="Toggle liquid drop sound">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="swSoundIcon" aria-hidden="true">
+                <path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+              <span id="swSoundLabel">Sound Off</span>
+            </button>
+            <button type="button" class="sw-bar-compare" id="swBarCompareBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+                <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+                <path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
+              </svg>
+              <span>Compare</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Mobile / Touch Quick Grid (hidden on desktop > 780px; taps open Right Category Panel) -->
+      <div class="sw-mobile-cats" id="swMobileCats" aria-label="Sweetener category shortcuts"></div>
     </div>
+
+    <!-- Mobile/Tablet Backdrop for Right Category Panel -->
+    <div class="sw-cp-backdrop" id="swPanelBackdrop" aria-hidden="true"></div>
+
+    <!-- Sleek Right-Side Botanical Category Panel (slides in from right & gently shifts hero stage left) -->
+    <aside class="sw-cat-panel" id="swCatPanel" aria-hidden="true" aria-label="Category overview">
+      <div class="sw-cp-head">
+        <div class="sw-cp-toprow">
+          <span class="sw-cp-kicker" id="swCpKicker">03 &middot; Bulk Sweeteners</span>
+          <div class="sw-cp-nav">
+            <button type="button" class="sw-cp-iconbtn" id="swCpPrev" aria-label="Previous category" title="Previous category">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="sw-cp-iconbtn" id="swCpNext" aria-label="Next category" title="Next category">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="sw-cp-iconbtn" id="swCpClose" aria-label="Close panel" title="Close (Esc)">&times;</button>
+          </div>
+        </div>
+        <h2 class="sw-cp-title" id="swCpTitle">Bulk Sweeteners</h2>
+        <p class="sw-cp-desc" id="swCpDesc"></p>
+        <div class="sw-cp-metrics" id="swCpMetrics"></div>
+      </div>
+
+      <div class="sw-cp-scroll" id="swCpList"></div>
+
+      <div class="sw-cp-foot">
+        <button type="button" class="sw-cp-cta" id="swCpCta">
+          <span>View in Directory</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+        <button type="button" class="sw-cp-compare" id="swCpCompare" title="Compare sweeteners">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+            <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+            <path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
+          </svg>
+          <span>Compare</span>
+        </button>
+      </div>
+    </aside>
   </section>
 
   <!-- ======================================================================
