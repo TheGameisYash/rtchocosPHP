@@ -27,13 +27,9 @@ $asJsVer  = file_exists($asJsAbs) ? filemtime($asJsAbs) : '1';
 
     <!-- Shifting Stage Shell (glides smoothly left on desktop when the right Category Panel opens) -->
     <div class="sw-hero-shell" id="swHeroShell">
-      <!-- Exact 1600x901 Interactive Artwork Stage flanked by edge-matched mirrored ambient wings -->
+      <!-- Full-Viewport-Width 1600x901 Interactive Artwork Stage -->
       <div class="sw-splash-viewport">
         <div class="sw-stage-row">
-          <div class="sw-splash-wing sw-wing-left" aria-hidden="true">
-            <img src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-splash-hero.jpg" alt="" loading="eager" decoding="async">
-          </div>
-
           <div class="sw-splash-stage" id="swSplashStage">
             <img
               class="sw-splash-img"
@@ -64,10 +60,6 @@ $asJsVer  = file_exists($asJsAbs) ? filemtime($asJsAbs) : '1';
 
             <!-- 5 Pixel-Locked Interactive Medallion Hotspots (mounted by JS over real circles) -->
             <div class="sw-hotspots-layer" id="swHotspotsLayer" aria-label="Interactive sweetener categories"></div>
-          </div>
-
-          <div class="sw-splash-wing sw-wing-right" aria-hidden="true">
-            <img src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-splash-hero.jpg" alt="" loading="eager" decoding="async">
           </div>
         </div>
       </div>

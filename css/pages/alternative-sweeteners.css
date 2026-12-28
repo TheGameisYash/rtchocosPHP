@@ -179,91 +179,22 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   justify-content: center;
 }
 
-/* Edge-matched mirrored ambient wings — exact RGB continuation of leaf bokeh, sunflare & chocolate ripples */
-.sw-splash-wing {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  z-index: 1;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, #000 2.6%, #000 84%, rgba(0,0,0,0.52) 94%, transparent 100%);
-  mask-image: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, #000 2.6%, #000 84%, rgba(0,0,0,0.52) 94%, transparent 100%);
-}
-
-.sw-wing-left {
-  margin-right: -12px;
-}
-
-.sw-wing-right {
-  margin-left: -12px;
-}
-
-/* Exact 1:1 vertical scale matching the center stage — horizon, sunflare & emerald bokeh line up pixel-for-pixel */
-.sw-splash-wing img {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: calc(min(100vw, 1600px, (100svh - var(--sw-header-h, 116px) - 48px) * 1.7758));
-  height: 100%;
-  max-width: none;
-  object-fit: fill;
-  filter: blur(34px) saturate(1.12);
-  display: block;
-}
-
-.sw-wing-left img {
-  left: 100%;
-  transform-origin: 0% 50%;
-  transform: scaleX(-1);
-}
-
-.sw-wing-right img {
-  right: 100%;
-  transform-origin: 100% 50%;
-  transform: scaleX(-1);
-}
-
-/* Stage locked strictly to the exact 1600:901 photo ratio so hotspots & live canvas align pixel-for-pixel */
+/* Stage stretches edge-to-edge across the full viewport on desktop — zero side wings, full artwork + bar above the fold */
 .sw-splash-stage {
   position: relative;
   z-index: 2;
-  width: min(100%, 1600px, calc((100svh - var(--sw-header-h, 116px) - 48px) * 1.7758));
-  aspect-ratio: 1600 / 901;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: visible;
+  width: 100%;
+  max-width: none;
+  height: calc(100svh - var(--sw-header-h, 116px) - 48px);
+  min-height: 400px;
+  flex-shrink: 0;
+  overflow: hidden;
   background: transparent;
   container-type: inline-size;
   transition: width 0.44s var(--sw-ease);
 }
 
-/* Feathered backdrop-blur bridges straddling left & right seams so wing + stage melt with ZERO vertical line */
-.sw-splash-stage::before,
-.sw-splash-stage::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 3;
-  pointer-events: none;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 50%, transparent 100%);
-}
-
-.sw-splash-stage::before {
-  left: -46px;
-  width: 92px;
-}
-
-.sw-splash-stage::after {
-  right: -30px;
-  width: 58px;
-}
-
-/* Soft horizontal + bottom edge dissolve keeping "Beyond" (x>=5.5%) & "Sweeteners" (x<=97.1%) 100% crisp */
+/* Full-bleed edge-to-edge image with subtle bottom melt into the translucent action bar */
 .sw-splash-img {
   width: 100%;
   height: 100%;
@@ -271,24 +202,8 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   object-fit: fill;
   user-select: none;
   -webkit-user-drag: none;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.68) 1.8%, #000 4.0%, #000 97.6%, rgba(0,0,0,0.68) 99.1%, transparent 100%),
-    linear-gradient(180deg, rgba(0,0,0,0.92) 0%, #000 2.6%, #000 84%, rgba(0,0,0,0.52) 94%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.68) 1.8%, #000 4.0%, #000 97.6%, rgba(0,0,0,0.68) 99.1%, transparent 100%),
-    linear-gradient(180deg, rgba(0,0,0,0.92) 0%, #000 2.6%, #000 84%, rgba(0,0,0,0.52) 94%, transparent 100%);
-  mask-composite: intersect;
-}
-
-/* Soft top melt when split-panel scales the stage slightly inside tall viewports (e.g. 1440x900, 1920x1080) */
-.sw-hero.has-panel .sw-splash-img {
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.68) 1.8%, #000 4.0%, #000 97.6%, rgba(0,0,0,0.68) 99.1%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.72) 4.2%, #000 8.5%, #000 84%, rgba(0,0,0,0.52) 94%, transparent 100%);
-  mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.68) 1.8%, #000 4.0%, #000 97.6%, rgba(0,0,0,0.68) 99.1%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.72) 4.2%, #000 8.5%, #000 84%, rgba(0,0,0,0.52) 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 88%, rgba(0,0,0,0.58) 96%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 88%, rgba(0,0,0,0.58) 96%, transparent 100%);
 }
 
 /* Gentle breathing morning sunlight glow (kept fully radial/feathered with no clipped box edge) */
@@ -1715,9 +1630,6 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
    ========================================================================== */
 @media (min-width: 1580px) {
   .sw-hero { --sw-panel-w: 440px; }
-  .sw-splash-stage {
-    width: min(100%, 1600px, calc((100svh - var(--sw-header-h, 116px) - 48px) * 1.7758));
-  }
 }
 
 /* 125% Laptop Scale & Shorter Viewports (1536x735, 1280x650, 1093x590) */
@@ -1738,12 +1650,7 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
 @media (min-width: 1025px) and (max-height: 820px) {
   #alt-sweeteners-page { padding-top: var(--sw-header-h, 118px); }
   body:has(#beta-staging-banner) #alt-sweeteners-page { padding-top: var(--sw-header-h, 152px); }
-  .sw-splash-stage {
-    width: min(100%, 1520px, calc((100svh - var(--sw-header-h, 116px) - 46px) * 1.7758));
-  }
-  .sw-splash-wing img {
-    width: min(100vw, 1520px, calc((100svh - var(--sw-header-h, 116px) - 46px) * 1.7758));
-  }
+  .sw-splash-stage { height: calc(100svh - var(--sw-header-h, 116px) - 46px); }
   .sw-hero-bar { min-height: 46px; }
   .sw-hero-bar-inner { padding: 6px 24px 8px; }
   .sw-cp-head { padding: 14px 18px 11px; }
@@ -1759,11 +1666,11 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   .sw-hero.has-panel #swSoundLabel { display: none; }
 }
 
-/* All Tablets & Phones (<= 1024px) — spacious full-height right slide-in drawer over dimmed backdrop */
+/* All Tablets & Phones (<= 1024px) — keep natural 1600:901 aspect ratio & spacious full-height right drawer */
 @media (max-width: 1024px) {
   .sw-hero { min-height: auto; }
   .sw-hero.has-panel .sw-hero-shell { padding-right: 0; }
-  .sw-splash-stage { width: 100%; }
+  .sw-splash-stage { width: 100%; height: auto; min-height: 0; aspect-ratio: 1600 / 901; }
   .sw-hero-bar-inner { padding: 9px 18px; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
   .sw-cat-panel {
     position: fixed;
@@ -1802,9 +1709,6 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   #alt-sweeteners-page .sw-mt-btn { min-height: 30px; padding: 5px 11px; }
   #alt-sweeteners-page .sw-expert-cta { min-height: 40px; }
 
-  .sw-splash-wing { display: none; }
-  .sw-splash-stage::before,
-  .sw-splash-stage::after { display: none; }
   .sw-splash-stage { width: 100%; overflow: hidden; }
   .sw-splash-img {
     -webkit-mask-image: linear-gradient(180deg, #000 84%, rgba(0,0,0,0.45) 95%, transparent 100%);
