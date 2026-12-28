@@ -1,9 +1,10 @@
 /* ==========================================================================
    RT CHOCOS — BEYOND SUGAR (EXACT ARTWORK + LIVE DROPLET & HOTSPOT STAGE)
-   Layers a DPR-scaled real-time physics droplet, crown spray, dewdrop glint,
-   and elliptical molten-chocolate ripple simulation directly onto the exact
-   1600x901 artwork, plus 5 pixel-locked interactive medallion hotspots, the
-   quiet 16-sweetener explorer, 4-tab Knowledge Drawer, and Compare Modal.
+   LAYERS a DPR-scaled real-time physics golden nectar drop, internal teardrop
+   shimmer, dewdrop glints, and drifting sunlit motes directly onto the exact
+   unstretched 1600x901 leaf & droplet artwork, plus 6 pixel-locked left
+   category hotspots, right-side Category Panel, quiet 16-sweetener explorer,
+   4-tab Knowledge Drawer, and Compare Modal.
    ========================================================================== */
 (() => {
   const pageEl = document.getElementById('alt-sweeteners-page');
@@ -13,7 +14,7 @@
   const IMG_BASE = `${prefix}assets/sweeteners/`;
   const SUCROSE_CURVE = 'M 10 92 Q 65 18, 145 24 T 340 82';
 
-  /* 6 Categories — 5 match exact baked-in medallions + Traditional & Unrefined */
+  /* 6 Categories — matched top-to-bottom to the exact 6 left gold-ring nodes */
   const CATEGORIES = [
     {
       id: 'traditional',
@@ -21,63 +22,63 @@
       label: 'Traditional & Unrefined',
       shortLabel: '01 Traditional',
       desc: 'Minimally processed Indian heritage sugars bringing warm cane, palm, and fruit notes — manage moisture before grinding.',
-      rgb: '238, 162, 58',
-      hotspot: null,
+      rgb: '245, 194, 92',
+      hotspot: { cx: 7.94, cy: 20.42, dW: 2.25, dH: 4.00, hitLeft: 6.2, hitTop: 16.5, hitW: 26.5, hitH: 7.8 },
       items: ['khandsari', 'jaggery', 'coconut', 'date'],
       metrics: { sweetness: '0.6 – 1.0×', calories: '3.2 – 3.9 kcal/g', role: 'Full Bulk' }
     },
     {
-      id: 'intense',
+      id: 'lowcal',
       num: '02',
-      label: 'High-Intensity Sweeteners',
-      shortLabel: '02 High-Intensity',
-      desc: 'Trace zero-calorie sweetness (150–600× sugar). Always paired with a bulking base to replace missing chocolate volume.',
-      rgb: '255, 214, 112',
-      hotspot: { cx: 80.56, cy: 23.86, dW: 6.1, dH: 10.8, hitLeft: 76.6, hitTop: 17.6, hitW: 22.0, hitH: 12.6, sparkIdx: 0 },
-      items: ['stevia', 'sucralose', 'monkfruit'],
-      metrics: { sweetness: '150 – 600×', calories: '0 kcal/g', role: 'Trace Only' }
+      label: 'Low / Zero-Calorie',
+      shortLabel: '02 Low-Cal',
+      desc: 'Minimal-calorie sweeteners (0–0.4 kcal/g, GI 0) for lighter or sugar-free chocolate — combine bulk bases with trace boosters.',
+      rgb: '255, 224, 134',
+      hotspot: { cx: 8.00, cy: 31.30, dW: 2.20, dH: 3.90, hitLeft: 6.2, hitTop: 27.4, hitW: 23.0, hitH: 7.8 },
+      items: ['allulose', 'erythritol', 'monkfruit'],
+      metrics: { sweetness: '0.7 – 250×', calories: '0 – 0.4 kcal/g', role: 'Base / Boost' }
     },
     {
       id: 'bulk',
       num: '03',
       label: 'Bulk Sweeteners',
       shortLabel: '03 Bulk',
-      desc: 'Crystalline bases supplying physical volume, flow, and snap in reduced-sugar and sugar-free chocolate bars.',
-      rgb: '234, 166, 76',
-      hotspot: { cx: 79.34, cy: 36.51, dW: 6.0, dH: 10.6, hitLeft: 75.5, hitTop: 30.6, hitW: 22.2, hitH: 12.2, sparkIdx: 1 },
+      desc: 'Crystalline and rare-sugar bases supplying physical volume, flow, and snap in reduced-sugar and sugar-free bars.',
+      rgb: '234, 174, 78',
+      hotspot: { cx: 8.00, cy: 42.06, dW: 2.20, dH: 3.90, hitLeft: 6.2, hitTop: 38.1, hitW: 22.8, hitH: 7.8 },
       items: ['allulose', 'erythritol', 'isomalt'],
       metrics: { sweetness: '0.45 – 0.7×', calories: '0.2 – 2.0 kcal/g', role: '1:1 Bulk' }
     },
     {
-      id: 'rare',
-      num: '04',
-      label: 'Rare Sugars',
-      shortLabel: '04 Rare Sugars',
-      desc: 'Low-impact natural rare monosaccharides like Allulose (D-Psicose) — cleanest sucrose-like melt; keep refining below 45°C.',
-      rgb: '255, 232, 168',
-      hotspot: { cx: 79.00, cy: 49.28, dW: 6.0, dH: 10.6, hitLeft: 75.2, hitTop: 43.3, hitW: 19.6, hitH: 12.2, sparkIdx: 2 },
-      items: ['allulose'],
-      metrics: { sweetness: '~0.7×', calories: '~0.4 kcal/g', role: 'Clean Melt' }
-    },
-    {
       id: 'polyols',
-      num: '05',
+      num: '04',
       label: 'Polyols',
-      shortLabel: '05 Polyols',
+      shortLabel: '04 Polyols',
       desc: 'Sugar alcohols offering snap and moisture stability (or soft ganache humectancy). ≥10% requires FSSAI laxative advisory.',
-      rgb: '182, 224, 198',
-      hotspot: { cx: 79.91, cy: 61.93, dW: 6.0, dH: 10.6, hitLeft: 76.2, hitTop: 56.0, hitW: 18.8, hitH: 12.2, sparkIdx: 3 },
+      rgb: '182, 224, 186',
+      hotspot: { cx: 8.00, cy: 52.61, dW: 2.20, dH: 3.90, hitLeft: 6.2, hitTop: 48.7, hitW: 16.5, hitH: 7.8 },
       items: ['xylitol', 'maltitol', 'sorbitol', 'erythritol'],
       metrics: { sweetness: '0.5 – 1.0×', calories: '0.2 – 2.6 kcal/g', role: 'Bars / Fillings' }
     },
     {
+      id: 'intense',
+      num: '05',
+      label: 'High-Intensity',
+      shortLabel: '05 High-Intensity',
+      desc: 'Trace zero-calorie sweetness (150–600× sugar). Always paired with a bulking base to replace missing chocolate volume.',
+      rgb: '255, 214, 112',
+      hotspot: { cx: 8.00, cy: 62.71, dW: 2.20, dH: 3.90, hitLeft: 6.2, hitTop: 58.8, hitW: 20.8, hitH: 7.8 },
+      items: ['stevia', 'sucralose', 'monkfruit'],
+      metrics: { sweetness: '150 – 600×', calories: '0 kcal/g', role: 'Trace Only' }
+    },
+    {
       id: 'functional',
       num: '06',
-      label: 'Functional Sweeteners',
+      label: 'Functional & Specialty',
       shortLabel: '06 Functional',
       desc: 'Soluble prebiotic dietary fibres that enrich fibre claims and build co-bulk structure — check DP grade and gut tolerance.',
-      rgb: '198, 214, 128',
-      hotspot: { cx: 81.28, cy: 74.25, dW: 6.1, dH: 10.8, hitLeft: 77.2, hitTop: 68.2, hitW: 21.8, hitH: 12.6, sparkIdx: -1 },
+      rgb: '198, 220, 128',
+      hotspot: { cx: 8.03, cy: 72.48, dW: 2.20, dH: 3.90, hitLeft: 6.2, hitTop: 68.6, hitW: 25.5, hitH: 7.8 },
       items: ['inulin', 'fos', 'dextrin'],
       metrics: { sweetness: '0 – 0.5×', calories: '1.5 – 2.0 kcal/g', role: 'Prebiotic Bulk' }
     }
@@ -255,8 +256,8 @@
     },
     {
       id: 'allulose',
-      primaryCat: 'rare',
-      kicker: '03 Bulk  ·  04 Rare Sugars',
+      primaryCat: 'bulk',
+      kicker: '02 Low-Cal  ·  03 Bulk',
       shortName: 'Allulose',
       name: 'Allulose',
       sub: 'D-Psicose  |  Rare Sugar',
@@ -298,7 +299,7 @@
     {
       id: 'erythritol',
       primaryCat: 'bulk',
-      kicker: '03 Bulk  ·  05 Polyols',
+      kicker: '02 Low-Cal  ·  03 Bulk  ·  04 Polyols',
       shortName: 'Erythritol',
       name: 'Erythritol',
       sub: 'INS 968  |  Fermented Polyol',
@@ -382,7 +383,7 @@
     {
       id: 'xylitol',
       primaryCat: 'polyols',
-      kicker: '05 · Polyols',
+      kicker: '04 · Polyols',
       shortName: 'Xylitol',
       name: 'Xylitol',
       sub: 'INS 967  |  5-Carbon Polyol',
@@ -424,7 +425,7 @@
     {
       id: 'maltitol',
       primaryCat: 'polyols',
-      kicker: '05 · Polyols',
+      kicker: '04 · Polyols',
       shortName: 'Maltitol',
       name: 'Maltitol',
       sub: 'INS 965  |  Disaccharide Polyol',
@@ -466,7 +467,7 @@
     {
       id: 'sorbitol',
       primaryCat: 'polyols',
-      kicker: '05 · Polyols',
+      kicker: '04 · Polyols',
       shortName: 'Sorbitol',
       name: 'Sorbitol',
       sub: 'INS 420  |  Polyol Humectant',
@@ -634,7 +635,7 @@
     {
       id: 'monkfruit',
       primaryCat: 'intense',
-      kicker: '02 · High-Intensity',
+      kicker: '02 Low-Cal  ·  05 High-Intensity',
       shortName: 'Monk Fruit',
       name: 'Monk Fruit Extract',
       sub: 'Luo Han Guo  |  Mogroside V',
@@ -676,7 +677,7 @@
     {
       id: 'stevia',
       primaryCat: 'intense',
-      kicker: '02 · High-Intensity  ·  Global Ref. Only',
+      kicker: '05 · High-Intensity  ·  Global Ref. Only',
       shortName: 'Stevia',
       name: 'Stevia',
       sub: 'INS 960  |  Reb A vs. Reb M',
@@ -718,7 +719,7 @@
     {
       id: 'sucralose',
       primaryCat: 'intense',
-      kicker: '02 · High-Intensity',
+      kicker: '05 · High-Intensity',
       shortName: 'Sucralose',
       name: 'Sucralose',
       sub: 'INS 955  |  Intense Sweetener',
@@ -779,22 +780,28 @@
   const getCat = (id) => CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
 
   /* =========================================================================
-     1. LIVING CANVAS: REAL FALLING LEAF DROPLETS, CROWN SPRAY & RIPPLES
-     Coordinates measured pixel-for-pixel from beyond-sugar-splash-hero.jpg
+     1. LIVING CANVAS: DEWDROP GLINTS, DROPLET SHIMMER & FALLING NECTAR DROPS
+     Coordinates measured pixel-for-pixel from beyond-sugar-leaf-hero.jpg
      ========================================================================= */
   const LEAF_DEWS = [
-    { x: 0.2756, y: 0.1088, phase: 0.2, speed: 1.9 },
-    { x: 0.4106, y: 0.0799, phase: 1.6, speed: 2.3 },
-    { x: 0.5981, y: 0.1532, phase: 3.1, speed: 1.7 },
-    { x: 0.6025, y: 0.1643, phase: 4.4, speed: 2.1 },
-    { x: 0.6906, y: 0.0333, phase: 5.2, speed: 2.6 }
+    { x: 0.5525, y: 0.0785, phase: 0.2, speed: 2.0 },
+    { x: 0.4540, y: 0.1430, phase: 1.5, speed: 2.4 },
+    { x: 0.5030, y: 0.1970, phase: 2.9, speed: 1.8 },
+    { x: 0.3935, y: 0.2070, phase: 4.1, speed: 2.1 },
+    { x: 0.4270, y: 0.3045, phase: 5.3, speed: 1.7 },
+    { x: 0.3620, y: 0.3790, phase: 0.8, speed: 2.5 }
   ];
-  const ARC_SPARKS = [
-    { x: 0.7550, y: 0.2775, phase: 0.0 },
-    { x: 0.7162, y: 0.3907, phase: 1.4 },
-    { x: 0.7075, y: 0.5261, phase: 2.7 },
-    { x: 0.7325, y: 0.6504, phase: 4.1 }
-  ];
+
+  // Subtle internal golden flecks swirling inside the upper-left droplet bowl
+  const BOWL_FLECKS = Array.from({ length: 18 }, (_, i) => ({
+    x: 0.418 + ((i * 37) % 82) / 1000,
+    y: 0.495 + ((i * 61) % 155) / 1000,
+    r: 0.9 + (i % 4) * 0.45,
+    phase: i * 0.9,
+    speed: 1.6 + (i % 5) * 0.35
+  }));
+
+  const DROP_ORIGIN = { x: 0.488, y: 0.806 };
 
   const splashFx = {
     canvas: null,
@@ -805,17 +812,13 @@
     raf: null,
     lastTime: 0,
     elapsed: 0,
-    nextAutoDrop: 0.55,
+    nextAutoDrop: 0.65,
     inView: true,
     pageVisible: true,
     reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    rgb: '255, 210, 108',
-    targetRgb: '255, 210, 108',
-    highlightedSpark: -1,
+    targetRgb: '255, 206, 102',
     flash: 0,
     drops: [],
-    ripples: [],
-    sprays: [],
     motes: []
   };
 
@@ -842,12 +845,12 @@
   }
 
   function initMotes() {
-    splashFx.motes = Array.from({ length: 16 }, (_, i) => ({
-      x: 0.28 + Math.random() * 0.42,
-      y: 0.26 + Math.random() * 0.56,
-      vx: (Math.random() - 0.5) * 0.008,
-      vy: -0.012 - Math.random() * 0.014,
-      r: 0.8 + Math.random() * 1.9,
+    splashFx.motes = Array.from({ length: 14 }, (_, i) => ({
+      x: 0.30 + Math.random() * 0.44,
+      y: 0.10 + Math.random() * 0.72,
+      vx: (Math.random() - 0.5) * 0.006,
+      vy: -0.009 - Math.random() * 0.011,
+      r: 0.8 + Math.random() * 1.6,
       phase: i * 0.7
     }));
   }
@@ -855,48 +858,15 @@
   function triggerDrop(isUser = false) {
     splashFx.drops.push({
       age: 0,
-      swellDur: isUser ? 0.14 : 0.62,
-      fallDur: isUser ? 0.58 : 0.72,
-      scale: isUser ? 1.24 : 1.0,
+      swellDur: isUser ? 0.16 : 0.72,
+      fallDur: isUser ? 0.54 : 0.68,
+      scale: isUser ? 1.28 : 1.0,
       userTriggered: isUser,
-      impacted: false
+      plinked: false
     });
     if (isUser) {
-      // Gentle extra sparkle burst on the leaf tip immediately
-      splashFx.flash = Math.max(splashFx.flash, 0.35);
+      splashFx.flash = Math.min(1, splashFx.flash + 0.62);
     }
-  }
-
-  function spawnImpact(xNorm, yNorm, boost = 1) {
-    splashFx.flash = Math.min(1, splashFx.flash + 0.78 * boost);
-    // Expanding perspective ripples starting strictly outside the splash crown wall
-    for (let r = 0; r < (boost > 1.1 ? 3 : 2); r++) {
-      splashFx.ripples.push({
-        cx: 0.477,
-        cy: 0.858,
-        rx: 0.135 + r * 0.032,
-        maxRx: (0.40 + r * 0.065) * (boost > 1.1 ? 1.10 : 1),
-        age: -r * 0.24,
-        dur: 2.45 + r * 0.35,
-        alpha: 0.46 - r * 0.10
-      });
-    }
-    // Tiny warm amber specular spray arcing outward over the chocolate crown tips
-    const count = boost > 1.1 ? 18 : 11;
-    for (let i = 0; i < count; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const spread = 0.06 + Math.random() * 0.13;
-      splashFx.sprays.push({
-        x: xNorm + side * (0.008 + Math.random() * 0.015),
-        y: yNorm - Math.random() * 0.02,
-        vx: side * spread * boost,
-        vy: -(0.16 + Math.random() * 0.19) * boost,
-        size: 1.4 + Math.random() * 2.4,
-        age: 0,
-        dur: 0.65 + Math.random() * 0.42
-      });
-    }
-    if (boost > 1.1 || soundEnabled) playDripPlink();
   }
 
   function resizeCanvas() {
@@ -959,10 +929,11 @@
     ctx.bezierCurveTo(-rx * 1.15, ry * 0.12, -rx * 0.35, -ry * 0.5, 0, -ry * 1.55);
     ctx.closePath();
 
-    const fill = ctx.createRadialGradient(-rx * 0.12, ry * 0.52, rx * 0.1, 0, ry * 0.15, ry * 1.4);
-    fill.addColorStop(0, `rgba(255, 253, 232, ${alpha * 0.96})`);
-    fill.addColorStop(0.48, `rgba(${rgb}, ${alpha * 0.86})`);
-    fill.addColorStop(1, `rgba(164, 92, 16, ${alpha * 0.42})`);
+    const fill = ctx.createRadialGradient(-rx * 0.12, ry * 0.48, rx * 0.08, 0, ry * 0.15, ry * 1.4);
+    fill.addColorStop(0, `rgba(255, 240, 192, ${alpha * 0.92})`);
+    fill.addColorStop(0.42, `rgba(232, 148, 42, ${alpha * 0.88})`);
+    fill.addColorStop(0.78, `rgba(148, 62, 12, ${alpha * 0.72})`);
+    fill.addColorStop(1, `rgba(68, 22, 4, ${alpha * 0.42})`);
     ctx.fillStyle = fill;
     ctx.fill();
 
@@ -985,178 +956,138 @@
 
     const rgb = splashFx.targetRgb;
 
-    // 1. Leaf tip steady luminous bead waiting to condense
-    const tipX = 0.484 * w;
-    const tipY = 0.376 * h;
-    const breath = 0.5 + 0.5 * Math.sin(splashFx.elapsed * 2.1);
-    const tipG = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, w * 0.036);
-    tipG.addColorStop(0, `rgba(255, 246, 198, ${0.32 + breath * 0.22})`);
-    tipG.addColorStop(0.45, `rgba(${rgb}, ${0.14 + breath * 0.10})`);
-    tipG.addColorStop(1, `rgba(${rgb}, 0)`);
-    ctx.fillStyle = tipG;
+    // 1. Subtle breathing backlight glow where the liquid neck meets the leaf edge
+    const neckX = 0.522 * w, neckY = 0.220 * h;
+    const breath = 0.5 + 0.5 * Math.sin(splashFx.elapsed * 1.9);
+    const neckG = ctx.createRadialGradient(neckX, neckY, 0, neckX, neckY, w * 0.042);
+    neckG.addColorStop(0, `rgba(255, 232, 160, ${0.22 + breath * 0.16})`);
+    neckG.addColorStop(0.5, `rgba(${rgb}, ${0.09 + breath * 0.07})`);
+    neckG.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = neckG;
     ctx.beginPath();
-    ctx.arc(tipX, tipY, w * 0.036, 0, Math.PI * 2);
+    ctx.arc(neckX, neckY, w * 0.042, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Twinkling water dewdrop glints on the leaf
+    // 2. Twinkling morning dewdrop glints on the cacao leaf surface
     LEAF_DEWS.forEach(d => {
       const tw = Math.pow(0.5 + 0.5 * Math.sin(splashFx.elapsed * d.speed + d.phase), 4);
-      drawStar(ctx, d.x * w, d.y * h, Math.max(4, w * 0.0055), tw * 0.72, '255, 242, 168');
+      drawStar(ctx, d.x * w, d.y * h, Math.max(4, w * 0.0052), tw * 0.78, '255, 244, 178');
     });
 
-    // 3. Glowing star sparks along the golden orbital arc (flare brightly when medallion is hovered)
-    ARC_SPARKS.forEach((s, idx) => {
-      const isLit = splashFx.highlightedSpark === idx;
-      const tw = 0.32 + 0.68 * Math.pow(0.5 + 0.5 * Math.sin(splashFx.elapsed * 2.4 + s.phase), 2);
-      const r = Math.max(6, w * (isLit ? 0.0115 : 0.0072));
-      drawStar(ctx, s.x * w, s.y * h, r, isLit ? 0.98 : tw * 0.75, isLit ? '255, 242, 184' : rgb);
+    // 3. Soft shimmering amber flecks inside the upper-left glass-like droplet bowl
+    const flashBoost = splashFx.flash;
+    if (flashBoost > 0.01) {
+      splashFx.flash = Math.max(0, flashBoost - dt * 1.6);
+      const bGlow = ctx.createRadialGradient(0.478 * w, 0.585 * h, 0, 0.478 * w, 0.585 * h, w * 0.09);
+      bGlow.addColorStop(0, `rgba(255, 236, 166, ${flashBoost * 0.34})`);
+      bGlow.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = bGlow;
+      ctx.beginPath();
+      ctx.arc(0.478 * w, 0.585 * h, w * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    BOWL_FLECKS.forEach(f => {
+      const tw = Math.pow(0.5 + 0.5 * Math.sin(splashFx.elapsed * f.speed + f.phase), 3);
+      const a = tw * (0.34 + flashBoost * 0.48);
+      if (a < 0.05) return;
+      ctx.fillStyle = `rgba(255, 234, 164, ${Math.min(0.95, a)})`;
+      ctx.beginPath();
+      ctx.arc(f.x * w, f.y * h, f.r * (w / 1400 + 0.35), 0, Math.PI * 2);
+      ctx.fill();
     });
 
-    // 4. Drifting golden mist motes around the leaf & molten chocolate
+    // 4. Subtle curved glass specular breathing along the droplet's right rim
+    const rimA = 0.14 + 0.18 * (0.5 + 0.5 * Math.sin(splashFx.elapsed * 1.45 + 0.8));
+    ctx.strokeStyle = `rgba(255, 250, 224, ${rimA})`;
+    ctx.lineWidth = Math.max(1.2, w * 0.0018);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0.556 * w, 0.515 * h);
+    ctx.quadraticCurveTo(0.578 * w, 0.585 * h, 0.562 * w, 0.658 * h);
+    ctx.stroke();
+
+    // 5. Drifting warm sunlit bokeh motes gently rising near the leaf
     splashFx.motes.forEach(m => {
       m.x += m.vx * dt;
       m.y += m.vy * dt;
-      if (m.y < 0.22) { m.y = 0.82; m.x = 0.30 + Math.random() * 0.38; }
-      const alpha = (0.14 + 0.20 * Math.sin(splashFx.elapsed * 2 + m.phase));
+      if (m.y < 0.06) { m.y = 0.86; m.x = 0.28 + Math.random() * 0.44; }
+      const alpha = (0.10 + 0.16 * Math.sin(splashFx.elapsed * 1.9 + m.phase));
       ctx.fillStyle = `rgba(${rgb}, ${Math.max(0, alpha)})`;
       ctx.beginPath();
       ctx.arc(m.x * w, m.y * h, m.r * (w / 1280 + 0.35), 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // 5. Auto-spawn continuous calm drops
+    // 6. Steady warm waiting bead right at the rounded bottom tip of the hanging teardrop
+    const tipX = DROP_ORIGIN.x * w;
+    const tipY = DROP_ORIGIN.y * h;
+    const tipG = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, w * 0.022);
+    tipG.addColorStop(0, `rgba(255, 244, 194, ${0.28 + breath * 0.20 + flashBoost * 0.24})`);
+    tipG.addColorStop(0.45, `rgba(${rgb}, ${0.12 + breath * 0.08})`);
+    tipG.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = tipG;
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, w * 0.022, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 7. Auto-spawn calm golden nectar drops condensing & falling into the emerald bokeh
     if (!splashFx.reduced) {
       splashFx.nextAutoDrop -= dt;
       if (splashFx.nextAutoDrop <= 0) {
         triggerDrop(false);
-        splashFx.nextAutoDrop = 2.65;
+        splashFx.nextAutoDrop = 2.9;
       }
     }
 
-    // 6. Active falling droplets following exact leaf-tip -> teardrop -> crown path
+    // 8. Active condensing & falling teardrop physics
     const nextDrops = [];
     splashFx.drops.forEach(drop => {
       drop.age += dt;
       if (drop.age < drop.swellDur) {
         const p = drop.age / drop.swellDur;
         const ease = p * p * (3 - 2 * p);
-        const rx = w * (0.0038 + 0.0046 * ease) * drop.scale;
-        const ry = w * (0.0050 + 0.0074 * ease) * drop.scale;
-        drawLiquidDrop(ctx, tipX, tipY + ry * 0.85, rx, ry, 0.55 + 0.42 * ease, rgb);
+        const rx = w * (0.0028 + 0.0040 * ease) * drop.scale;
+        const ry = w * (0.0038 + 0.0062 * ease) * drop.scale;
+        drawLiquidDrop(ctx, tipX, tipY + ry * 0.72, rx, ry, 0.48 + 0.48 * ease, rgb);
         nextDrops.push(drop);
       } else {
+        if (!drop.plinked && drop.userTriggered) {
+          drop.plinked = true;
+          playDripPlink();
+        }
         const fallT = (drop.age - drop.swellDur) / drop.fallDur;
         if (fallT < 1) {
-          // Real gravitational curve down the exact liquid path in the photo
-          const g = Math.pow(fallT, 2.05);
-          const xNorm = 0.484 - 0.010 * g;
-          const yNorm = 0.384 + (0.818 - 0.384) * g;
-          const x = xNorm * w;
+          const g = Math.pow(fallT, 1.95);
+          const x = tipX;
+          const yNorm = DROP_ORIGIN.y + 0.008 + (0.995 - DROP_ORIGIN.y) * g;
           const y = yNorm * h;
+          const fadeOut = fallT > 0.72 ? Math.max(0, 1 - (fallT - 0.72) / 0.28) : 1;
 
-          // Luminous falling stream ribbon behind the droplet
-          const tailLen = Math.min(h * 0.14, h * (0.03 + 0.13 * fallT));
+          // Delicate trailing golden filament as drop detaches from tip
+          const tailLen = Math.min(h * 0.085, h * (0.018 + 0.08 * fallT));
           const tg = ctx.createLinearGradient(x, y - tailLen, x, y);
           tg.addColorStop(0, `rgba(${rgb}, 0)`);
-          tg.addColorStop(1, `rgba(255, 240, 178, ${0.42 + 0.35 * (1 - fallT * 0.3)})`);
+          tg.addColorStop(1, `rgba(255, 236, 164, ${(0.34 + 0.26 * (1 - fallT)) * fadeOut})`);
           ctx.strokeStyle = tg;
-          ctx.lineWidth = Math.max(1.5, w * 0.0032 * drop.scale);
+          ctx.lineWidth = Math.max(1.2, w * 0.0024 * drop.scale);
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(x + w * 0.0018, y - tailLen);
+          ctx.moveTo(x, y - tailLen);
           ctx.lineTo(x, y);
           ctx.stroke();
 
-          // Brighten internal amber sparkles when gliding through the photo's droplet body
-          if (yNorm > 0.54 && yNorm < 0.72) {
-            const pGlow = ctx.createRadialGradient(0.480 * w, 0.62 * h, 0, 0.480 * w, 0.62 * h, w * 0.055);
-            pGlow.addColorStop(0, `rgba(255, 232, 148, ${0.34 * drop.scale})`);
-            pGlow.addColorStop(1, `rgba(${rgb}, 0)`);
-            ctx.fillStyle = pGlow;
-            ctx.beginPath();
-            ctx.arc(0.480 * w, 0.62 * h, w * 0.055, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          const stretch = 1 + fallT * 0.52;
-          const rx = w * 0.0066 * drop.scale * (1 - fallT * 0.16);
-          const ry = w * 0.0102 * drop.scale * stretch;
-          drawLiquidDrop(ctx, x, y, rx, ry, 0.94, rgb);
+          const stretch = 1 + fallT * 0.42;
+          const rx = w * 0.0049 * drop.scale * (1 - fallT * 0.14);
+          const ry = w * 0.0078 * drop.scale * stretch;
+          drawLiquidDrop(ctx, x, y, rx, ry, 0.94 * fadeOut, rgb);
           nextDrops.push(drop);
-        } else if (!drop.impacted) {
-          drop.impacted = true;
-          spawnImpact(0.474, 0.818, drop.userTriggered ? 1.32 : 1.0);
+        } else if (!drop.plinked && soundEnabled) {
+          drop.plinked = true;
+          playDripPlink();
         }
       }
     });
     splashFx.drops = nextDrops;
-
-    // 7. Impact core flash glow at the molten chocolate crown base
-    if (splashFx.flash > 0.01) {
-      splashFx.flash = Math.max(0, splashFx.flash - dt * 2.1);
-      const ix = 0.474 * w, iy = 0.818 * h;
-      const fg = ctx.createRadialGradient(ix, iy, 0, ix, iy, w * (0.055 + (1 - splashFx.flash) * 0.04));
-      fg.addColorStop(0, `rgba(255, 250, 214, ${splashFx.flash * 0.85})`);
-      fg.addColorStop(0.4, `rgba(${rgb}, ${splashFx.flash * 0.42})`);
-      fg.addColorStop(1, `rgba(${rgb}, 0)`);
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.arc(ix, iy, w * (0.055 + (1 - splashFx.flash) * 0.04), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 8. Expanding perspective wave arcs gliding outward across the outer glossy chocolate ripples
-    const nextRipples = [];
-    splashFx.ripples.forEach(rp => {
-      rp.age += dt;
-      if (rp.age < 0) { nextRipples.push(rp); return; }
-      const p = rp.age / rp.dur;
-      if (p < 1) {
-        const ease = 1 - Math.pow(1 - p, 2.3);
-        const rx = (rp.rx + (rp.maxRx - rp.rx) * ease) * w;
-        const ry = rx * 0.22;
-        const a = rp.alpha * Math.sin(Math.min(1, p * 4.5) * Math.PI * 0.5) * (1 - p);
-        const cx = rp.cx * w;
-        const cy = rp.cy * h;
-        ctx.strokeStyle = `rgba(255, 224, 146, ${a})`;
-        ctx.lineWidth = Math.max(1.0, (2.4 - p * 1.2) * (w / 1280 + 0.32));
-        ctx.lineCap = 'round';
-        // Front glistening crest + gentle side shoulders (avoids drawing across the crown neck)
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, Math.PI * 0.08, Math.PI * 0.92);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 212, 128, ${a * 0.45})`;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, Math.PI * 1.06, Math.PI * 1.32);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, Math.PI * 1.68, Math.PI * 1.94);
-        ctx.stroke();
-        nextRipples.push(rp);
-      }
-    });
-    splashFx.ripples = nextRipples;
-
-    // 9. Flying parabolic golden crown spray droplets
-    const nextSprays = [];
-    splashFx.sprays.forEach(sp => {
-      sp.age += dt;
-      if (sp.age < sp.dur) {
-        sp.x += sp.vx * dt;
-        sp.vy += 0.56 * dt;
-        sp.y += sp.vy * dt;
-        const p = sp.age / sp.dur;
-        const a = (1 - p) * 0.92;
-        const sx = sp.x * w, sy = sp.y * h;
-        const rad = sp.size * (w / 1280 + 0.45) * (1 - p * 0.3);
-        ctx.fillStyle = `rgba(255, 236, 168, ${a})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(0.8, rad), 0, Math.PI * 2);
-        ctx.fill();
-        nextSprays.push(sp);
-      }
-    });
-    splashFx.sprays = nextSprays;
 
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -1238,7 +1169,6 @@
     const cat = getCat(catId);
     activeHeroCat = cat.id;
     splashFx.targetRgb = cat.rgb;
-    splashFx.highlightedSpark = cat.hotspot ? cat.hotspot.sparkIdx : -1;
 
     document.getElementById('swHero')?.classList.add('has-panel');
     document.querySelectorAll('#swHotspotsLayer .sw-hs-btn').forEach(btn => {
@@ -1249,7 +1179,6 @@
     document.querySelectorAll('#swMobileCats .sw-mcat-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mobileCat === cat.id);
     });
-    document.getElementById('swTradQuickBtn')?.classList.toggle('active', cat.id === 'traditional');
 
     document.getElementById('swCpKicker').textContent = `${cat.num} · ${cat.items.length} ${cat.items.length === 1 ? 'Sweetener' : 'Sweeteners'}`;
     document.getElementById('swCpTitle').textContent = cat.label;
@@ -1260,10 +1189,6 @@
       <div><span>Role</span><strong>${cat.metrics.role}</strong></div>`;
 
     const listEl = document.getElementById('swCpList');
-    const rareNote = cat.id === 'rare'
-      ? `<div class="sw-cp-note"><strong>Why Rare Sugars Stand Apart</strong>Allulose (D-Psicose) delivers ~70% sweetness at ~0.4 kcal/g with zero cooling chill. Respect the 45°C milk-chocolate browning ceiling and confirm valid FSSAI NSF/FI approval for Indian commercial bars.</div>`
-      : '';
-
     listEl.innerHTML = cat.items.map((swId, i) => {
       const sw = getSw(swId);
       const risk = isMonsoon ? sw.riskMonsoon : sw.riskIdeal;
@@ -1283,7 +1208,7 @@
             </div>
           </div>
         </button>`;
-    }).join('') + rareNote;
+    }).join('');
 
     listEl.querySelectorAll('[data-open-sw]').forEach(btn => {
       btn.addEventListener('click', () => openDrawer(btn.dataset.openSw));
@@ -1305,8 +1230,7 @@
 
   function closeCategoryPanel() {
     activeHeroCat = null;
-    splashFx.highlightedSpark = -1;
-    splashFx.targetRgb = '255, 210, 108';
+    splashFx.targetRgb = '255, 206, 102';
     document.getElementById('swHero')?.classList.remove('has-panel');
     document.getElementById('swCatPanel')?.classList.remove('open');
     document.getElementById('swCatPanel')?.setAttribute('aria-hidden', 'true');
@@ -1320,7 +1244,6 @@
       btn.setAttribute('aria-pressed', 'false');
     });
     document.querySelectorAll('#swMobileCats .sw-mcat-btn').forEach(btn => btn.classList.remove('active'));
-    document.getElementById('swTradQuickBtn')?.classList.remove('active');
   }
 
   function stepCategoryPanel(delta) {
@@ -1357,15 +1280,12 @@
         const id = btn.dataset.hsCat;
         btn.addEventListener('pointerenter', () => {
           if (window.matchMedia('(hover: hover)').matches) {
-            const cat = getCat(id);
-            splashFx.highlightedSpark = cat.hotspot ? cat.hotspot.sparkIdx : -1;
-            splashFx.targetRgb = cat.rgb;
+            splashFx.targetRgb = getCat(id).rgb;
           }
         });
         btn.addEventListener('pointerleave', () => {
           if (window.matchMedia('(hover: hover)').matches && !activeHeroCat) {
-            splashFx.highlightedSpark = -1;
-            splashFx.targetRgb = '255, 210, 108';
+            splashFx.targetRgb = '255, 206, 102';
           }
         });
         btn.addEventListener('click', () => {
@@ -1826,9 +1746,8 @@
     jumpToCategory('all');
   });
 
-  document.getElementById('swTradQuickBtn')?.addEventListener('click', () => {
-    if (activeHeroCat === 'traditional') closeCategoryPanel();
-    else openCategoryPanel('traditional', true);
+  document.getElementById('swArtworkCta')?.addEventListener('click', () => {
+    jumpToCategory('all');
   });
 
   document.getElementById('swCpClose')?.addEventListener('click', closeCategoryPanel);
