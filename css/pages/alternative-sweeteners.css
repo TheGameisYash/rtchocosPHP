@@ -74,7 +74,10 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
 }
 
 /* ==========================================================================
-   SECTION 1: BEYOND SUGAR — EXACT ARTWORK + LIVE DROPLET & HOTSPOT STAGE
+   SECTION 1: BEYOND SUGAR — FULL-BLEED UNSTRETCHED LEAF & DROPLET HERO
+   Fills 100% viewport width edge-to-edge with zero blank side slabs and
+   zero stretching by scaling the native 1600:901 artwork smoothly inside
+   an overflow-clipped viewport (all 6 nodes, headline & droplet stay framed).
    ========================================================================== */
 .sw-sr-only {
   position: absolute;
@@ -94,21 +97,21 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: calc(100svh - var(--sw-header-h, 116px));
-  background:
-    radial-gradient(ellipse 36% 42% at 62% 0%, rgba(164, 152, 22, 0.22) 0%, rgba(62, 82, 8, 0.10) 45%, transparent 74%),
-    linear-gradient(180deg, #072601 0%, #072601 64%, #092403 100%) !important;
+  height: calc(100svh - var(--sw-header-h, 118px));
+  min-height: 520px;
+  background: #072601 !important;
   color: var(--sw-cream);
   overflow: hidden;
   border-bottom: 1px solid rgba(201, 164, 92, 0.30) !important;
 }
 
-/* Shell wrapping the stage + bottom bar; smoothly glides left when the right Category Panel opens */
+/* Shell wrapping the stage + floating controls; glides smoothly left when right Category Panel opens */
 .sw-hero-shell {
   position: relative;
   z-index: 2;
   width: 100%;
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -120,16 +123,16 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   padding-right: var(--sw-panel-w);
 }
 
-/* Ultra-soft matching edge veil — keeps dark #072601/#082505 forest seamless with zero bright blur halos */
+/* Subtle fallback backdrop (only ever visible on extreme >2.75:1 ultrawide displays) */
 .sw-splash-ambient {
   position: absolute;
   inset: -40px;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  opacity: 0.48;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.28) 38%, rgba(0,0,0,0) 78%);
-  mask-image: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.28) 38%, rgba(0,0,0,0) 78%);
+  opacity: 0.45;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.28) 42%, transparent 82%);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.28) 42%, transparent 82%);
 }
 
 .sw-splash-ambient img {
@@ -137,29 +140,27 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
-  filter: blur(76px) saturate(1.05) brightness(0.42);
+  filter: blur(72px) saturate(1.05) brightness(0.45);
   transform: scale(1.16);
   display: block;
 }
 
-/* Deep forest vignette dissolving left/right/bottom margins seamlessly into #072601 / #082505 / #0A2504 */
+/* Whisper-gentle vignette only on bottom edge so floating corner controls stay crisp */
 .sw-ambient-scrim {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, #072601 0%, rgba(7, 38, 1, 0.72) 10%, transparent 24%, transparent 76%, rgba(8, 37, 5, 0.70) 90%, #082505 100%),
-    linear-gradient(180deg, rgba(6, 28, 2, 0.16) 0%, transparent 18%, transparent 76%, rgba(6, 24, 2, 0.74) 100%);
+  background: linear-gradient(180deg, rgba(4, 18, 2, 0.16) 0%, transparent 10%, transparent 84%, rgba(3, 16, 2, 0.60) 100%);
 }
 
-/* Warm golden morning sunflare radiating smoothly from top-center-right (matches real leaf backlight at x=72%) */
+/* Warm golden morning sunflare radiating gently near the leaf backlight */
 .sw-hero-sunbleed {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse 46% 52% at 72% 0%, rgba(255, 226, 118, 0.28) 0%, rgba(218, 178, 56, 0.10) 42%, transparent 74%);
+  background: radial-gradient(ellipse 46% 52% at 72% 0%, rgba(255, 226, 118, 0.18) 0%, rgba(218, 178, 56, 0.06) 44%, transparent 74%);
   mix-blend-mode: screen;
   animation: swSunBreath 7.5s ease-in-out infinite alternate;
 }
@@ -169,19 +170,22 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   z-index: 2;
   width: 100%;
   flex: 1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-/* UNSTRETCHED exact native 1600:901 stage — zero oval circles, zero warped text, fits above fold */
+/* FULL-BLEED UNSTRETCHED 1600:901 STAGE — zero blank side slabs, zero distortion.
+   Fills 100% width on every normal/wide laptop & desktop (up to 2.75:1 ultrawide),
+   gently trimming only unused top/bottom green margins (0–14% top, 84–100% bottom). */
 .sw-splash-stage {
   position: relative;
   z-index: 2;
-  width: min(100%, calc((100svh - var(--sw-header-h, 118px) - 52px) * 1.7758));
+  width: min(max(100%, calc((100svh - var(--sw-header-h, 118px)) * 1.7758)), calc((100svh - var(--sw-header-h, 118px)) * 2.75));
   aspect-ratio: 1600 / 901;
-  flex-shrink: 1;
+  flex-shrink: 0;
   min-width: 0;
   overflow: hidden;
   background: transparent;
@@ -189,7 +193,7 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   transition: width 0.44s var(--sw-ease);
 }
 
-/* Silky 4-sided emerald dissolve — keeps all 6 nodes (x>=6.8%) and Explore pill (x<=95.1%) razor-sharp */
+/* Edge-to-edge sharp photograph — zero horizontal fade box, exact aspect ratio preserved */
 .sw-splash-img {
   width: 100%;
   height: 100%;
@@ -197,14 +201,6 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   object-fit: cover;
   user-select: none;
   -webkit-user-drag: none;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.42) 2.2%, rgba(0,0,0,0.88) 4.4%, #000 6.0%, #000 95.6%, rgba(0,0,0,0.62) 98.0%, transparent 100%),
-    linear-gradient(180deg, rgba(0,0,0,0.92) 0%, #000 2.5%, #000 88%, rgba(0,0,0,0.58) 95.8%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.42) 2.2%, rgba(0,0,0,0.88) 4.4%, #000 6.0%, #000 95.6%, rgba(0,0,0,0.62) 98.0%, transparent 100%),
-    linear-gradient(180deg, rgba(0,0,0,0.92) 0%, #000 2.5%, #000 88%, rgba(0,0,0,0.58) 95.8%, transparent 100%);
-  mask-composite: intersect;
 }
 
 @keyframes swSunBreath {
@@ -686,26 +682,79 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   color: #FFFFFF;
 }
 
-/* Seamless Translucent Bottom Action Bar (blends into exact #092403 forest floor) */
+/* Floating Corner Controls on Desktop (leaves center beneath hanging droplet 100% open!) */
 .sw-hero-bar {
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 6;
-  width: 100%;
-  min-height: 46px;
-  background: linear-gradient(180deg, rgba(9, 36, 3, 0.04) 0%, rgba(7, 30, 2, 0.72) 55%, rgba(5, 22, 2, 0.92) 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-top: none;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgba(4, 18, 2, 0.38) 60%, rgba(3, 14, 1, 0.72) 100%);
+  padding-right: 0;
+  transition: padding-right 0.44s var(--sw-ease);
+}
+
+.sw-hero.has-panel .sw-hero-bar {
+  padding-right: 0;
 }
 
 .sw-hero-bar-inner {
-  max-width: 1560px;
-  margin: 0 auto;
-  padding: 7px clamp(18px, 3vw, 38px) 9px;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 12px clamp(16px, 2.2vw, 32px) 14px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 18px;
+  justify-content: flex-start;
+  gap: 10px 12px;
+  pointer-events: none;
+}
+
+.sw-bar-back,
+.sw-bar-cta,
+.sw-bar-drip-btn,
+.sw-sound-btn,
+.sw-bar-compare {
+  pointer-events: auto;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.sw-bar-center {
+  display: contents;
+}
+
+.sw-bar-back {
+  order: 1;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(5, 22, 2, 0.72);
+  border: 1px solid rgba(201, 164, 92, 0.28);
+}
+
+.sw-bar-cta {
+  order: 2;
+  background: rgba(5, 22, 2, 0.74);
+}
+
+.sw-bar-right {
+  order: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.sw-bar-drip-btn {
+  order: 3;
+  margin-left: auto;
+  background: rgba(5, 22, 2, 0.72);
+}
+
+.sw-sound-btn,
+.sw-bar-compare {
+  background: rgba(5, 22, 2, 0.72);
 }
 
 .sw-bar-back {
@@ -726,14 +775,6 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
 .sw-bar-back:hover {
   color: #FFFFFF;
   transform: translateX(-2px);
-}
-
-.sw-bar-center {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
 }
 
 .sw-bar-cta {
@@ -1671,11 +1712,8 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
 @media (min-width: 1025px) and (max-height: 820px) {
   #alt-sweeteners-page { padding-top: var(--sw-header-h, 118px); }
   body:has(#beta-staging-banner) #alt-sweeteners-page { padding-top: var(--sw-header-h, 152px); }
-  .sw-splash-stage {
-    width: min(100%, calc((100svh - var(--sw-header-h, 118px) - 52px) * 1.7758));
-  }
-  .sw-hero-bar { min-height: 44px; }
-  .sw-hero-bar-inner { padding: 5px 24px 7px; }
+  .sw-splash-stage { transform: translateY(1.2%); }
+  .sw-hero-bar-inner { padding: 10px 20px 12px; }
   .sw-cp-head { padding: 14px 18px 11px; }
   .sw-cp-title { font-size: 27px; margin-bottom: 4px; }
   .sw-cp-desc { font-size: 11.5px; margin-bottom: 10px; }
@@ -1689,12 +1727,16 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
   .sw-hero.has-panel #swSoundLabel { display: none; }
 }
 
-/* All Tablets & Phones (<= 1024px) — keep natural 1600:901 aspect ratio & spacious full-height right drawer */
+/* All Tablets & Phones (<= 1024px) — natural 1600:901 ratio, clean stacked bar below hero */
 @media (max-width: 1024px) {
-  .sw-hero { min-height: auto; }
+  .sw-hero { height: auto; min-height: 0; }
   .sw-hero.has-panel .sw-hero-shell { padding-right: 0; }
   .sw-splash-stage { width: 100%; height: auto; min-height: 0; aspect-ratio: 1600 / 901; }
-  .sw-hero-bar-inner { padding: 9px 18px; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+  .sw-hero-bar { position: relative; pointer-events: auto; background: linear-gradient(180deg, rgba(6, 28, 2, 0.14) 0%, rgba(4, 22, 2, 0.88) 100%); }
+  .sw-hero-bar-inner { padding: 10px 18px; flex-wrap: wrap; justify-content: center; gap: 8px 12px; pointer-events: auto; }
+  .sw-bar-center { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .sw-bar-drip-btn,
+  .sw-bar-right { margin-left: 0; }
   .sw-cat-panel {
     position: fixed;
     top: 0;
@@ -1747,7 +1789,7 @@ body:has(#beta-staging-banner) #alt-sweeteners-page {
     align-items: center;
     gap: 10px;
   }
-  .sw-bar-back { order: 3; font-size: 9px; opacity: 0.78; }
+  .sw-bar-back { order: 3; font-size: 9px; opacity: 0.78; background: transparent; border: none; padding: 4px 8px; }
   .sw-bar-center { order: 1; gap: 8px; }
   .sw-bar-right { order: 2; gap: 8px; }
   .sw-bar-chip { display: none; }
