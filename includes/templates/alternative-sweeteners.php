@@ -12,62 +12,61 @@ $asJsVer  = file_exists($asJsAbs) ? filemtime($asJsAbs) : '1';
 
 <div id="alt-sweeteners-page" data-path-prefix="<?php echo htmlspecialchars($pathPrefix, ENT_QUOTES, 'UTF-8'); ?>">
   <!-- ======================================================================
-       SECTION 1: BEYOND SUGAR — UNSTRETCHED SEAMLESS LEAF & DROPLET HERO
+       SECTION 1: BEYOND SUGAR — CLEAN TEXT-FREE SPLASH + LIVE EDITORIAL UI
+       Live HTML/CSS/SVG typography placed cleanly left & right of the central
+       leaf, amber teardrop & molten chocolate crown splash (zero baked text).
        ====================================================================== -->
   <section class="sw-hero" id="swHero" aria-label="Beyond Sugar — Alternative Sweeteners">
-    <!-- Seamless ambient bokeh backdrop matched to exact photo edge tones (#072601 / #082505 / #0A2504) -->
-    <div class="sw-splash-ambient" aria-hidden="true">
-      <img src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-leaf-hero.jpg" alt="" loading="eager" decoding="async">
-    </div>
-    <div class="sw-ambient-scrim" aria-hidden="true"></div>
-    <div class="sw-hero-sunbleed" aria-hidden="true"></div>
-
-    <!-- Semantic SEO/screen-reader heading (artwork carries the visual title) -->
-    <h1 class="sw-sr-only">Beyond Sugar — A deeper look at alternative sweeteners for better chocolate.</h1>
-
-    <!-- Shifting Stage Shell (glides smoothly left on desktop when the right Category Panel opens) -->
+    <!-- Shifting Stage Shell (glides smoothly left on desktop when right Category Panel opens) -->
     <div class="sw-hero-shell" id="swHeroShell">
-      <!-- Unstretched Native 1600:901 Interactive Artwork Stage (blended seamlessly into forest canvas) -->
-      <div class="sw-splash-viewport">
+      <!-- Full-Bleed Clean 16:9 Photographic Stage + Pixel-Locked Live Physics Canvas -->
+      <div class="sw-splash-viewport" id="swSplashViewport">
         <div class="sw-splash-stage" id="swSplashStage">
           <img
             class="sw-splash-img"
             id="swSplashImg"
-            src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-leaf-hero.jpg"
-            alt="Beyond Sugar: green cacao leaf with dewdrops and a luminous hanging amber-chocolate droplet, flanked by Traditional & Unrefined, Low / Zero-Calorie, Bulk Sweeteners, Polyols, High-Intensity, and Functional & Specialty categories"
-            width="1600"
-            height="901"
+            src="<?php echo $pathPrefix; ?>assets/sweeteners/beyond-sugar-splash-clean.jpg"
+            alt="Backlit green cacao leaf with dewdrops releasing a luminous amber-chocolate droplet into a molten dark chocolate crown splash"
+            width="1344"
+            height="756"
             loading="eager"
             decoding="async"
             fetchpriority="high"
           >
 
-          <!-- DPR-Scaled Real-Time Canvas: Dewdrop Glints, Internal Droplet Sparkles & Falling Golden Drops -->
+          <!-- DPR-Scaled Real-Time Canvas: Dewdrop Glints, Falling Amber Drops, Crown Spray & Chocolate Ripples -->
           <canvas class="sw-splash-canvas" id="swSplashCanvas" aria-hidden="true"></canvas>
 
-          <!-- Interactive Leaf / Droplet Tap Target (triggers a live golden drop falling from the teardrop tip) -->
+          <!-- Interactive Leaf / Droplet Tap Target (no native tooltip over the artwork) -->
           <button
             type="button"
             class="sw-drip-trigger"
             id="swDripTrigger"
-            aria-label="Release a golden nectar drop from the hanging droplet"
-            title="Click to release a drop"
+            aria-label="Release a golden nectar drop from the leaf tip"
           ></button>
-
-          <!-- Interactive Overlay for the Baked-In "Explore Ingredients →" Pill Button -->
-          <button
-            type="button"
-            class="sw-artwork-cta"
-            id="swArtworkCta"
-            aria-label="Explore all 16 alternative sweeteners"
-          ></button>
-
-          <!-- 6 Pixel-Locked Left Gold-Node Hotspots (mounted by JS over real circles & labels) -->
-          <div class="sw-hotspots-layer" id="swHotspotsLayer" aria-label="Interactive sweetener categories"></div>
         </div>
+
+        <!-- Subtle edge vignettes so live left & right typography pops effortlessly -->
+        <div class="sw-ambient-scrim" aria-hidden="true"></div>
       </div>
 
-      <!-- Calm Slim Action Bar Beneath the Artwork -->
+      <!-- LIVE LEFT & RIGHT EDITORIAL LAYER (positioned cleanly wide of the central droplet) -->
+      <div class="sw-hero-ui" id="swHeroUi">
+        <!-- LEFT: Crisp Live Serif Headline & Subtitle -->
+        <div class="sw-hero-copy">
+          <h1 class="sw-hero-title">
+            <span>Beyond</span>
+            <span>Sugar</span>
+          </h1>
+          <div class="sw-hero-rule" aria-hidden="true"></div>
+          <p class="sw-hero-sub">A deeper look at alternative sweeteners for better chocolate.</p>
+        </div>
+
+        <!-- RIGHT: Live Interactive Orbital Arc + 5 Gold Medallion Icons (built by JS) -->
+        <nav class="sw-orbital-nav" id="swOrbitalNav" aria-label="Interactive sweetener categories"></nav>
+      </div>
+
+      <!-- Floating Corner Controls (center beneath molten splash stays 100% open) -->
       <div class="sw-hero-bar" id="swHeroBar">
         <div class="sw-hero-bar-inner">
           <a href="<?php echo $pathPrefix; ?>innovation-lab#ingredient-innovation" class="sw-bar-back">
@@ -79,6 +78,10 @@ $asJsVer  = file_exists($asJsAbs) ? filemtime($asJsAbs) : '1';
             <button type="button" class="sw-bar-cta" id="swExploreBtn">
               <span>Explore All 16 Ingredients</span>
               <span class="sw-cta-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+            <button type="button" class="sw-bar-chip" id="swTradQuickBtn" title="Traditional & Unrefined sugars">
+              <span class="sw-bar-dot" aria-hidden="true"></span>
+              <span>Traditional &amp; Unrefined (4)</span>
             </button>
             <button type="button" class="sw-bar-drip-btn" id="swBarDripBtn" title="Release a fresh golden drop">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
